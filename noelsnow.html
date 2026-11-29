@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<script src="/js/guard.js"></script>
+<script type="module" src="/js/sitelock.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>⛄ Ném tuyết — Noel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/noel.css">
+
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+<div class="top"><a class="btn g sm" href="/noel">← Noel</a><h1>⛄ Đại chiến ném tuyết</h1><span class="pts" id="pts">⭐ 0</span></div>
+<div class="hud"><span class="pill">Điểm: <span id="sc">0</span></span><span class="pill">⏱ <span id="tm">45</span>s</span><span class="pill">Combo ×<span id="cb">1</span></span><span class="pill">Kỷ lục: <span id="best">0</span></span></div>
+<div class="gamebox" id="box"><canvas id="cv" width="480" height="640"></canvas>
+<div class="over" id="ov"><div><div style="font-size:3rem">⛄</div><h2 id="ovT">Đại chiến ném tuyết</h2><p class="mut" id="ovP">Chạm để ném cầu tuyết vào ⛄ (10đ) và 🧌 Grinch (30đ).<br>Trúng giữa + ném nhanh = điểm cao. Đừng ném trúng 🎅 ông già Noel!<br>Sau 45 giây, <b>boss Grinch</b> xuất hiện!</p><button id="go" type="button">▶ Bắt đầu</button></div></div></div>
+<p class="mut" style="text-align:center;font-size:.85rem">Điểm POINT nhận được dùng để nâng tháp ở Tower Noel.</p></div>
+<script type="module">
+import * as N from "/js/noel.js";
+const $ = (id) => document.getElementById(id);
+const S = N.requireSession();
+await N.gate(S);
+N.startSnow($("snow"), 40);
+
+const cv=$("cv"),c=cv.getContext("2d"),W=480,H=640;
+let me=await N.loadNoel(S.username);$("pts").textContent="⭐ "+N.fmt(me.pts);$("best").textContent=me.best.snow||0;
+let run=false,phase=0,score=0,left=45,tg=[],balls=[],pop=[],spawn=0,last=0,combo=1,boss=null,bossT=0,shake=0;
+function start(){score=0;left=45;phase=0;tg=[];balls=[];pop=[];spawn=0;combo=1;boss=null;run=true;$("ov").classList.add("hide");last=performance.now();hud();requestAnimationFrame(loop);}
+function hud(){$("sc").textContent=score;$("tm").textContent=Math.ceil(left);$("cb").textContent=combo;}
+function spawnT(){
+  const r=Math.random(),lane=130+Math.floor(Math.random()*4)*85,dir=Math.random()<.5?1:-1;
+  let k="snow",e="⛄",s=44,v=90+Math.random()*60;
+  if(r>.82){k="santa";e="🎅";s=40;v=80;}else if(r>.52){k="grinch";e="🧌";s=46;v=170+Math.random()*80;}
+  tg.push({k,e,s,x:dir>0?-40:W+40,y:lane,vx:v*dir*(1+(45-left)*.01),age:0,dead:0});
+}
+cv.addEventListener("pointerdown",e=>{if(!run)return;const r=cv.getBoundingClientRect();throwAt((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H);});
+function throwAt(x,y){balls.push({x0:W/2,y0:H-30,x,y,t:0});}
+function hit(x,y){
+  let best=null,bd=1e9;
+  if(phase===1&&boss){const d=Math.hypot(boss.x-x,boss.y-y);if(d<boss.s*.75){boss.hp--;shake=.15;combo++;const g=20*Math.min(combo,5);score+=g;pop.push({x,y,s:"+"+g,t:1,c:"#fde68a"});if(boss.hp<=0){score+=300;pop.push({x:boss.x,y:boss.y,s:"BOSS HẠ! +300",t:2,c:"#86efac"});boss=null;left=0;}hud();return;}}
+  else for(const t of tg){if(t.dead)continue;const d=Math.hypot(t.x-x,t.y-y);if(d<t.s*.85&&d<bd){bd=d;best=t;}}
+  if(best){best.dead=1;
+    if(best.k==="santa"){score=Math.max(0,score-25);combo=1;pop.push({x:best.x,y:best.y,s:"-25 😱",t:1,c:"#f87171"});}
+    else{const base=best.k==="grinch"?30:10,acc=Math.round((1-bd/(best.s*.85))*8),spd=Math.max(0,Math.round(6-best.age*2));const g=(base+acc+spd)*Math.min(combo,5);combo++;score+=g;pop.push({x:best.x,y:best.y,s:"+"+g,t:1,c:"#fde68a"});}
+  }else{combo=1;}
+  hud();
+}
+async function end(){
+  run=false;const pts=Math.min(120,Math.floor(score/8));
+  $("ovT").textContent=score>(me.best.snow||0)?"🏆 Kỷ lục mới!":(phase===1?"Hết trận!":"Hết giờ!");
+  $("ovP").innerHTML="Điểm: <b>"+score+"</b><br>Nhận <b>⭐ "+pts+" POINT</b>";$("go").textContent="↻ Chơi lại";$("ov").classList.remove("hide");
+  try{if(pts>0)me=await N.addPts(S.username,pts);me=await N.setBest(S.username,"snow",score)||me;$("pts").textContent="⭐ "+N.fmt(me.pts);$("best").textContent=me.best.snow||0;}catch(e){N.toast("Không lưu được điểm");}
+}
+function loop(now){
+  if(!run)return;const dt=Math.min(.05,(now-last)/1000);last=now;left-=dt;shake=Math.max(0,shake-dt);
+  if(phase===0){
+    if(left<=0){phase=1;left=25;tg=[];boss={x:W/2,y:210,s:150,hp:16};bossT=0;pop.push({x:W/2,y:330,s:"⚠️ BOSS GRINCH!",t:2,c:"#fca5a5"});}
+    spawn-=dt;if(spawn<=0){spawn=.55+Math.random()*.5;spawnT();}
+    for(const t of tg){t.x+=t.vx*dt;t.age+=dt;if(t.x<-60||t.x>W+60)t.dead=1;}tg=tg.filter(t=>!t.dead);
+  }else{
+    if(left<=0){hud();return end();}
+    bossT+=dt;boss.x=W/2+Math.sin(bossT*1.4)*150;boss.y=200+Math.sin(bossT*2.3)*70;
+  }
+  for(const b of balls){b.t+=dt/.14;if(b.t>=1&&!b.done){b.done=1;hit(b.x,b.y);}}balls=balls.filter(b=>b.t<1.3);
+  pop.forEach(p=>{p.t-=dt;p.y-=30*dt;});pop=pop.filter(p=>p.t>0);
+  hud();draw();requestAnimationFrame(loop);
+}
+function draw(){
+  c.save();if(shake>0)c.translate((Math.random()-.5)*8,(Math.random()-.5)*8);
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0b1a3a");g.addColorStop(1,"#1d3b6e");c.fillStyle=g;c.fillRect(-10,-10,W+20,H+20);
+  c.fillStyle="#e6f0ff";c.fillRect(0,H-60,W,60);
+  c.textAlign="center";c.textBaseline="middle";
+  for(const t of tg){c.font=t.s+"px serif";c.fillText(t.e,t.x,t.y);}
+  if(boss){c.font=boss.s+"px serif";c.fillText("🧌",boss.x,boss.y);c.fillStyle="rgba(255,255,255,.2)";c.fillRect(60,20,W-120,12);c.fillStyle="#22c55e";c.fillRect(60,20,(W-120)*boss.hp/16,12);}
+  for(const b of balls){if(b.t>1)continue;const x=b.x0+(b.x-b.x0)*b.t,y=b.y0+(b.y-b.y0)*b.t-Math.sin(b.t*Math.PI)*40;c.fillStyle="#fff";c.beginPath();c.arc(x,y,10-b.t*4,0,6.28);c.fill();}
+  c.font="40px serif";c.fillText("🧑‍🎄",W/2,H-30);
+  c.font="bold 20px Inter,sans-serif";for(const p of pop){c.globalAlpha=Math.min(1,p.t);c.fillStyle=p.c;c.fillText(p.s,p.x,p.y);}c.globalAlpha=1;
+  c.restore();
+}
+$("go").onclick=start;draw();
+
+</script>
+</body>
+</html>

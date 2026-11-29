@@ -470,6 +470,23 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important;
   <div class="card">
     <div class="top">
       <div style="flex:1;min-width:0">
+        <h2 style="margin-bottom:4px">🎄 Sự kiện Noel</h2>
+        <div class="mut" id="noelStatus">Đang tải…</div>
+      </div>
+      <label class="switch green">
+        <input type="checkbox" id="noelCheckbox">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="mut" style="margin-top:12px;font-size:0.85rem;line-height:1.6;background:var(--warns);padding:10px 14px;border-radius:8px;border-left:3px solid var(--warn);color:var(--fg)">
+      💡 <b>BẬT:</b> Hiện mục 🎄 Noel trong menu, học sinh vào được /noel và các game.<br>
+      💡 <b>TẮT:</b> Ẩn mục Noel (hết tháng 12 chỉ cần gạt nút này). Admin vẫn vào được.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top">
+      <div style="flex:1;min-width:0">
         <h2 style="margin-bottom:4px">🚫 Kiểm duyệt từ ngữ</h2>
         <div class="mut" id="profanityStatus">Đang tải…</div>
       </div>
@@ -887,6 +904,24 @@ async function toggleProfanity() {
     if (ok) { showToast(newState ? "🚫 Đã bật" : "✅ Đã tắt"); loadProfanityStatus(); }
     else { showToast("Không thể cập nhật.", true); $("profanityCheckbox").checked = !newState; }
   } catch (e) { ovOff(); showToast("Lỗi: " + e.message, true); $("profanityCheckbox").checked = !newState; }
+}
+
+async function loadNoelStatus() {
+  try {
+    const sn = await get(ref(db, "config/noelEnabled"));
+    const on = !sn.exists() || sn.val() !== false;
+    $("noelCheckbox").checked = on;
+    $("noelStatus").innerHTML = on ? '<span style="color:var(--ok);font-weight:700">🎄 ĐANG BẬT</span>' : '<span style="color:var(--bad);font-weight:700">⛔ ĐANG TẮT</span>';
+  } catch (e) { $("noelStatus").textContent = "Lỗi: " + e.message; }
+}
+async function toggleNoel() {
+  const on = $("noelCheckbox").checked;
+  if (!isAdminSession()) { $("noelCheckbox").checked = !on; return; }
+  if (!confirm(on ? "🎄 Bật sự kiện Noel?" : "⛔ Tắt sự kiện Noel? (mục Noel sẽ biến mất với học sinh)")) { $("noelCheckbox").checked = !on; return; }
+  try {
+    await set(ref(db, "config/noelEnabled"), on);
+    showToast(on ? "🎄 Đã bật Noel" : "⛔ Đã tắt Noel"); loadNoelStatus();
+  } catch (e) { showToast("Lỗi: " + e.message, true); $("noelCheckbox").checked = !on; }
 }
 
 async function loadAnnouncements() {
@@ -1640,6 +1675,7 @@ $("btnRefresh").onclick = () => {
   loadSiteLock();
   loadAnnouncements();
   loadProfanityStatus();
+  loadNoelStatus();
   loadGiftCodes();
   loadMathPrice();
 };
@@ -1647,6 +1683,7 @@ $("btnUnbanAll").onclick = unbanAll;
 $("btnCreateCode").onclick = createCode;
 $("lockCheckbox").onchange = toggleLock;
 $("profanityCheckbox").onchange = toggleProfanity;
+$("noelCheckbox").onchange = toggleNoel;
 $("btnLogout").onclick = () => {
   try { localStorage.removeItem("qp_session_v2"); localStorage.removeItem("qp_session_khtn_v1"); } catch (e) {}
   location.href = "/";
@@ -1677,7 +1714,7 @@ document.addEventListener("keydown", (e) => {
     $("panel").classList.remove("hide");
     await Promise.all([
       loadSiteLock(), loadData(), loadLockStatus(), loadCodes(),
-      loadAnnouncements(), loadProfanityStatus(), loadGiftCodes(),
+      loadAnnouncements(), loadProfanityStatus(), loadNoelStatus(), loadGiftCodes(),
       loadMathPrice()
     ]);
   } catch (e) {

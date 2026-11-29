@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<script src="/js/guard.js"></script>
+<script type="module" src="/js/sitelock.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🎄 Noel — Luyện Đề Master</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/noel.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+  <div class="top">
+    <a class="btn g sm" href="/">← Trang chủ</a>
+    <h1>🎄 Sự kiện Noel</h1>
+    <span class="pts" id="pts" title="Điểm POINT dùng để nâng tháp">⭐ 0</span>
+  </div>
+
+  <div class="banner">
+    <div style="font-size:2.4rem">🎅🦌🎄</div>
+    <h2>Cứu đàn tuần lộc!</h2>
+    <div class="mut" id="cdTitle">Đếm ngược tới Giáng sinh 25/12</div>
+    <div class="cd" id="cd"></div>
+  </div>
+
+  <div class="card hide" id="adminBox" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <b style="flex:1">🛡️ Admin: sự kiện Noel</b>
+    <span id="onTxt" class="mut"></span>
+    <button class="sm g" id="btnToggle" type="button">Bật/Tắt</button>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="on" data-t="games" type="button">🎮 Trò chơi</button>
+    <button data-t="herd" type="button">🦌 Đàn tuần lộc</button>
+    <button data-t="lb" type="button">🏆 Xếp hạng</button>
+    <button data-t="trees" type="button">🎄 Cây thông</button>
+  </div>
+
+  <section id="t-games">
+    <div class="games">
+      <div class="gc" data-go="/noelcatch"><div class="em">🎁</div><h3>Hứng quà</h3><p>Dùng giỏ hứng quà rơi, né than đá.</p><button type="button">Chơi</button></div>
+      <div class="gc" data-go="/noelsnow"><div class="em">⛄</div><h3>Đại chiến ném tuyết</h3><p>Ném người tuyết và Grinch. Cuối ván có boss!</p><button type="button">Chơi</button></div>
+      <div class="gc" data-go="/noeltree"><div class="em">🎄</div><h3>Trang trí cây thông</h3><p>Kéo thả bóng đèn, ngôi sao, quà. Bạn bè thả tim.</p><button type="button">Trang trí</button></div>
+      <div class="gc" data-go="/noelplaytower"><div class="em">🏰</div><h3>Tower Noel</h3><p>9 màn × 25 wave. Thắng một màn cứu một chú tuần lộc.</p><button type="button">Vào trận</button></div>
+    </div>
+    <p class="mut" style="font-size:.85rem;text-align:center;margin-top:12px">⭐ POINT kiếm từ các game dùng để nâng tháp vĩnh viễn trong Tower Noel.</p>
+  </section>
+
+  <section id="t-herd" class="hide">
+    <div class="card"><h3 style="margin-top:0">🦌 Đàn tuần lộc của tôi — <span id="herdCnt">0/9</span></h3>
+      <div class="herd" id="herd"></div>
+      <p class="mut" style="font-size:.85rem;margin-bottom:0">Thắng trọn một màn Tower Noel (25 wave) để cứu một chú. Chú cuối cùng là Rudolph!</p></div>
+  </section>
+
+  <section id="t-lb" class="hide"><div class="card"><div id="lb" class="mut">Đang tải…</div></div></section>
+
+  <section id="t-trees" class="hide">
+    <div class="card"><div style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><b style="flex:1">🎄 Cây thông của mọi người</b><a class="btn sm ok" href="/noeltree">Trang trí cây của tôi</a></div>
+    <div id="trees" class="trees mut">Đang tải…</div></div>
+  </section>
+</div>
+<div id="nToast" class="ntoast"></div>
+
+<script type="module">
+import * as N from "/js/noel.js";
+const $ = (id) => document.getElementById(id);
+let S;
+try {
+  S = N.requireSession();
+  const g = await N.gate(S);
+  N.startSnow($("snow"), 80);
+  if (g.admin) {
+    $("adminBox").classList.remove("hide");
+    const show = async () => { $("onTxt").textContent = (await N.isNoelOn()) ? "Đang BẬT" : "Đang TẮT"; };
+    $("btnToggle").onclick = async () => { const on = await N.isNoelOn(); await N.setNoelOn(!on); await show(); N.toast(!on ? "Đã bật sự kiện Noel" : "Đã tắt sự kiện Noel"); };
+    show();
+  }
+} catch (e) { throw e; }
+
+/* đếm ngược */
+function tick() {
+  const { ms, isDay } = N.daysToXmas();
+  if (isDay) { $("cdTitle").textContent = "🎉 Chúc mừng Giáng sinh!"; $("cd").innerHTML = ""; return; }
+  const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  $("cd").innerHTML = [[d, "ngày"], [h, "giờ"], [m, "phút"], [x, "giây"]].map(a => `<div><b>${String(a[0]).padStart(2, "0")}</b><span>${a[1]}</span></div>`).join("");
+}
+tick(); setInterval(tick, 1000);
+
+/* tabs */
+const loaded = {};
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  ["games", "herd", "lb", "trees"].forEach(t => $("t-" + t).classList.toggle("hide", t !== b.dataset.t));
+  if (b.dataset.t === "lb" && !loaded.lb) { loaded.lb = 1; loadLB(); }
+  if (b.dataset.t === "trees") loadTrees();
+});
+document.querySelectorAll(".gc").forEach(c => c.onclick = () => { location.href = c.dataset.go; });
+
+/* của tôi */
+const me = await N.loadNoel(S.username);
+$("pts").textContent = "⭐ " + N.fmt(me.pts);
+$("herdCnt").textContent = me.rescued + "/9";
+$("herd").innerHTML = N.REINDEER.map((r, i) => i < me.rescued
+  ? `<div class="rd free"><div class="e">🦌</div><b style="color:${r.c}">${r.n}</b><small>${i === 8 ? "🔴 Mũi đỏ" : "Đã cứu"}</small></div>`
+  : `<div class="rd cap"><div class="e">⛓️</div><b>${r.n}</b><small>Bị Grinch bắt</small></div>`).join("");
+
+/* xếp hạng */
+async function loadLB() {
+  try {
+    const { ref, get } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
+    const [ps, as] = await Promise.all([get(ref(N.db, "profiles")), get(ref(N.db, "accounts"))]);
+    const names = {}; if (as.exists()) as.forEach(c => { const v = c.val() || {}; names[c.key] = { n: v.name || v.username, c: v.cls || "" }; });
+    const rows = []; if (ps.exists()) ps.forEach(c => { const v = c.val(); if (v && v.noel && names[c.key]) rows.push({ k: c.key, name: names[c.key].n, cls: names[c.key].c, r: v.noel.rescued || 0, b: ((v.noel.best || {}).catch || 0) + ((v.noel.best || {}).snow || 0) }); });
+    rows.sort((a, b) => b.r - a.r || b.b - a.b);
+    const mk = N.keyOf(S.username);
+    $("lb").innerHTML = rows.length ? `<table class="lb"><tr><th>#</th><th>Tên</th><th>🦌</th><th>⭐ Điểm game</th></tr>${rows.slice(0, 30).map((r, i) => `<tr class="${r.k === mk ? "me" : ""}"><td>${i + 1}</td><td>${N.esc(r.name)} <span class="mut">${N.esc(r.cls)}</span></td><td>${r.r}/9</td><td>${N.fmt(r.b)}</td></tr>`).join("")}</table>` : "Chưa có ai chơi. Hãy là người đầu tiên!";
+  } catch (e) { $("lb").textContent = "Không tải được bảng xếp hạng."; }
+}
+
+/* cây thông */
+async function loadTrees() {
+  try {
+    const { ref, get } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
+    const [ps, as, hearts] = await Promise.all([get(ref(N.db, "profiles")), get(ref(N.db, "accounts")), N.loadHearts()]);
+    const names = {}; if (as.exists()) as.forEach(c => { const v = c.val() || {}; names[c.key] = v.name || v.username; });
+    const mk = N.keyOf(S.username), list = [];
+    if (ps.exists()) ps.forEach(c => { const v = c.val(); const t = v && v.noelTree && N.parseTree(v.noelTree); if (t && t.items.length && names[c.key]) list.push({ k: c.key, name: names[c.key], t, h: Object.keys(hearts[c.key] || {}) }); });
+    list.sort((a, b) => b.h.length - a.h.length);
+    $("trees").classList.remove("mut");
+    $("trees").innerHTML = list.length ? list.slice(0, 40).map((x, i) => `<div class="tr">${N.treeSVG(x.t.items, { id: i })}<div style="font-weight:700;margin:6px 0">${N.esc(x.name)}</div><button class="hbtn ${x.h.includes(mk) ? "on" : ""}" data-k="${x.k}" ${x.k === mk ? "disabled" : ""} type="button">❤️ <span>${x.h.length}</span></button></div>`).join("") : "<span class='mut'>Chưa có cây nào. Hãy trang trí cây đầu tiên!</span>";
+    $("trees").querySelectorAll(".hbtn").forEach(b => b.onclick = async () => {
+      const on = !b.classList.contains("on"); b.disabled = true;
+      try { await N.toggleHeart(b.dataset.k, mk, on); b.classList.toggle("on", on); const sp = b.querySelector("span"); sp.textContent = Math.max(0, +sp.textContent + (on ? 1 : -1)); } catch (e) { N.toast("Không thả tim được"); }
+      b.disabled = false;
+    });
+  } catch (e) { $("trees").textContent = "Không tải được cây thông."; }
+}
+if (location.hash === "#trees") document.querySelector('[data-t="trees"]').click();
+</script>
+</body>
+</html>

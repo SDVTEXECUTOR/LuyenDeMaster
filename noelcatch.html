@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<script src="/js/guard.js"></script>
+<script type="module" src="/js/sitelock.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🎁 Hứng quà — Noel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/noel.css">
+
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+<div class="top"><a class="btn g sm" href="/noel">← Noel</a><h1>🎁 Hứng quà</h1><span class="pts" id="pts">⭐ 0</span></div>
+<div class="hud"><span class="pill">Điểm: <span id="sc">0</span></span><span class="pill">⏱ <span id="tm">60</span>s</span><span class="pill" id="lv">❤️❤️❤️</span><span class="pill">Kỷ lục: <span id="best">0</span></span></div>
+<div class="gamebox" id="box"><canvas id="cv" width="480" height="640"></canvas>
+<div class="over" id="ov"><div><div style="font-size:3rem">🎁</div><h2 id="ovT">Hứng quà Noel</h2><p class="mut" id="ovP">Kéo giỏ sang trái/phải để hứng quà 🎁 ⭐ 🍬.<br>Né than đá ⚫ (mất 1 tim). Chạm vào quà rơi xuống đất: không sao.</p><button id="go" type="button">▶ Bắt đầu</button></div></div></div>
+<p class="mut" style="text-align:center;font-size:.85rem">Điểm POINT nhận được dùng để nâng tháp ở Tower Noel.</p></div>
+<script type="module">
+import * as N from "/js/noel.js";
+const $ = (id) => document.getElementById(id);
+const S = N.requireSession();
+await N.gate(S);
+N.startSnow($("snow"), 40);
+
+const cv=$("cv"),c=cv.getContext("2d"),W=480,H=640;
+let me=await N.loadNoel(S.username); $("pts").textContent="⭐ "+N.fmt(me.pts); $("best").textContent=me.best.catch||0;
+let run=false,score=0,left=60,lives=3,items=[],bx=W/2,tx=W/2,spawn=0,last=0,elapsed=0,combo=0,pop=[];
+const TYPES=[{e:"🎁",p:10,w:50},{e:"🍬",p:5,w:30},{e:"⭐",p:30,w:8},{e:"⚫",p:0,w:20,bad:1}];
+function pick(){let r=Math.random()*108,a=0;for(const t of TYPES){a+=t.w;if(r<a)return t;}return TYPES[0];}
+function pos(e){const r=cv.getBoundingClientRect();return (e.clientX-r.left)/r.width*W;}
+cv.addEventListener("pointermove",e=>{tx=pos(e);});cv.addEventListener("pointerdown",e=>{tx=pos(e);});
+addEventListener("keydown",e=>{if(e.key==="ArrowLeft")tx-=40;if(e.key==="ArrowRight")tx+=40;});
+function start(){score=0;left=60;lives=3;items=[];spawn=0;elapsed=0;combo=0;pop=[];run=true;$("ov").classList.add("hide");last=performance.now();hud();requestAnimationFrame(loop);}
+function hud(){$("sc").textContent=score;$("tm").textContent=Math.ceil(left);$("lv").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives);}
+async function end(){
+  run=false;const pts=Math.min(80,Math.floor(score/6));
+  $("ovT").textContent=score>(me.best.catch||0)?"🏆 Kỷ lục mới!":"Hết giờ!";
+  $("ovP").innerHTML="Điểm: <b>"+score+"</b><br>Nhận <b>⭐ "+pts+" POINT</b>";
+  $("go").textContent="↻ Chơi lại";$("ov").classList.remove("hide");
+  try{if(pts>0)me=await N.addPts(S.username,pts);me=await N.setBest(S.username,"catch",score)||me;$("pts").textContent="⭐ "+N.fmt(me.pts);$("best").textContent=me.best.catch||0;}catch(e){N.toast("Không lưu được điểm");}
+}
+function loop(now){
+  if(!run)return;const dt=Math.min(.05,(now-last)/1000);last=now;elapsed+=dt;left-=dt;
+  if(left<=0){left=0;hud();return end();}
+  spawn-=dt;if(spawn<=0){spawn=Math.max(.28,.8-elapsed*.008);const t=pick();items.push({t,x:30+Math.random()*(W-60),y:-20,v:150+elapsed*3+Math.random()*80,r:0});}
+  bx+=(Math.max(40,Math.min(W-40,tx))-bx)*Math.min(1,dt*14);
+  for(const it of items){it.y+=it.v*dt;it.r+=dt*2;
+    if(!it.dead&&it.y>H-92&&it.y<H-40&&Math.abs(it.x-bx)<46){it.dead=1;
+      if(it.t.bad){lives--;combo=0;pop.push({x:it.x,y:H-100,s:"-❤️",t:1,c:"#f87171"});if(lives<=0){hud();return end();}}
+      else{combo++;const g=it.t.p+Math.min(10,Math.floor(combo/5))*(it.t.p>0?1:0);score+=g;pop.push({x:it.x,y:H-100,s:"+"+g,t:1,c:"#fde68a"});}
+      hud();}
+    if(it.y>H+30)it.dead=1;}
+  items=items.filter(i=>!i.dead);pop.forEach(p=>{p.t-=dt;p.y-=40*dt;});pop=pop.filter(p=>p.t>0);
+  draw();requestAnimationFrame(loop);
+}
+function draw(){
+  c.clearRect(0,0,W,H);const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0b1a3a");g.addColorStop(1,"#10274f");c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle="#e6f0ff";c.fillRect(0,H-26,W,26);
+  c.textAlign="center";c.textBaseline="middle";
+  for(const it of items){c.save();c.translate(it.x,it.y);c.rotate(Math.sin(it.r)*.3);c.font=(it.t.bad?30:34)+"px serif";c.fillText(it.t.e,0,0);c.restore();}
+  c.font="56px serif";c.fillText("🧺",bx,H-62);
+  c.font="bold 20px Inter,sans-serif";for(const p of pop){c.globalAlpha=Math.max(0,p.t);c.fillStyle=p.c;c.fillText(p.s,p.x,p.y);}c.globalAlpha=1;
+}
+$("go").onclick=start;draw();
+
+</script>
+</body>
+</html>
