@@ -137,7 +137,7 @@ export const TOWER_ACTIVE_NODE   = "tower_active";
 /* ══════════════════════════════════════════════════════════════════════
    🎬 CUTSCENE / VIDEO
    ══════════════════════════════════════════════════════════════════════ */
-export const CUTSCENE_DURATION_MS = 5200;
+export const CUTSCENE_DURATION_MS = 6200;
 export const SHAKE_VIDEO = "/cutscene/AQMI7DIxFk7q9lxI2gnd1m8Y0pmQCfuMn5qoVlbgxDMGDRaWxYDKGAkC90r4u6TKOa41UY9OHomNh_4qIO2aeUIHG6K70vDNkO0uH5TzdA.mp4";
 export const CUTSCENE_HTML = "/cutscene/hieuung1.html";
 
