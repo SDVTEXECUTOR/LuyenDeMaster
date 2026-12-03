@@ -24,6 +24,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem("ldm_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
 <link rel="stylesheet" href="/css/theme.css?v=2">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#2563eb">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<script src="/js/pwa.js"></script>
 <style>
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -655,6 +659,7 @@ window.__showFatalError(msg);
 <button class="dr-item noel-item" type="button" data-go="noel" id="drNoel" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l5 7h-3l4 6h-4l3 5H7l3-5H6l4-6H7z"/><path d="M12 20v2"/></svg><span>🎄 Noel</span><span class="nav-dot" style="background:#22c55e"></span></button>
 <button class="dr-item" type="button" data-go="dev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01"/></svg><span>DEV</span></button>
 <button class="dr-item" type="button" data-go="rich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/></svg><span>Đại gia</span></button>
+<button class="dr-item" type="button" data-go="download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg><span>Tải ứng dụng</span></button>
 <button class="dr-item" type="button" data-go="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-1 12H5z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span>Shop</span></button>
 <button class="dr-item" type="button" data-go="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span>Hồ sơ của tôi</span></button>
 <button class="dr-item" type="button" data-go="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13v16H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5"/></svg><span>Tin tức & Thông báo</span><span class="nav-dot hide" id="drNewsDot"></span></button>
@@ -705,6 +710,7 @@ window.__showFatalError(msg);
 <button class="tabbtn hide" id="tabBtnNoel" type="button">🎄 Noel</button>
 <button class="tabbtn" id="tabBtnDev" type="button">🤖 DEV</button>
 <button class="tabbtn" id="tabBtnRich" type="button">💎 Đại gia</button>
+<button class="tabbtn" id="tabBtnDownload" type="button">⬇️ Download</button>
 <button class="tabbtn hide" id="tabBtnAdmin" type="button">🛡️ AdminPanel</button>
 </div>
 <div id="tab-practice">
@@ -1624,7 +1630,7 @@ $("tabBtnPractice").onclick = () => switchTab("practice");
 $("tabBtnLeaderboard").onclick = () => switchTab("leaderboard");
 $("tabBtnCommunity").onclick = () => switchTab("community");
 $("tabBtnGameplay").onclick = () => switchTab("gameplay");
-$("tabBtnDev").onclick = () => switchTab("dev"); $("tabBtnRich").onclick = () => { location.href = "/richorpool"; };
+$("tabBtnDev").onclick = () => switchTab("dev"); $("tabBtnRich").onclick = () => { location.href = "/richorpool"; }; $("tabBtnDownload").onclick = () => { location.href = "/download"; };
 $("tabBtnAdmin").onclick = () => { if (isAdminSession()) switchTab("admin"); };
 
 /* ===== NAV MỚI (☰ drawer + bottom bar) — không đụng logic tab cũ ===== */
@@ -1655,7 +1661,7 @@ function syncNav(name) {
 const _goMap = {
   practice: () => switchTab("practice"), leaderboard: () => switchTab("leaderboard"),
   community: () => switchTab("community"), gameplay: () => switchTab("gameplay"), dev: () => switchTab("dev"),
-  noel: () => { location.href = "/noel"; }, rich: () => { location.href = "/richorpool"; }, shop: () => { location.href = "/shop"; },
+  noel: () => { location.href = "/noel"; }, rich: () => { location.href = "/richorpool"; }, shop: () => { location.href = "/shop"; }, download: () => { location.href = "/download"; },
   profile: () => $("btnProfile").click(), news: () => $("btnNews").click(),
   admin: () => { if (isAdminSession()) switchTab("admin"); }, logout: () => $("logout").click()
 };

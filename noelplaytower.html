@@ -6,158 +6,364 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>🏰 Tower Noel</title>
+<meta name="theme-color" content="#0b1020">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/noel.css">
 <style>
-.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.lc{border:1px solid var(--ln);border-radius:14px;padding:12px;text-align:center;background:rgba(255,255,255,.05);cursor:pointer}
-.lc.cur{border-color:var(--gold);background:rgba(251,191,36,.12)}.lc.done{border-color:var(--grn);background:rgba(34,197,94,.1)}.lc.lock{opacity:.45;cursor:not-allowed}
-.lc .e{font-size:1.8rem}.lc small{display:block;color:var(--mut)}
-.up{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
-.ut{border:1px solid var(--ln);border-radius:14px;padding:12px;background:rgba(255,255,255,.04)}
-.ut h4{margin:0 0 8px}.ur{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:.9rem}.ur span{flex:1}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.tb{flex:1;min-width:70px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(160,180,230,.14);box-shadow:none;border:2px solid var(--ln);font-size:.8rem}
-.tb.sel{border-color:var(--gold);background:rgba(251,191,36,.18)}.tb .e{font-size:1.5rem}.tb.no{opacity:.4}
-#cv{cursor:crosshair}
+.wrap.tw{max-width:1180px}
+/* ───── MENU ───── */
+.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.lc{position:relative;overflow:hidden;border:1px solid var(--ln);border-radius:18px;padding:14px 12px 12px;text-align:center;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.lc::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% -10%,var(--ac,#60a5fa),transparent 62%);opacity:.28;pointer-events:none}
+.lc:hover:not(.lock){transform:translateY(-3px);box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.lc.cur{border-color:var(--gold);box-shadow:0 0 0 1px rgba(251,191,36,.5),0 8px 28px rgba(251,191,36,.18)}
+.lc.done{border-color:var(--grn)}.lc.lock{opacity:.45;cursor:not-allowed}
+.lc .e{font-size:2.1rem;line-height:1.2;position:relative}.lc b{position:relative}.lc small{display:block;color:var(--mut);position:relative}
+.lc .stars{letter-spacing:2px;color:var(--gold);font-size:.78rem;margin-top:3px;position:relative}
+.lc .tag{display:inline-block;margin-top:6px;font-size:.72rem;font-weight:800;padding:2px 9px;border-radius:99px;position:relative}
+.up{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.ut{border:1px solid var(--ln);border-radius:16px;padding:14px;background:rgba(255,255,255,.045)}
+.ut h4{margin:0 0 8px;display:flex;align-items:center;gap:8px}.ut h4 span{font-size:1.5rem}
+.ur{margin:10px 0}.ur .h{display:flex;align-items:center;gap:8px;font-size:.9rem}.ur .h span{flex:1}
+.seg{display:flex;gap:3px;margin-top:5px}.seg i{flex:1;height:6px;border-radius:3px;background:rgba(160,180,230,.18)}.seg i.on{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:4px}
+.info div{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--ln);font-size:.88rem}
+.info b{display:block;margin-bottom:2px}
+/* ───── TRẬN ───── */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+.left{min-width:0}
+.side{display:flex;flex-direction:column;gap:10px;position:sticky;top:10px}.side>*{flex-shrink:0}
+.hud{margin-bottom:8px;gap:6px}
+.hud .pill{padding:5px 11px;font-size:.88rem;white-space:nowrap}
+.hud .pill.warn{border-color:#f87171;color:#fecaca;background:rgba(239,68,68,.18)}
+.hud .pill.gold{border-color:rgba(251,191,36,.5);color:#fde68a}
+.hud .pill.star{border-color:rgba(253,224,71,.5);color:#fde047;background:rgba(253,224,71,.12)}
+.gamebox{width:min(100%,calc((100dvh - 150px)*1.5));min-width:min(100%,300px);margin:0 auto;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+#cv{cursor:crosshair;width:100%;aspect-ratio:3/2;height:auto}
+.bn{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;opacity:0;font-weight:900;font-size:clamp(1.3rem,5.5vw,2.6rem);letter-spacing:.04em;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.4),0 0 22px rgba(96,165,250,.9)}
+.bn small{display:block;font-size:.4em;font-weight:700;letter-spacing:.12em;opacity:.9}
+.bn.go{animation:bn 1.7s ease both}.bn.boss{color:#fecaca;text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 26px rgba(239,68,68,1)}
+@keyframes bn{0%{opacity:0;transform:translateX(-60px) scale(.85)}18%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateX(60px) scale(1.05)}}
+.flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle,transparent 45%,rgba(239,68,68,.55));}
+.flash.go{animation:fl 1.2s ease 2}@keyframes fl{50%{opacity:1}}
+.ctl{display:grid;grid-template-columns:repeat(4,auto);gap:8px;margin-top:10px;justify-content:center;width:min(100%,calc((100dvh - 150px)*1.5));margin-inline:auto}
+.ctl #bWave{grid-column:1/-1;font-size:1.05rem;padding:14px}
+.ctl button{min-height:46px}
+.side .card{margin:0;padding:12px}
+.shop{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tb{position:relative;padding:8px 6px 7px;display:flex;flex-direction:column;align-items:center;gap:1px;background:rgba(160,180,230,.12);box-shadow:none;border:2px solid var(--ln);font-size:.8rem;border-radius:14px;line-height:1.25;min-height:84px}
+.tb .e{font-size:1.7rem;line-height:1.15}.tb .c{font-weight:800;color:#fde68a}.tb .n{font-size:.72rem;color:var(--mut)}
+.tb kbd{position:absolute;top:4px;left:6px;font:700 .62rem ui-monospace,monospace;color:var(--mut);border:1px solid var(--ln);border-radius:5px;padding:0 4px}
+.tb.sel{border-color:var(--gold);background:rgba(251,191,36,.2);transform:translateY(-1px)}
+.tb.no{opacity:.4}.tb.dis{opacity:.62}.tb.dis .c{color:#fca5a5}
+.tb.free .c{color:#86efac}
+.tp{min-height:176px}
+.tp-h{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.tp-e{font-size:2.1rem;line-height:1}.tp-h b{font-size:1.02rem}
+.tp-h .x{margin-left:auto;padding:4px 10px;background:rgba(160,180,230,.14);box-shadow:none;border:1px solid var(--ln);border-radius:10px}
+.tagz{display:inline-block;font-size:.66rem;font-weight:800;padding:1px 8px;border-radius:99px;margin-left:6px;vertical-align:middle}
+.tagz.el{background:rgba(253,224,71,.2);color:#fde047;border:1px solid rgba(253,224,71,.5)}.tagz.mx{background:rgba(125,211,252,.2);color:#7dd3fc;border:1px solid rgba(125,211,252,.5)}
+.pips{display:flex;gap:3px;margin-top:3px}.pips i{width:16px;height:7px;border-radius:3px;background:rgba(160,180,230,.22)}.pips i.on{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+.st{display:grid;grid-template-columns:1fr auto auto;gap:3px 10px;font-size:.88rem;margin:8px 0}
+.st span{color:var(--mut)}.st i{font-style:normal;color:#86efac;font-weight:700;font-size:.8rem}
+.tp-btns{display:grid;grid-template-columns:1.5fr 1fr;gap:8px}
+.tp-btns button{min-height:46px;padding:8px 6px}
+.sellb{background:linear-gradient(135deg,#b45309,#f59e0b);box-shadow:0 4px 14px rgba(245,158,11,.25)}
+.mode{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:.88rem}.mode span{flex:1;text-align:center;font-weight:700}.mode button{padding:6px 12px}
+.hint{color:var(--mut);font-size:.88rem;line-height:1.5}.hint b{color:var(--fg)}
+.keys{font-size:.74rem;color:var(--mut);text-align:center}
+.keys kbd{font:700 .9em ui-monospace,monospace;border:1px solid var(--ln);border-radius:5px;padding:0 5px}
+.ovs{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:6px 0 14px;font-weight:700}
+#play:fullscreen{background:radial-gradient(circle at 15% 10%,rgba(239,68,68,.18),transparent 45%),radial-gradient(circle at 85% 85%,rgba(34,197,94,.16),transparent 45%),var(--bg);overflow:auto;padding:12px}
+.hidden-touch .keys{display:none}
+@media (max-width:940px){
+  .stage{grid-template-columns:1fr}.side{position:static}
+  .gamebox,.ctl{width:100%}
+  .shop{grid-template-columns:repeat(4,1fr)}.tb{min-height:76px;font-size:.72rem}.tb .e{font-size:1.45rem}.tb kbd{display:none}
+  .keys{display:none}
+}
+@media (max-width:420px){.hud .pill{padding:4px 9px;font-size:.8rem}.tb b{font-size:.68rem}.tb .c{font-size:.74rem}.top h1{font-size:1rem}}
+@media (orientation:landscape) and (max-height:540px){
+  .wrap{padding:8px 10px calc(14px + env(safe-area-inset-bottom,0px))}.top{margin-bottom:6px}.banner{display:none}
+  .stage{grid-template-columns:minmax(0,1fr) 262px;gap:10px}.side{position:static;gap:6px;max-height:calc(100dvh - 20px);overflow:auto}
+  .gamebox{width:min(100%,calc((100dvh - 108px)*1.5))}.ctl{width:min(100%,calc((100dvh - 108px)*1.5));margin-top:6px;gap:6px}.ctl #bWave{padding:8px}.ctl button{min-height:38px;padding:6px 8px}
+  .shop{grid-template-columns:repeat(2,1fr)}.tb{min-height:60px;padding:4px}.tb .e{font-size:1.25rem}.tp{min-height:0}.hud{margin-bottom:5px}
+}
 </style>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
-<div class="wrap">
+<div class="wrap tw">
 <div class="top"><a class="btn g sm" id="back" href="/noel">← Noel</a><h1>🏰 Tower Noel</h1><span class="pts" id="pts">⭐ 0</span></div>
 
 <div id="menu">
   <div class="card hide" id="resume" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="flex:1" id="resTxt"></b><button class="ok sm" id="resGo" type="button">▶ Chơi tiếp</button><button class="g sm" id="resDel" type="button">Bỏ</button></div>
   <div class="card"><h3 style="margin-top:0">🦌 Chọn màn — đã cứu <span id="rc">0</span>/9</h3>
-    <p class="mut" style="font-size:.85rem;margin-top:0">Mỗi màn 25 wave. Thắng trọn màn đầu tiên chưa cứu để cứu một chú tuần lộc. Quái màn sau mạnh hơn rõ rệt, hãy nâng tháp bằng POINT!</p>
+    <p class="mut" style="font-size:.88rem;margin-top:0">Mỗi màn 25 wave. Thắng trọn màn đầu tiên chưa cứu để cứu một chú tuần lộc. Quái màn sau mạnh hơn rõ rệt, hãy nâng tháp bằng POINT!</p>
     <div class="lv" id="lv"></div></div>
+  <div class="card"><h3 style="margin-top:0">📋 Luật đội hình</h3>
+    <div class="info" id="rules"></div></div>
   <div class="card"><h3 style="margin-top:0">⭐ Nâng tháp vĩnh viễn</h3>
-    <p class="mut" style="font-size:.85rem;margin-top:0">POINT nhận được khi qua wave, thắng màn, hoặc chơi các game khác. Nâng cấp được giữ cho mọi màn sau.</p>
+    <p class="mut" style="font-size:.88rem;margin-top:0">POINT nhận được khi qua wave, thắng màn, hoặc chơi các game khác. Nâng cấp được giữ cho mọi màn sau.</p>
     <div class="up" id="up"></div></div>
 </div>
 
 <div id="play" class="hide">
-  <div class="hud"><span class="pill" id="hLv"></span><span class="pill">🌊 Wave <span id="hW">0</span>/25</span><span class="pill" id="hL">❤️ 20</span><span class="pill">🍬 <span id="hG">0</span></span><span class="pill">⭐ +<span id="hP">0</span></span></div>
-  <div class="gamebox"><canvas id="cv" width="480" height="320"></canvas>
-    <div class="over hide" id="ov"><div><div style="font-size:3.4rem" id="ovE"></div><h2 id="ovT"></h2><p id="ovP" class="mut"></p><button id="ovB" type="button">Tiếp tục</button></div></div></div>
-  <div class="bar" id="tbar"></div>
-  <div class="card" id="sel" style="padding:12px;min-height:58px"><span class="mut">Chạm vào ô cỏ để xây tháp, chạm vào tháp để nâng cấp / bán.</span></div>
-  <div class="bar"><button class="ok" id="bWave" type="button" style="flex:2">▶ Bắt đầu wave 1</button><button class="g" id="bSpd" type="button">⏩ ×1</button><button class="g" id="bAuto" type="button">Tự động: tắt</button><button class="g" id="bPause" type="button">⏸</button></div>
-  <div class="bar"><button class="g sm" id="bExit" type="button">💾 Lưu &amp; thoát</button><button class="g sm" id="bGive" type="button">🏳️ Bỏ cuộc</button></div>
-</div></div>
+ <div class="stage">
+  <div class="left">
+    <div class="hud" style="display:flex;flex-wrap:wrap">
+      <span class="pill" id="hLv"></span><span class="pill">🌊 <span id="hW">0</span>/25</span><span class="pill" id="pL">❤️ <span id="hL">20</span></span><span class="pill gold">🍬 <span id="hG">0</span></span><span class="pill" id="pU">🧍 <span id="hU">0/10</span></span><span class="pill" id="pE">👾 <span id="hE">0</span></span><span class="pill star">⭐ +<span id="hP">0</span></span><span class="pill hide star" id="pS">✨ Khởi đầu ×<span id="hS">3</span></span>
+    </div>
+    <div class="gamebox" id="gb"><canvas id="cv" width="960" height="640"></canvas><div class="flash" id="fl"></div><div class="bn" id="bn"></div>
+      <div class="over hide" id="ov"><div><div style="font-size:3.4rem" id="ovE"></div><h2 id="ovT" style="margin:.2em 0"></h2><div class="ovs" id="ovS"></div><p id="ovP" class="mut"></p><button id="ovB" type="button">Tiếp tục</button></div></div></div>
+    <div class="ctl">
+      <button class="ok" id="bWave" type="button">▶ Bắt đầu wave 1</button>
+      <button class="g" id="bSpd" type="button" title="Tốc độ (phím S)">⏩ ×1</button>
+      <button class="g" id="bAuto" type="button" title="Tự động wave kế (phím A)">🔁 Auto: tắt</button>
+      <button class="g" id="bPause" type="button" title="Tạm dừng (phím P)">⏸</button>
+      <button class="g" id="bFs" type="button" title="Toàn màn hình (phím F)" hidden>⛶</button>
+    </div>
+  </div>
+  <div class="side">
+    <div class="card"><div class="shop" id="tbar"></div></div>
+    <div class="card tp" id="tp"></div>
+    <div style="display:flex;gap:8px"><button class="g sm" id="bExit" type="button" style="flex:1">💾 Lưu &amp; thoát</button><button class="g sm" id="bGive" type="button" style="flex:1">🏳️ Bỏ cuộc</button></div>
+    <div class="keys">Phím tắt: <kbd>1-4</kbd> chọn tháp · <kbd>U</kbd> nâng cấp · <kbd>X</kbd> bán · <kbd>Q</kbd> đổi nhắm · <kbd>Space</kbd> wave · <kbd>Esc</kbd> bỏ chọn</div>
+  </div>
+ </div>
+</div>
+</div>
+<div id="nToast" class="ntoast"></div>
+
 <script type="module">
 import * as N from "/js/noel.js";
+import { addCoins } from "/js/core.js";
+import * as T from "/js/noeltower-engine.js";
+import { createRenderer } from "/js/noeltower-render.js";
+
 const $ = (id) => document.getElementById(id);
 const S = N.requireSession();
 await N.gate(S);
-N.startSnow($("snow"), 40);
+let stopSnow = N.startSnow($("snow"), 40);
 
-import { addCoins } from "/js/core.js";
-import * as T from "/js/noeltower-engine.js";
-const KEY="noel_tw_run_"+N.keyOf(S.username);
-let me=await N.loadNoel(S.username),g=null,build=null,selId=null,spd=1,auto=false,paused=false,last=0,hover=null,lastSnap=null,raf=0,ending=false;
-const cv=$("cv"),c=cv.getContext("2d");
-const ld=()=>{try{return JSON.parse(localStorage.getItem(KEY));}catch(e){return null;}};
-const sv=(o)=>{try{o?localStorage.setItem(KEY,JSON.stringify(o)):localStorage.removeItem(KEY);}catch(e){}};
+const KEY = "noel_tw_run_" + N.keyOf(S.username);
+const MAXCATCH = 900;                     // chạy bù tối đa 15 phút khi tab bị ẩn / treo
+const ACC = ["#60a5fa", "#38bdf8", "#f472b6", "#fbbf24", "#818cf8", "#94a3b8", "#a78bfa", "#6366f1", "#84cc16"];
+let me = await N.loadNoel(S.username), g = null, spd = 1, auto = false, paused = false, last = 0, raf = 0, ending = false, lastSnap = null, autoT = 0, pend = null, hiddenAt = 0, sigBar = "", sigTp = "", sigHud = "";
+const R = { selId: null, build: null, hover: null, buildErr: null };
+const cv = $("cv"), rend = createRenderer(cv, T);
+const ld = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
+const sv = (o) => { try { o ? localStorage.setItem(KEY, JSON.stringify(o)) : localStorage.removeItem(KEY); } catch (e) {} };
+const touchOnly = matchMedia("(hover:none)").matches;
+if (touchOnly) document.body.classList.add("hidden-touch");
 
 /* ===== MENU ===== */
-function menu(){
-  $("pts").textContent="⭐ "+N.fmt(me.pts);$("rc").textContent=me.rescued;
-  $("lv").innerHTML=Array.from({length:9},(_,i)=>{const L=i+1,st=me.rescued>=L?"done":L===me.rescued+1?"cur":"lock",r=N.REINDEER[i];
-    return `<div class="lc ${st}" data-l="${L}"><div class="e">${st==="done"?"🦌":st==="cur"?"⚔️":"🔒"}</div><b>Màn ${L}</b><small>${T.LEVEL_NAMES[i]}</small><small style="color:${r.c}">${st==="done"?"Đã cứu "+r.n:"Cứu "+r.n}</small>${st==="done"?"<small>↻ Chơi lại</small>":""}</div>`;}).join("");
-  document.querySelectorAll(".lc").forEach(el=>el.onclick=()=>{const L=+el.dataset.l;if(L>me.rescued+1)return N.toast("Hãy cứu chú tuần lộc ở màn trước đã!");if(ld()&&!confirm("Bạn đang có ván lưu dở. Bắt đầu ván mới sẽ xoá ván lưu. Tiếp tục?"))return;sv(null);begin(L,null);});
-  const sd=ld();$("resume").classList.toggle("hide",!sd);if(sd){$("resTxt").textContent="Ván dở: Màn "+sd.level+" · đã qua "+sd.wave+"/25 wave";$("resGo").onclick=()=>begin(sd.level,sd);$("resDel").onclick=async()=>{if(!confirm("Bỏ ván lưu? POINT đã kiếm trong ván sẽ được cộng."))return;const p=sd.ptsRun||0;sv(null);if(p>0)me=await N.addPts(S.username,p);menu();};}
-  const up=me.up;
-  $("up").innerHTML=Object.keys(T.TOWERS).map(k=>{const t=T.TOWERS[k];
-    if(!T.owned(up,k))return `<div class="ut"><h4>${t.e} ${t.name} 🔒</h4><div class="mut" style="font-size:.85rem;margin-bottom:8px">${t.desc}</div><button class="sm" data-k="${k}_u" data-c="${T.UNLOCK[k]}" data-m="1" type="button">Mở khoá ⭐ ${T.UNLOCK[k]}</button></div>`;
-    const row=(s,lab)=>{const lv=up[k+"_"+s]||0,cost=T.upCost(s,lv);return `<div class="ur"><span>${lab} <b>Lv ${lv}/${T.PERM_MAX}</b></span><button class="sm" data-k="${k}_${s}" data-c="${cost}" data-m="${T.PERM_MAX}" ${lv>=T.PERM_MAX?"disabled":""} type="button">${lv>=T.PERM_MAX?"Tối đa":"⭐ "+cost}</button></div>`;};
-    return `<div class="ut"><h4>${t.e} ${t.name}</h4>${row("d","Sát thương")}${row("r","Tầm bắn")}${row("s","Tốc độ bắn")}</div>`;}).join("");
-  $("up").querySelectorAll("button[data-k]").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await N.buyUpgrade(S.username,b.dataset.k,+b.dataset.c,+b.dataset.m);if(!r.ok)N.toast("Không đủ POINT");else me=r.noel;menu();});
+function menu() {
+  $("pts").textContent = "⭐ " + N.fmt(me.pts); $("rc").textContent = me.rescued;
+  $("lv").innerHTML = Array.from({ length: 9 }, (_, i) => {
+    const L = i + 1, st = me.rescued >= L ? "done" : L === me.rescued + 1 ? "cur" : "lock", r = N.REINDEER[i], sc = Math.ceil(L * 5 / 9);
+    return `<div class="lc ${st}" data-l="${L}" style="--ac:${ACC[i]}"><div class="e">${st === "done" ? "🦌" : st === "cur" ? "⚔️" : "🔒"}</div><b>Màn ${L}</b><small>${T.LEVEL_NAMES[i]}</small><div class="stars">${"★".repeat(sc)}${"☆".repeat(5 - sc)}</div><span class="tag" style="background:${r.c}33;color:${r.c}">${st === "done" ? "Đã cứu " + r.n : "Cứu " + r.n}</span>${st === "done" ? "<small>↻ Chơi lại</small>" : ""}</div>`;
+  }).join("");
+  document.querySelectorAll(".lc").forEach(el => el.onclick = () => { const L = +el.dataset.l; if (L > me.rescued + 1) return N.toast("Hãy cứu chú tuần lộc ở màn trước đã!"); if (ld() && !confirm("Bạn đang có ván lưu dở. Bắt đầu ván mới sẽ xoá ván lưu. Tiếp tục?")) return; sv(null); begin(L, null); });
+  const sd = ld(); $("resume").classList.toggle("hide", !sd);
+  if (sd) { $("resTxt").textContent = "Ván dở: Màn " + sd.level + " · đã qua " + sd.wave + "/25 wave"; $("resGo").onclick = () => begin(sd.level, sd); $("resDel").onclick = async () => { if (!confirm("Bỏ ván lưu? POINT đã kiếm trong ván sẽ được cộng.")) return; const p = sd.ptsRun || 0; sv(null); if (p > 0) me = await N.addPts(S.username, p); menu(); }; }
+  const up = me.up, cap = T.unitCap(up);
+  $("rules").innerHTML = `<div><b>🧍 Giới hạn đội hình: ${cap} unit</b>Mỗi loại tháp cũng có giới hạn riêng (${Object.keys(T.TOWERS).map(k => T.TOWERS[k].e + T.TOWERS[k].limit).join(" · ")}).</div>
+    <div><b>✨ ${T.STARTERS} unit khởi đầu tinh nhuệ</b>Đầu mỗi ván, ${T.STARTERS} tháp đầu tiên bạn đặt là MIỄN PHÍ và mạnh hơn: +${Math.round((T.ELITE.dmg - 1) * 100)}% sát thương, +${Math.round((T.ELITE.range - 1) * 100)}% tầm, +${Math.round((T.ELITE.rate - 1) * 100)}% tốc độ.</div>
+    <div><b>⬆️ Nâng cấp tới Lv ${T.RUN_MAX + 1}</b>Dùng kẹo 🍬 nâng từng tháp. Cấp tối đa mở khoá sức mạnh đặc biệt 👑 (+${Math.round((T.MAX_BONUS - 1) * 100)}% sát thương).</div>
+    <div><b>⏱ Chạy khi rời tab</b>Ván vẫn tiếp tục khi bạn chuyển tab. Chỉ dừng khi bạn tắt tab hoặc bấm ⏸.</div>`;
+  const seg = (lv, max) => `<div class="seg">${Array.from({ length: max }, (_, i) => `<i class="${i < lv ? "on" : ""}"></i>`).join("")}</div>`;
+  const tw = Object.keys(T.TOWERS).map(k => { const t = T.TOWERS[k];
+    if (!T.owned(up, k)) return `<div class="ut"><h4><span>${t.e}</span>${t.name} 🔒</h4><div class="mut" style="font-size:.85rem;margin-bottom:8px">${t.desc}</div><button class="sm" data-k="${k}_u" data-c="${T.UNLOCK[k]}" data-m="1" type="button">Mở khoá ⭐ ${T.UNLOCK[k]}</button></div>`;
+    const row = (s, lab) => { const lv = up[k + "_" + s] || 0, cost = T.upCost(s, lv); return `<div class="ur"><div class="h"><span>${lab} <b>Lv ${lv}/${T.PERM_MAX}</b></span><button class="sm" data-k="${k}_${s}" data-c="${cost}" data-m="${T.PERM_MAX}" ${lv >= T.PERM_MAX ? "disabled" : ""} type="button">${lv >= T.PERM_MAX ? "Tối đa" : "⭐ " + cost}</button></div>${seg(lv, T.PERM_MAX)}</div>`; };
+    return `<div class="ut"><h4><span>${t.e}</span>${t.name}</h4>${row("d", "⚔️ Sát thương")}${row("r", "🎯 Tầm bắn")}${row("s", "⚡ Tốc độ bắn")}</div>`; }).join("");
+  const cl = Number(up.cap_x) || 0, cc = T.capUpCost(cl);
+  const capCard = `<div class="ut"><h4><span>🧍</span>Mở rộng đội hình</h4><div class="mut" style="font-size:.85rem">Tăng giới hạn unit trong ván (hiện tại <b>${cap}</b>).</div><div class="ur"><div class="h"><span>+1 unit <b>Lv ${cl}/${T.CAP_UP_MAX}</b></span><button class="sm" data-k="cap_x" data-c="${cc}" data-m="${T.CAP_UP_MAX}" ${cl >= T.CAP_UP_MAX ? "disabled" : ""} type="button">${cl >= T.CAP_UP_MAX ? "Tối đa" : "⭐ " + cc}</button></div>${seg(cl, T.CAP_UP_MAX)}</div></div>`;
+  $("up").innerHTML = capCard + tw;
+  $("up").querySelectorAll("button[data-k]").forEach(b => b.onclick = async () => { b.disabled = true; const r = await N.buyUpgrade(S.username, b.dataset.k, +b.dataset.c, +b.dataset.m); if (!r.ok) N.toast("Không đủ POINT"); else me = r.noel; menu(); });
 }
 
 /* ===== TRẬN ===== */
-function begin(level,saved){
-  g=T.createGame(level,me.up,saved);build=null;selId=null;spd=1;auto=false;paused=false;ending=false;lastSnap=T.serialize(g);
-  $("menu").classList.add("hide");$("play").classList.remove("hide");$("ov").classList.add("hide");
-  $("hLv").textContent="Màn "+level+" · "+N.REINDEER[level-1].n;
-  $("tbar").innerHTML=Object.keys(T.TOWERS).map(k=>{const t=T.TOWERS[k];return `<button class="tb ${T.owned(me.up,k)?"":"no"}" data-k="${k}" type="button"><span class="e">${t.e}</span><b>${t.name}</b><span>🍬 ${t.cost}</span></button>`;}).join("");
-  $("tbar").onclick=e=>{const b=e.target.closest(".tb");if(!b)return;const k=b.dataset.k;if(!T.owned(me.up,k))return N.toast("Mở khoá tháp này bằng POINT ở menu");build=build===k?null:k;selId=null;ui();};
-  $("bSpd").textContent="⏩ ×1";$("bAuto").textContent="Tự động: tắt";$("bPause").textContent="⏸";
-  ui();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+function begin(level, saved) {
+  g = T.createGame(level, me.up, saved); spd = 1; auto = false; paused = false; ending = false; autoT = 0; pend = null; sigBar = sigTp = sigHud = "";
+  R.selId = null; R.build = null; R.hover = null; R.buildErr = null; lastSnap = T.serialize(g);
+  $("menu").classList.add("hide"); $("play").classList.remove("hide"); $("ov").classList.add("hide"); stopSnow(); stopSnow = () => {};
+  $("hLv").textContent = "Màn " + level + " · " + N.REINDEER[level - 1].n;
+  $("tbar").innerHTML = Object.keys(T.TOWERS).map((k, i) => { const t = T.TOWERS[k]; return `<button class="tb" data-k="${k}" type="button"><kbd>${i + 1}</kbd><span class="e">${t.e}</span><b>${t.name}</b><span class="c"></span><span class="n"></span></button>`; }).join("");
+  $("bSpd").textContent = "⏩ ×1"; $("bAuto").textContent = "🔁 Auto: tắt"; $("bPause").textContent = "⏸";
+  rend.setLevel(level);
+  tick(true); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); startTicker();
+  document.title = "🏰 Tower Noel";
 }
-function ui(){
-  $("hW").textContent=g.wave;$("hL").textContent="❤️ "+g.lives;$("hG").textContent=Math.floor(g.gold);$("hP").textContent=g.ptsRun;
-  document.querySelectorAll(".tb").forEach(b=>{b.classList.toggle("sel",b.dataset.k===build);});
-  $("bWave").disabled=g.waveActive||!!g.over;$("bWave").textContent=g.wave>=T.WAVES?"Đã xong":(g.waveActive?"Đang đánh wave "+g.wave+"…":"▶ Bắt đầu wave "+(g.wave+1)+((g.wave+1)%25===0?" (BOSS!)":(g.wave+1)%10===0?" (mini boss)":""));
-  const t=g.towers.find(x=>x.id===selId);
-  if(t){const d=T.TOWERS[t.type],s=T.stats(g,t),uc=T.runUpCost(t.type,t.lv);$("sel").innerHTML=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1">${d.e} ${d.name} · Cấp ${t.lv+1}/${T.RUN_MAX+1}<br><span class="mut" style="font-weight:400;font-size:.85rem">Sát thương ${s.dmg.toFixed(0)} · Tầm ${s.range.toFixed(0)} · ${(1/s.cd).toFixed(1)} phát/giây</span></b><button class="sm ok" id="tUp" ${t.lv>=T.RUN_MAX||g.gold<uc?"disabled":""} type="button">${t.lv>=T.RUN_MAX?"Tối đa":"Nâng 🍬 "+uc}</button><button class="sm g" id="tSell" type="button">Bán 🍬 ${Math.floor(t.spent*.6)}</button></div>`;
-    $("tUp").onclick=()=>{T.upgradeTower(g,t.id);ui();};$("tSell").onclick=()=>{T.sellTower(g,t.id);selId=null;ui();};}
-  else $("sel").innerHTML=build?`<span>Đang chọn <b>${T.TOWERS[build].e} ${T.TOWERS[build].name}</b> (🍬 ${T.TOWERS[build].cost}): chạm ô cỏ để xây. ${T.TOWERS[build].desc}.</span>`:'<span class="mut">Chọn tháp bên trên rồi chạm ô cỏ để xây. Chạm vào tháp để nâng cấp / bán.</span>';
-}
-function cell(e){const r=cv.getBoundingClientRect();return [Math.floor((e.clientX-r.left)/r.width*T.W/T.CELL),Math.floor((e.clientY-r.top)/r.height*T.H/T.CELL)];}
-cv.addEventListener("pointermove",e=>{hover=cell(e);});cv.addEventListener("pointerleave",()=>{hover=null;});
-cv.addEventListener("pointerdown",e=>{if(!g||g.over)return;const [cx,cy]=cell(e);hover=[cx,cy];const t=g.towers.find(x=>x.cx===cx&&x.cy===cy);
-  if(t){selId=t.id;build=null;}else if(build){const p=T.placeTower(g,build,cx,cy);if(!p)N.toast(g.gold<T.TOWERS[build].cost?"Không đủ kẹo 🍬":"Không xây được ở đây");else selId=null;}else selId=null;ui();});
-function doWave(){if(!g||g.waveActive||g.over)return;lastSnap=T.serialize(g);T.startWave(g);ui();}
-$("bWave").onclick=doWave;
-$("bSpd").onclick=()=>{spd=spd===1?2:spd===2?3:1;$("bSpd").textContent="⏩ ×"+spd;};
-$("bAuto").onclick=()=>{auto=!auto;$("bAuto").textContent="Tự động: "+(auto?"bật":"tắt");if(auto)doWave();};
-$("bPause").onclick=()=>{paused=!paused;$("bPause").textContent=paused?"▶":"⏸";last=performance.now();};
-$("bExit").onclick=()=>{if(g.over)return;sv(g.waveActive?lastSnap:T.serialize(g));cancelAnimationFrame(raf);g=null;$("play").classList.add("hide");$("menu").classList.remove("hide");menu();};
-$("bGive").onclick=()=>{if(g&&!g.over&&confirm("Bỏ cuộc? Bạn vẫn giữ POINT đã kiếm trong ván này."))finish("give");};
-document.addEventListener("visibilitychange",()=>{if(document.hidden)paused=true,$("bPause").textContent="▶";});
+const ERR = { own: "Mở khoá tháp này bằng POINT ở menu", cap: "Đã đạt giới hạn unit của đội hình", limit: "Đã đạt giới hạn loại tháp này", gold: "Không đủ kẹo 🍬", cell: "Không xây được ở ô này" };
+$("tbar").onclick = (e) => { const b = e.target.closest(".tb"); if (b) pickBuild(b.dataset.k); };
+function pickBuild(k) { if (!g || g.over) return; if (!T.owned(me.up, k)) return N.toast(ERR.own); R.build = R.build === k ? null : k; R.selId = null; pend = null; R.hover = null; tick(true); }
+function sel() { return g && g.towers.find(x => x.id === R.selId); }
 
-function loop(now){
-  if(!g)return;raf=requestAnimationFrame(loop);
-  let dt=Math.min(.1,(now-last)/1000);last=now;
-  if(!paused&&!g.over){let rem=dt*spd;while(rem>0){const s=Math.min(.05,rem);T.step(g,s);rem-=s;}
-    for(const ev of g.events){if(ev.k==="clear"){N.toast("🌊 Wave "+ev.wave+" xong! +⭐ "+ev.pts);if(!g.over)sv(T.serialize(g));ui();if(auto&&!g.over)setTimeout(doWave,600);}}
-    g.events.length=0;ui();
-    if(g.over&&!ending)finish(g.over);}
-  draw();
+/* ---- cập nhật giao diện (chỉ ghi DOM khi giá trị đổi) ---- */
+const txt = (id, v) => { const el = $(id); if (el._v !== v) { el._v = v; el.textContent = v; } };
+function tick(force) {
+  if (!g) return;
+  R.buildErr = R.build ? T.buyBlock(g, R.build) : null;
+  const waveTxt = g.wave >= T.WAVES && !g.waveActive ? "Đã xong" : g.waveActive ? "Đang đánh wave " + g.wave + "…" : "▶ Bắt đầu wave " + (g.wave + 1) + ((g.wave + 1) % 25 === 0 ? " (BOSS!)" : (g.wave + 1) % 10 === 0 ? " (mini boss)" : "");
+  txt("hW", g.wave); txt("hL", g.lives); txt("hG", Math.floor(g.gold)); txt("hP", g.ptsRun); txt("hU", g.towers.length + "/" + T.unitCap(g.up)); txt("hE", g.enemies.length + g.queue.length); txt("hS", g.starters);
+  $("pS").classList.toggle("hide", g.starters <= 0); $("pL").classList.toggle("warn", g.lives <= 6);
+  $("pU").classList.toggle("warn", g.towers.length >= T.unitCap(g.up));
+  txt("bWave", waveTxt); $("bWave").disabled = g.waveActive || !!g.over || g.wave >= T.WAVES;
+  const gold = Math.floor(g.gold);
+  const sb = [g.starters, g.towers.length, R.build, gold >> 0, g.towers.map(t => t.type).join("")].join("|") + "|" + Object.keys(T.TOWERS).map(k => T.buyBlock(g, k)).join(",");
+  if (force || sb !== sigBar) { sigBar = sb;
+    document.querySelectorAll(".tb").forEach(b => { const k = b.dataset.k, t = T.TOWERS[k], own = T.owned(me.up, k), blk = T.buyBlock(g, k), n = T.countOf(g, k);
+      b.classList.toggle("sel", k === R.build); b.classList.toggle("no", !own); b.classList.toggle("dis", own && !!blk); b.classList.toggle("free", g.starters > 0 && own);
+      const c = b.querySelector(".c"), nn = b.querySelector(".n"); c.textContent = !own ? "🔒" : g.starters > 0 ? "✨ MIỄN PHÍ" : "🍬 " + t.cost; nn.textContent = n + "/" + t.limit; }); }
+  const t = sel();
+  const st = [R.selId, t ? t.lv + "," + t.mode + "," + (gold >= T.runUpCost(t.type, t.lv)) : "", R.build, R.buildErr, g.starters, !t && !R.build ? 0 : (t ? 0 : g.towers.length)].join("|");
+  if (force || st !== sigTp) { sigTp = st; panel(t); }
 }
-async function finish(kind){
-  ending=true;const win=kind==="win",pts=g.ptsRun,lv=g.level;sv(null);
-  $("ov").classList.remove("hide");$("ovE").textContent=win?"🎉":kind==="give"?"🏳️":"💥";
-  $("ovT").textContent=win?"Chiến thắng!":kind==="give"?"Đã bỏ cuộc":"Thất bại!";$("ovP").textContent="Đang lưu…";$("ovB").classList.add("hide");
-  let msg="Nhận ⭐ "+pts+" POINT.",rescued=false;
-  try{
-    if(pts>0)me=await N.addPts(S.username,pts);
-    if(win&&me.rescued===lv-1){me=await N.rescueReindeer(S.username,lv);rescued=true;try{await addCoins(S.username,60);}catch(e){}}
-  }catch(e){msg="Không lưu được kết quả, kiểm tra mạng.";}
-  if(rescued){const r=N.REINDEER[lv-1];$("ovE").textContent="🦌";$("ovT").textContent="Đã cứu "+r.n+"!";msg+=" +60 LDM."+(lv===9?" Cả đàn tuần lộc đã được tự do! 🎅":"");}
-  else if(!win)msg+=" Hãy nâng tháp rồi thử lại màn này.";
-  $("ovP").textContent=msg;$("ovB").classList.remove("hide");$("ovB").onclick=()=>{cancelAnimationFrame(raf);g=null;$("play").classList.add("hide");$("menu").classList.remove("hide");menu();};
+const fmt1 = (v) => v >= 100 ? Math.round(v) : v.toFixed(1).replace(/\.0$/, "");
+function panel(t) {
+  const el = $("tp");
+  if (t) {
+    const d = T.TOWERS[t.type], s = T.stats(g, t), mx = t.lv >= T.RUN_MAX, n = mx ? s : T.calc(g, t.type, t.lv + 1, t.elite), uc = T.runUpCost(t.type, t.lv), can = !mx && g.gold >= uc;
+    const row = (lab, a, b) => `<span>${lab}</span><b>${a}</b><i>${mx || a === b ? "" : "→ " + b}</i>`;
+    const dps = (x) => fmt1(x.dmg / x.cd);
+    el.innerHTML = `<div class="tp-h"><span class="tp-e">${d.e}</span><div><b>${d.name}</b>${t.elite ? '<span class="tagz el">✨ Tinh nhuệ</span>' : ""}${mx ? '<span class="tagz mx">👑 MAX</span>' : ""}<div class="pips">${Array.from({ length: T.RUN_MAX + 1 }, (_, i) => `<i class="${i <= t.lv ? "on" : ""}"></i>`).join("")}</div></div><button class="x" id="tpX" type="button" aria-label="Đóng">✕</button></div>
+      <div class="st">${row("⚔️ Sát thương", fmt1(s.dmg), fmt1(n.dmg))}${row("🎯 Tầm bắn", Math.round(s.range), Math.round(n.range))}${row("⚡ Phát/giây", (1 / s.cd).toFixed(1), (1 / n.cd).toFixed(1))}${row("🔥 DPS", dps(s), dps(n))}</div>
+      <div class="tp-btns"><button class="ok" id="tUp" ${can ? "" : "disabled"} type="button">${mx ? "👑 Cấp tối đa" : "⬆️ Nâng Lv " + (t.lv + 2) + " · 🍬 " + uc}</button><button class="sellb" id="tSell" type="button">💰 Bán +${T.sellValue(t)}</button></div>
+      ${d.kind === "slow" ? "" : `<div class="mode"><button class="g sm" id="mPrev" type="button">◀</button><span>🎯 ${T.MODES[t.mode]}</span><button class="g sm" id="mNext" type="button">▶</button></div>`}`;
+    $("tpX").onclick = () => { R.selId = null; tick(true); };
+    $("tUp").onclick = doUp; $("tSell").onclick = doSell;
+    const m = (dlt) => () => { for (let i = 0; i < (dlt < 0 ? T.MODES.length - 1 : 1); i++) T.cycleMode(g, t.id); tick(true); };
+    if ($("mPrev")) { $("mPrev").onclick = m(-1); $("mNext").onclick = m(1); }
+  } else if (R.build) {
+    const d = T.TOWERS[R.build], el0 = g.starters > 0, s = T.calc(g, R.build, 0, el0), e = R.buildErr;
+    el.innerHTML = `<div class="tp-h"><span class="tp-e">${d.e}</span><div><b>${d.name}</b>${el0 ? '<span class="tagz el">✨ Tinh nhuệ · miễn phí</span>' : ""}<div class="hint">${d.desc}</div></div><button class="x" id="tpX" type="button" aria-label="Đóng">✕</button></div>
+      <div class="st"><span>⚔️ Sát thương</span><b>${fmt1(s.dmg)}</b><i></i><span>🎯 Tầm bắn</span><b>${Math.round(s.range)}</b><i></i><span>⚡ Phát/giây</span><b>${(1 / s.cd).toFixed(1)}</b><i></i><span>🧍 Đã đặt</span><b>${T.countOf(g, R.build)}/${d.limit}</b><i></i></div>
+      <div class="hint">${e ? "⚠️ " + ERR[e] : touchOnly ? "Chạm ô cỏ để xem trước, chạm <b>lần nữa</b> để xây." : "Bấm vào ô cỏ để xây."}</div>`;
+    $("tpX").onclick = () => { R.build = null; pend = null; R.hover = null; tick(true); };
+  } else {
+    el.innerHTML = `<div class="hint"><b>Cách chơi</b><br>• Chọn tháp ở trên rồi bấm ô cỏ để xây.<br>• Bấm vào tháp để <b>nâng cấp / bán / đổi nhắm</b>.<br>• ✨ ${g.starters > 0 ? `Còn <b>${g.starters}</b> unit khởi đầu tinh nhuệ miễn phí!` : "Unit khởi đầu đã dùng hết."}<br>• Đội hình: <b>${g.towers.length}/${T.unitCap(g.up)}</b> unit.</div>`;
+  }
+}
+function doUp() { const t = sel(); if (!t) return; if (T.upgradeTower(g, t.id)) tick(true); else N.toast(t.lv >= T.RUN_MAX ? "Đã cấp tối đa" : "Không đủ kẹo 🍬"); }
+function doSell() { const t = sel(); if (!t) return; if (t.elite && !confirm("Bán unit TINH NHUỆ khởi đầu? Bạn sẽ không nhận lại lượt miễn phí.")) return; const v = T.sellTower(g, t.id); R.selId = null; N.toast("Đã bán +🍬 " + v); tick(true); }
+
+/* ---- thao tác trên canvas ---- */
+const cellOf = (e) => { const r = cv.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * T.GW), Math.floor((e.clientY - r.top) / r.height * T.GH)]; };
+cv.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") R.hover = cellOf(e); });
+cv.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") R.hover = null; });
+cv.addEventListener("pointerdown", (e) => {
+  if (!g || g.over) return; const [cx, cy] = cellOf(e), touch = e.pointerType !== "mouse";
+  const t = g.towers.find(x => x.cx === cx && x.cy === cy);
+  if (t) { R.selId = t.id; R.build = null; pend = null; R.hover = null; }
+  else if (R.build) {
+    if (touch && !(pend && pend[0] === cx && pend[1] === cy)) { pend = [cx, cy]; R.hover = pend; }       // chạm lần 1: xem trước
+    else {
+      const err = T.buyBlock(g, R.build) || (T.canPlace(g, cx, cy) ? null : "cell");
+      if (err) N.toast(ERR[err]); else { T.placeTower(g, R.build, cx, cy); R.selId = null; if (navigator.vibrate && touch) navigator.vibrate(12); }
+      pend = null; if (touch) R.hover = null; else R.hover = [cx, cy];
+    }
+  } else { R.selId = null; }
+  tick(true);
+});
+cv.addEventListener("contextmenu", (e) => e.preventDefault());
+
+/* ---- điều khiển ---- */
+function beginWave() { if (!g || g.waveActive || g.over || g.wave >= T.WAVES) return; lastSnap = T.serialize(g); T.startWave(g); autoT = 0; }
+function doWave() { beginWave(); tick(true); }
+$("bWave").onclick = doWave;
+$("bSpd").onclick = () => { spd = spd === 1 ? 2 : spd === 2 ? 3 : 1; $("bSpd").textContent = "⏩ ×" + spd; };
+$("bAuto").onclick = () => { auto = !auto; $("bAuto").textContent = "🔁 Auto: " + (auto ? "bật" : "tắt"); autoT = .6; };
+$("bPause").onclick = togglePause;
+function togglePause() { paused = !paused; $("bPause").textContent = paused ? "▶" : "⏸"; last = performance.now(); if (paused) N.toast("⏸ Tạm dừng"); }
+$("bExit").onclick = () => { if (!g || g.over) return; sv(g.waveActive ? lastSnap : T.serialize(g)); stopTicker(); cancelAnimationFrame(raf); g = null; backToMenu(); };
+$("bGive").onclick = () => { if (g && !g.over && confirm("Bỏ cuộc? Bạn vẫn giữ POINT đã kiếm trong ván này.")) finish("give"); };
+function backToMenu() { $("play").classList.add("hide"); $("menu").classList.remove("hide"); document.title = "🏰 Tower Noel"; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); stopSnow = N.startSnow($("snow"), 40); menu(); }
+if (document.fullscreenEnabled) { $("bFs").hidden = false; $("bFs").onclick = toggleFs; }
+function toggleFs() { if (document.fullscreenElement) document.exitFullscreen(); else $("play").requestFullscreen().catch(() => {}); }
+document.addEventListener("fullscreenchange", () => setTimeout(() => rend.resize(), 80));
+addEventListener("keydown", (e) => {
+  if (!g || g.over || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase(), keys = Object.keys(T.TOWERS);
+  if (k >= "1" && k <= String(keys.length)) pickBuild(keys[+k - 1]);
+  else if (k === "u") doUp(); else if (k === "x") doSell();
+  else if (k === "q") { const t = sel(); if (t) { T.cycleMode(g, t.id); tick(true); } }
+  else if (k === "escape") { R.selId = null; R.build = null; pend = null; R.hover = null; tick(true); }
+  else if (k === " ") { e.preventDefault(); if (!g.waveActive) doWave(); else togglePause(); }
+  else if (k === "p") togglePause(); else if (k === "f") toggleFs(); else if (k === "a") $("bAuto").click(); else if (k === "s") $("bSpd").click();
+});
+
+/* ---- vòng lặp mô phỏng: chạy cả khi tab bị ẩn (worker timer) + chạy bù khi quay lại ---- */
+function advance(now) {
+  let real = (now - last) / 1000; last = now;
+  if (!g || g.over || paused) return;
+  real = Math.min(real, MAXCATCH); if (real <= 0) return;
+  let rem = real * spd;
+  while (rem > 1e-6 && !g.over) {
+    const st = Math.min(rem > 20 ? .1 : .05, rem); T.step(g, st); rem -= st;
+    if (auto && !g.waveActive && !g.over && g.wave < T.WAVES) { autoT += st; if (autoT >= .6) beginWave(); }
+  }
+  for (const ev of g.events) {
+    if (ev.k === "clear") { N.toast("🌊 Wave " + ev.wave + " xong!" + (ev.perfect ? " ✨ Hoàn hảo" : "") + " +⭐ " + ev.pts); if (!g.over) sv(T.serialize(g)); }
+    else if (ev.k === "wave" && !document.hidden) banner(ev);
+    else if (ev.k === "leak" && navigator.vibrate && !document.hidden) navigator.vibrate(ev.boss ? 120 : 30);
+  }
+  g.events.length = 0;
+  if (g.over && !ending) finish(g.over);
+}
+function banner(ev) {
+  const b = $("bn"); b.className = "bn"; void b.offsetWidth;
+  b.innerHTML = ev.boss ? `⚠️ BOSS<small>WAVE ${ev.wave}</small>` : `WAVE ${ev.wave}<small>${ev.wave === T.WAVES ? "TRẬN CUỐI" : "SẴN SÀNG!"}</small>`;
+  b.className = "bn go" + (ev.boss ? " boss" : "");
+  if (ev.boss) { const f = $("fl"); f.className = "flash"; void f.offsetWidth; f.className = "flash go"; }
+}
+let worker = null, wUrl = null, fb = 0;
+function startTicker() {
+  stopTicker();
+  try {
+    wUrl = URL.createObjectURL(new Blob(["setInterval(function(){postMessage(1)},200)"], { type: "text/javascript" }));
+    worker = new Worker(wUrl); worker.onmessage = () => { if (document.hidden) { advance(performance.now()); hiddenTitle(); } };
+  } catch (e) { fb = setInterval(() => { if (document.hidden) { advance(performance.now()); hiddenTitle(); } }, 500); }
+}
+function stopTicker() { if (worker) { worker.terminate(); worker = null; } if (wUrl) { URL.revokeObjectURL(wUrl); wUrl = null; } if (fb) { clearInterval(fb); fb = 0; } }
+function hiddenTitle() { if (g && !g.over) document.title = "🏰 W" + g.wave + "/" + T.WAVES + " ❤️" + g.lives + (g.waveActive ? " ⚔️" : " ⏳ chờ") + " · Tower Noel"; }
+function saveNow() { if (g && !g.over && !ending) sv(g.waveActive ? lastSnap : T.serialize(g)); }
+document.addEventListener("visibilitychange", () => {
+  if (!g) return;
+  if (document.hidden) { hiddenAt = performance.now(); saveNow(); }
+  else {
+    const away = (performance.now() - hiddenAt) / 1000, w0 = g.wave; advance(performance.now()); document.title = "🏰 Tower Noel";
+    if (away > 4 && !g.over && !paused) N.toast("⏱ Ván vẫn chạy khi bạn rời tab (" + Math.round(away) + "s) · wave " + g.wave + " · ❤️ " + g.lives);
+    sigBar = sigTp = ""; tick(true);
+  }
+});
+addEventListener("pagehide", saveNow);
+
+function frame(now) {
+  if (!g) return; raf = requestAnimationFrame(frame);
+  if (!document.hidden) { advance(now); if (!g) return; tick(false); rend.draw(g, R, now); }
+}
+async function finish(kind) {
+  ending = true; const win = kind === "win", pts = g.ptsRun, lv = g.level, wv = g.wave, kills = g.kills; sv(null); stopTicker(); document.title = "🏰 Tower Noel";
+  $("ov").classList.remove("hide"); $("ovE").textContent = win ? "🎉" : kind === "give" ? "🏳️" : "💥";
+  $("ovT").textContent = win ? "Chiến thắng!" : kind === "give" ? "Đã bỏ cuộc" : "Thất bại!"; $("ovP").textContent = "Đang lưu…"; $("ovB").classList.add("hide");
+  $("ovS").innerHTML = `<span>🌊 Wave ${wv}/${T.WAVES}</span><span>👾 ${kills} hạ gục</span><span>⭐ +${pts}</span>`;
+  let msg = "Nhận ⭐ " + pts + " POINT.", rescued = false;
+  try {
+    if (pts > 0) me = await N.addPts(S.username, pts);
+    if (win && me.rescued === lv - 1) { me = await N.rescueReindeer(S.username, lv); rescued = true; try { await addCoins(S.username, 60); } catch (e) {} }
+  } catch (e) { msg = "Không lưu được kết quả, kiểm tra mạng."; }
+  if (rescued) { const r = N.REINDEER[lv - 1]; $("ovE").textContent = "🦌"; $("ovT").textContent = "Đã cứu " + r.n + "!"; msg += " +60 LDM." + (lv === 9 ? " Cả đàn tuần lộc đã được tự do! 🎅" : ""); }
+  else if (!win) msg += " Hãy nâng tháp rồi thử lại màn này.";
+  $("ovP").textContent = msg; $("ovB").classList.remove("hide"); $("ovB").onclick = () => { cancelAnimationFrame(raf); g = null; backToMenu(); };
 }
 
-/* ===== VẼ ===== */
-function draw(){
-  c.fillStyle="#e8f1fb";c.fillRect(0,0,T.W,T.H);
-  for(let x=0;x<T.GW;x++)for(let y=0;y<T.GH;y++){if((x+y)%2){c.fillStyle="rgba(147,197,253,.18)";c.fillRect(x*T.CELL,y*T.CELL,T.CELL,T.CELL);}}
-  const P=g.path.px;c.lineJoin="round";c.lineCap="round";c.strokeStyle="#a47c58";c.lineWidth=34;c.beginPath();P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();
-  c.strokeStyle="#c8a27a";c.lineWidth=26;c.stroke();
-  c.textAlign="center";c.textBaseline="middle";
-  const sel=g.towers.find(x=>x.id===selId);
-  if(sel){const s=T.stats(g,sel);c.fillStyle="rgba(59,130,246,.15)";c.strokeStyle="rgba(59,130,246,.6)";c.beginPath();c.arc(sel.x,sel.y,s.range,0,6.283);c.fill();c.stroke();}
-  if(hover&&build&&T.canPlace(g,hover[0],hover[1])){const t=T.TOWERS[build],m=T.permMul(g.up,build);c.fillStyle="rgba(34,197,94,.25)";c.fillRect(hover[0]*T.CELL,hover[1]*T.CELL,T.CELL,T.CELL);c.strokeStyle="rgba(34,197,94,.6)";c.beginPath();c.arc(hover[0]*T.CELL+20,hover[1]*T.CELL+20,t.range*m.range,0,6.283);c.stroke();}
-  const TC={snow:"#1d4ed8",candy:"#b91c1c",bell:"#a16207",tree:"#15803d"};
-  for(const t of g.towers){c.fillStyle=TC[t.type];c.beginPath();c.arc(t.x,t.y,17,0,6.283);c.fill();c.strokeStyle="rgba(255,255,255,.7)";c.lineWidth=2;c.stroke();c.font="24px serif";c.fillText(T.TOWERS[t.type].e,t.x,t.y+1);if(t.lv){c.fillStyle="#f59e0b";for(let i=0;i<t.lv;i++)c.fillRect(t.x-14+i*6,t.y+16,5,4);}
-    if(t.id===selId){c.strokeStyle="#f59e0b";c.lineWidth=2;c.strokeRect(t.cx*T.CELL+2,t.cy*T.CELL+2,T.CELL-4,T.CELL-4);}}
-  for(const f of g.fx){const a=Math.max(0,f.life/.3);c.globalAlpha=Math.min(1,a+.3);
-    if(f.k==="line"){c.strokeStyle=f.c;c.lineWidth=f.w||2;c.beginPath();c.moveTo(f.x0,f.y0);c.lineTo(f.x1,f.y1);c.stroke();}
-    else if(f.k==="boom"){c.fillStyle=f.c;c.beginPath();c.arc(f.x,f.y,f.r*(1-f.life),0,6.283);c.fill();}
-    else if(f.k==="ring"){c.strokeStyle=f.c;c.lineWidth=3;c.beginPath();c.arc(f.x,f.y,f.r*(1.2-f.life*2),0,6.283);c.stroke();}
-    c.globalAlpha=1;}
-  c.lineWidth=1;
-  for(const e of g.enemies){const d=T.ENEMIES[e.type];c.font=d.s+"px serif";c.fillText(d.e,e.x,e.y);
-    if(e.slowT>0){c.font="12px serif";c.fillText("❄️",e.x+d.s/2,e.y-d.s/2);}
-    const w=Math.max(24,d.s*.9);c.fillStyle="rgba(0,0,0,.45)";c.fillRect(e.x-w/2,e.y-d.s/2-6,w,4);c.fillStyle=e.boss?"#dc2626":"#22c55e";c.fillRect(e.x-w/2,e.y-d.s/2-6,w*Math.max(0,e.hp/e.max),4);}
-  c.font="22px serif";c.fillText("🛷",P[P.length-1][0]>T.W?T.W-14:P[P.length-1][0],P[P.length-1][1]);
-}
+/* ---- co giãn canvas theo màn hình (điện thoại / máy tính / xoay ngang) ---- */
+let rz = 0; const onResize = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (g) rend.resize(); }); };
+new ResizeObserver(onResize).observe($("gb")); addEventListener("resize", onResize); addEventListener("orientationchange", () => setTimeout(onResize, 250));
+if (location.hostname === "localhost") window.__tw = () => g && ({ t: +g.time.toFixed(1), wave: g.wave, lives: g.lives, en: g.enemies.length, q: g.queue.length, over: g.over });
 menu();
-
 </script>
 </body>
 </html>
