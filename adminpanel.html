@@ -629,6 +629,15 @@ body{font-feature-settings:"cv11","ss01"}
     </div>
   </div>
 
+  <div class="card" data-sec="hocsinh" id="msgrCard">
+    <div class="top" style="margin-bottom:8px">
+      <div style="flex:1;min-width:200px"><h2>💬 Messenger — báo cáo &amp; dọn tin</h2>
+      <div class="mut" style="font-size:.85rem">Khoá/mở chat trong <b>Khoá &amp; Truy cập → Tính năng → Messenger</b>. Tin nhắn tự xoá sau 24 giờ khi có người mở chat; nút dưới dọn tất cả ngay.</div></div>
+      <div style="display:flex;gap:8px"><button class="g sm" id="msgrReload" type="button">🔄</button><button class="sm" id="msgrClean" type="button">🧹 Dọn tin cũ</button></div>
+    </div>
+    <div id="msgrReports" class="mut">Đang tải…</div>
+  </div>
+
   <div class="card" data-sec="hocsinh">
     <div class="top" style="margin-bottom:12px">
       <h2>🔑 Mã đăng ký</h2>
@@ -1969,6 +1978,30 @@ $("restSave").onclick = async () => {
 $("restDefault").onclick = () => { $("restEnabled").checked = true; $("restNudge").value = 45; $("restDayNudge").value = 120; $("restWarn").value = 170; $("restLock").value = 180; $("restHours").value = 5; showToast("Đã điền mặc định — bấm Lưu để áp dụng."); };
 $("restEnabled").onchange = () => { /* chỉ đổi khi bấm Lưu */ };
 
+/* ═══ 💬 MESSENGER: báo cáo + dọn tin ═══ */
+async function loadMsgrReports() {
+  try {
+    const snap = await get(firebase.query(ref(db, "chatReports"), firebase.limitToLast(50))), rows = [];
+    if (snap.exists()) snap.forEach(c => rows.push({ id: c.key, ...c.val() }));
+    rows.sort((a, b) => (b.at || 0) - (a.at || 0));
+    $("msgrReports").innerHTML = rows.length ? rows.map(r => `<div style="padding:10px 0;border-bottom:1px solid var(--ln)"><div><b>@${esc(r.by)}</b> báo cáo <b>@${esc(r.against)}</b> · <span class="mut">${_fmtT(r.at)}</span></div><div style="margin:4px 0">“${esc(r.t)}”</div><button class="g sm" data-rdel="${esc(r.id)}">✔ Đã xử lý</button> <button class="g sm" data-rview="${esc(r.pair || "")}">👁 Xem tin (24h)</button></div>`).join("") : "Chưa có báo cáo nào 🎉";
+  } catch (e) { $("msgrReports").textContent = "Không đọc được: " + e.message; }
+}
+$("msgrReports").addEventListener("click", async (e) => {
+  const d = e.target.closest("[data-rdel]"), v = e.target.closest("[data-rview]");
+  if (d) { await remove(ref(db, "chatReports/" + d.dataset.rdel)); loadMsgrReports(); }
+  if (v && v.dataset.rview) {
+    const s = await get(ref(db, "chats/" + v.dataset.rview + "/msgs")), L = [];
+    if (s.exists()) s.forEach(c => L.push(c.val())); L.sort((a, b) => a.at - b.at);
+    alert(L.length ? L.map(m => _fmtT(m.at) + " @" + m.f + ": " + m.t).join("\n") : "Không còn tin nhắn (đã quá 24h).");
+  }
+});
+$("msgrReload").onclick = loadMsgrReports;
+$("msgrClean").onclick = async () => {
+  if (!isAdminSession()) return; ovOn("Đang dọn tin cũ…");
+  try { const M = await import("/messenger/data.js"); const n = await M.cleanAll(); ovOff(); showToast("🧹 Đã xoá " + n + " tin quá 24 giờ"); } catch (e) { ovOff(); showToast("Lỗi: " + e.message, true); }
+};
+
 /* ═══ REFRESH ALL ═══ */
 $("btnRefresh").onclick = () => {
   loadData();
@@ -1982,6 +2015,7 @@ $("btnRefresh").onclick = () => {
   loadMathPrice();
   loadFlk();
   loadRest();
+  loadMsgrReports();
 };
 $("btnUnbanAll").onclick = unbanAll;
 $("btnCreateCode").onclick = createCode;
@@ -2019,7 +2053,7 @@ document.addEventListener("keydown", (e) => {
     await Promise.all([
       loadSiteLock(), loadData(), loadLockStatus(), loadCodes(),
       loadAnnouncements(), loadProfanityStatus(), loadNoelStatus(), loadGiftCodes(),
-      loadMathPrice(), loadFlk(), loadRest()
+      loadMathPrice(), loadFlk(), loadRest(), loadMsgrReports()
     ]);
   } catch (e) {
     console.error('Init failed:', e);

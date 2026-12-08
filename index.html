@@ -212,6 +212,8 @@ border-radius: 8px; font-weight: 600; box-shadow: none; white-space: nowrap;
 .badge-soon, .badge-lock { display: inline-block; font-size: .7rem; font-weight: 800; padding: 2px 9px; border-radius: 99px; vertical-align: middle; }
 .badge-soon { background: rgba(245,158,11,.18); color: #b45309; }
 .badge-lock { background: rgba(239,68,68,.16); color: #b91c1c; }
+.has-dot { position: relative; }
+.has-dot::before { content: attr(data-n); position: absolute; top: 2px; right: 6px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px; background: #ef4444; color: #fff; font-size: .66rem; font-weight: 800; display: grid; place-items: center; line-height: 1; }
 .badge-adm { background: rgba(37,99,235,.14); color: var(--ac); }
 @media (prefers-reduced-motion: reduce) { .tab-anim { animation: none; } #drawer, #drawerMask { transition: none; } }
 .pills { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -669,6 +671,7 @@ window.__showFatalError(msg);
 <button class="dr-item noel-item" type="button" data-go="noel" id="drNoel" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l5 7h-3l4 6h-4l3 5H7l3-5H6l4-6H7z"/><path d="M12 20v2"/></svg><span>🎄 Noel</span><span class="nav-dot" style="background:#22c55e"></span></button>
 <button class="dr-item" type="button" data-go="dev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01"/></svg><span>DEV</span></button>
 <button class="dr-item" type="button" data-go="rich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/></svg><span>Đại gia</span></button>
+<button class="dr-item" type="button" data-go="messenger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Messenger</span></button>
 <button class="dr-item" type="button" data-go="codes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>Nhập Code</span></button>
 <button class="dr-item" type="button" data-go="download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg><span>Tải ứng dụng</span></button>
 <button class="dr-item" type="button" data-go="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-1 12H5z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span>Shop</span></button>
@@ -721,6 +724,7 @@ window.__showFatalError(msg);
 <button class="tabbtn hide" id="tabBtnNoel" type="button">🎄 Noel</button>
 <button class="tabbtn" id="tabBtnDev" type="button">🤖 DEV</button>
 <button class="tabbtn" id="tabBtnRich" type="button">💎 Đại gia</button>
+<button class="tabbtn" id="tabBtnMessenger" type="button">💬 Messenger</button>
 <button class="tabbtn" id="tabBtnCode" type="button">🎁 Code</button>
 <button class="tabbtn" id="tabBtnDownload" type="button">⬇️ Download</button>
 <button class="tabbtn hide" id="tabBtnAdmin" type="button">🛡️ AdminPanel</button>
@@ -906,6 +910,8 @@ Quản lý tài khoản, ban/unban, khoá đăng ký, cấp mã đăng ký, xoá
 </div>
 <div class="row" style="justify-content:flex-start">
 <button class="p" id="again">Làm lại bài</button>
+<button class="g hide" id="shareRes">📤 Gửi cho bạn</button>
+<button class="g hide" id="challengeRes">⚔️ Thách đấu</button>
 <button class="g" id="home">Về trang chủ</button>
 </div>
 </div>
@@ -1654,11 +1660,11 @@ function goFeature(key, url) {
 }
 function markNavLocks() {
   const adm = isAdminSession();
-  const map = { leaderboard: "leaderboard", community: "community", gameplay: "gameplay", noel: "gameplay", shop: "shop", rich: "rich", download: "download", codes: "codes" };
+  const map = { leaderboard: "leaderboard", community: "community", gameplay: "gameplay", noel: "gameplay", shop: "shop", rich: "rich", download: "download", codes: "codes", messenger: "messenger" };
   document.querySelectorAll("#drawer .dr-item[data-go], #bottomBar .bb-item[data-go]").forEach(b => {
     const f = map[b.dataset.go]; b.classList.toggle("flk-lk", !!f && !adm && fl("feature", f).state !== "open");
   });
-  [["tabBtnLeaderboard", "leaderboard"], ["tabBtnCommunity", "community"], ["tabBtnGameplay", "gameplay"], ["tabBtnRich", "rich"], ["tabBtnDownload", "download"], ["tabBtnCode", "codes"]].forEach(([id, f]) => {
+  [["tabBtnLeaderboard", "leaderboard"], ["tabBtnCommunity", "community"], ["tabBtnGameplay", "gameplay"], ["tabBtnRich", "rich"], ["tabBtnDownload", "download"], ["tabBtnCode", "codes"], ["tabBtnMessenger", "messenger"]].forEach(([id, f]) => {
     const b = $(id); if (b) b.classList.toggle("flk-lk", !adm && fl("feature", f).state !== "open");
   });
 }
@@ -1677,6 +1683,68 @@ function lockedQuizBlock(subjectKey, examId) {
   if (r.state === "open") return false;
   flMod.showBlock({ name, state: r.state, reason: r.reason, until: r.until }, { preview: true });
   return true;
+}
+
+/* ══════════ 💬 MESSENGER: chấm đỏ, gửi kết quả, mở đề từ lời thách đấu ══════════ */
+let _msgrOn = false, _msgrD = null;
+function setDoing(id) { try { if (localStorage.getItem("ldm_presence") !== "1") return; (_msgrD ? Promise.resolve(_msgrD) : import("/messenger/data.js").then(d => (_msgrD = d))).then(D => D.setDoing(D.me(), id)); } catch (e) {} }
+async function startMessengerDot() {
+  if (_msgrOn) return; _msgrOn = true;
+  try {
+    const D = await import("/messenger/data.js"), m = D.me(); if (!m) return;
+    let ib = {}, rq = {};
+    const upd = () => {
+      const n = Object.values(ib).reduce((a, x) => a + (x && !x.m ? (Number(x.u) || 0) : 0), 0) + Object.keys(rq).length;
+      ["tabBtnMessenger"].forEach(id => { const b = $(id); if (b) { b.classList.toggle("has-dot", n > 0); b.dataset.n = n > 9 ? "9+" : n; } });
+      document.querySelectorAll('#drawer .dr-item[data-go="messenger"]').forEach(b => { b.classList.toggle("has-dot", n > 0); b.dataset.n = n > 9 ? "9+" : n; });
+    };
+    D.watchInbox(m.key, v => { ib = v || {}; upd(); });
+    D.watchReqs(m.key, v => { rq = v || {}; upd(); });
+  } catch (e) { /* không có messenger cũng không sao */ }
+}
+async function pickFriend(mode) {
+  const r = window.__lastRes; if (!r || !r.id) return;
+  let D; try { D = await import("/messenger/data.js"); } catch (e) { showToast("Không mở được Messenger.", true); return; }
+  const m = D.me(); if (!m) return;
+  const snap = await get(ref(db, "friends/" + m.key)), fr = [];
+  if (snap.exists()) snap.forEach(c => fr.push({ key: c.key, name: c.val().n || c.key }));
+  const old = document.getElementById("shareMask"); if (old) old.remove();
+  const mk = document.createElement("div"); mk.id = "shareMask";
+  mk.style.cssText = "position:fixed;inset:0;z-index:9000;background:rgba(2,6,23,.55);display:grid;place-items:center;padding:20px";
+  mk.innerHTML = '<div class="card" style="width:min(380px,100%);max-height:80vh;overflow:auto;margin:0"><h2 style="margin:0 0 4px">' + (mode === "ch" ? "⚔️ Thách đấu " : "📤 Gửi kết quả ") + esc(r.id) + ': ' + r.s + ' điểm</h2><div class="mut" style="margin-bottom:10px;font-size:.88rem">' + (mode === "ch" ? "Bạn kia làm đúng đề này; điểm cao hơn (hoặc nhanh hơn khi hoà) thắng và nhận 10 🪙 Xu tình bạn." : "Chọn bạn bè để gửi kết quả.") + '</div>'
+    + (fr.length ? fr.map(f => '<button class="g" style="width:100%;text-align:left;margin-bottom:6px" data-f="' + esc(f.key) + '" data-n="' + esc(f.name) + '">💛 ' + esc(f.name) + '</button>').join("") : '<div class="mut">Bạn chưa có bạn bè. Vào <a href="/messenger">Messenger</a> để kết bạn nhé!</div>')
+    + '<button class="g" style="width:100%;margin-top:8px" id="shareClose">Đóng</button></div>';
+  document.body.appendChild(mk);
+  mk.onclick = async (e) => {
+    if (e.target === mk || e.target.id === "shareClose") { mk.remove(); return; }
+    const b = e.target.closest("[data-f]"); if (!b) return; b.disabled = true;
+    const res = mode === "ch" ? await D.createChallenge(m, { key: b.dataset.f, name: b.dataset.n }, r) : await D.shareExam(m, { key: b.dataset.f, name: b.dataset.n }, r);
+    if (res.err) { showToast(res.err, true); b.disabled = false; return; }
+    mk.remove(); showToast((mode === "ch" ? "⚔️ Đã thách đấu " : "✅ Đã gửi cho ") + b.dataset.n);
+  };
+}
+$("shareRes").onclick = () => pickFriend("share");
+$("challengeRes").onclick = () => pickFriend("ch");
+/* làm bài từ lời thách đấu → nộp kết quả, so với người thách */
+async function submitPendingChallenge() {
+  const ref = window.__chRef, exId = window.__chExam;
+  if (!ref || !currentExam || currentExam.id !== exId) return;
+  window.__chRef = null;
+  try {
+    const D = await import("/messenger/data.js"), m = D.me(), r = window.__lastRes;
+    const out = await D.submitChallenge(m, ref, { id: r.id, s: r.s, ms: r.ms });
+    if (!out) { showToast("Lời thách đấu này đã hết hạn hoặc đã có người làm.", true); return; }
+    showToast(out.res === "win" ? "🏆 Bạn thắng thách đấu! +10 🪙" : out.res === "tie" ? "🤝 Hoà! +3 🪙" : "😅 Lần này thua rồi, thử lại nhé!");
+  } catch (e) { /* bỏ qua */ }
+}
+/* /english?exam=TA-SS1 → mở thẳng đề đó (từ thẻ thách đấu trong chat) */
+function openExamFromUrl() {
+  try {
+    const q = new URLSearchParams(location.search), id = q.get("exam"); if (!id) return;
+    if (q.get("ch")) { window.__chRef = q.get("ch"); window.__chExam = id; }
+    history.replaceState(null, "", location.pathname);
+    if (examById(id)) setTimeout(() => startQuiz("english", "choice", id), 400);
+  } catch (e) {}
 }
 
 /* ══════════ 😴 NHẮC NGHỈ / KHOÁ LUYỆN ĐỀ (restguard.js) ══════════ */
@@ -1735,7 +1803,7 @@ $("hiSub").textContent = "@" + session.username + (session.cls ? " · Lớp " + 
 fillDrawer();
 
 $("auUser").value = ""; $("auPass").value = "";
-show("app"); switchTab(location.pathname === "/english" ? "english" : "practice"); refreshMathCard(); startLocks(); startRest();
+show("app"); switchTab(location.pathname === "/english" ? "english" : "practice"); refreshMathCard(); startLocks(); startRest(); startMessengerDot(); openExamFromUrl();
 
 // 🪙 Điểm danh hàng ngày (+15 LDM) + hiệu ứng — Mọi người (kể cả admin) đều được
 checkAndAwardDaily(session.username, 15).then(async (gotDaily) => {
@@ -1779,7 +1847,7 @@ $("tabBtnPractice").onclick = () => switchTab("practice");
 $("tabBtnLeaderboard").onclick = () => switchTab("leaderboard");
 $("tabBtnCommunity").onclick = () => switchTab("community");
 $("tabBtnGameplay").onclick = () => switchTab("gameplay");
-$("tabBtnDev").onclick = () => switchTab("dev"); $("tabBtnRich").onclick = () => goFeature("rich", "/richorpool"); $("tabBtnDownload").onclick = () => goFeature("download", "/download"); $("tabBtnCode").onclick = () => goFeature("codes", "/codes");
+$("tabBtnDev").onclick = () => switchTab("dev"); $("tabBtnRich").onclick = () => goFeature("rich", "/richorpool"); $("tabBtnDownload").onclick = () => goFeature("download", "/download"); $("tabBtnCode").onclick = () => goFeature("codes", "/codes"); $("tabBtnMessenger").onclick = () => goFeature("messenger", "/messenger");
 $("tabBtnAdmin").onclick = () => { if (isAdminSession()) switchTab("admin"); };
 
 /* ===== NAV MỚI (☰ drawer + bottom bar) — không đụng logic tab cũ ===== */
@@ -1811,7 +1879,7 @@ function syncNav(name) {
 const _goMap = {
   practice: () => switchTab("practice"), leaderboard: () => switchTab("leaderboard"),
   community: () => switchTab("community"), gameplay: () => switchTab("gameplay"), dev: () => switchTab("dev"),
-  noel: () => goFeature("gameplay", "/noel"), rich: () => goFeature("rich", "/richorpool"), shop: () => goFeature("shop", "/shop"), download: () => goFeature("download", "/download"), codes: () => goFeature("codes", "/codes"),
+  noel: () => goFeature("gameplay", "/noel"), rich: () => goFeature("rich", "/richorpool"), shop: () => goFeature("shop", "/shop"), download: () => goFeature("download", "/download"), codes: () => goFeature("codes", "/codes"), messenger: () => goFeature("messenger", "/messenger"),
   profile: () => $("btnProfile").click(), news: () => $("btnNews").click(),
   admin: () => { if (isAdminSession()) switchTab("admin"); }, logout: () => $("logout").click()
 };
@@ -2144,6 +2212,7 @@ clearInterval(tick);
 tick = setInterval(() => { $("tm").textContent = fmtMs(Date.now() - t0); }, 30);
 show("quiz");
 restMod.track(exam ? exam.id : subjectKey);
+setDoing(exam ? exam.id : subjectKey);
 if (allAtOnce) drawAll(); else draw();
 } catch (e) {
 console.error("startQuiz error:", e);
@@ -2409,7 +2478,7 @@ $("no").onclick = () => $("mk").classList.remove("on");
 $("yes").onclick = function() {
 $("mk").classList.remove("on");
 if (maskMode === "submit") showResults();
-else if (maskMode === "exit") { clearInterval(tick); restMod.track(null); show("app"); switchTab("practice"); setTimeout(() => restMod.safePoint(), 300); }
+else if (maskMode === "exit") { clearInterval(tick); restMod.track(null); setDoing(null); show("app"); switchTab("practice"); setTimeout(() => restMod.safePoint(), 300); }
 };
 
 function finish() { clearInterval(tick); showResults(); }
@@ -2495,6 +2564,10 @@ try {
 } catch(e) { console.warn("[reward]", e); }
 
 $("sc").textContent = fmtScore(sc);
+window.__lastRes = { id: currentExam ? currentExam.id : null, s: Number(String(fmtScore(sc)).replace(",", ".")) || 0, ms };
+$("shareRes").classList.toggle("hide", !(currentSubject === "english" && currentExam));
+$("challengeRes").classList.toggle("hide", !(currentSubject === "english" && currentExam));
+submitPendingChallenge();
 $("rc").textContent = full + "/" + Q.length;
 $("rw").textContent = (Q.length - full) + "";
 $("rt").textContent = fmtMs(ms);
@@ -2541,7 +2614,7 @@ $("rv").innerHTML += sponsorBlock;
 $("closeResultBtn").onclick = function() { show("app"); switchTab("practice"); restMod.safePoint(); };
 
 show("result");
-restMod.track(null);
+restMod.track(null); setDoing(null);
 setTimeout(() => restMod.safePoint(), 1500);
 
 let finalSubject = currentSubject;

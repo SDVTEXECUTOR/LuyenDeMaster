@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/messenger",
+      "destination": "/messenger/index.html"
+    },
+    {
+      "source": "/messenger/:name",
+      "destination": "/messenger/index.html"
+    },
+    {
       "source": "/login",
       "destination": "/login.html"
     },

@@ -391,6 +391,8 @@ button:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
   </div>
 
   <!-- 🎁 REDEEM GIFT CODE -->
+  <div class="card" id="xuShop"></div>
+
   <div class="card" id="redeemCard">
     <h2 style="margin:0 0 4px;font-size:1.15rem">🎁 Nhập mã quà tặng</h2>
     <div class="mut" style="margin-bottom:16px;font-size:.85rem">
@@ -916,5 +918,6 @@ refreshUI();
 /* Tự cập nhật số dư khi quay lại tab (vd. vừa điểm danh / làm bài ở tab khác) */
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshUI(); });
 </script>
+<script type="module" src="/messenger/xushop.js"></script>
 </body>
 </html>
