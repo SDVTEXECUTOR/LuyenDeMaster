@@ -3,6 +3,7 @@
 <head>
 <script src="/js/guard.js"></script>
 <script type="module" src="/js/sitelock.js"></script>
+<script type="module">import {guardFeature} from "/js/featurelock.js"; guardFeature("subject","toan","Toán 9");</script>
 <meta charset="utf-8">
 <script>
 (function(){
@@ -1102,6 +1103,7 @@ async function doSubmit() {
   if (!confirm(msg)) return;
 
   state.submitted = true;
+  window.dispatchEvent(new Event("ldm:submitted"));
   clearInterval(timerInterval);
   const elapsed = Date.now() - state.t0;
 
@@ -1504,6 +1506,12 @@ document.addEventListener("visibilitychange", () => {
 
 /* Boot */
 init();
+</script>
+<script type="module">
+import * as R from "/js/restguard.js";
+R.init({ blocking: true, autoShowLock: true });
+R.track("toan");
+addEventListener("ldm:submitted", () => { R.track(null); setTimeout(() => R.safePoint(), 1500); });
 </script>
 </body>
 </html>

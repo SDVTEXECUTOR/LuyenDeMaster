@@ -359,6 +359,64 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important;
   .code-row > div:last-child { display: flex; gap: 8px; }
   .code-row > div:last-child button { flex: 1; }
 }
+
+/* ═══════════ ADMIN V2 — giao diện mới ═══════════ */
+:root{--r:18px;--sh2:0 10px 30px rgba(15,23,42,.08)}
+body{font-feature-settings:"cv11","ss01"}
+#panel{max-width:1280px;padding:16px}
+#panel:not(.hide){display:grid;grid-template-columns:250px minmax(0,1fr);gap:0 22px;align-items:start}
+#panel>.card,#panel>.stats-grid{grid-column:2;border-radius:var(--r);box-shadow:var(--sh2);margin-bottom:18px}
+#panel>[data-sec]:not([data-sec="head"]){display:none}
+#panel[data-active="tong"]>[data-sec="tong"],#panel[data-active="khoa"]>[data-sec="khoa"],#panel[data-active="nghi"]>[data-sec="nghi"],
+#panel[data-active="noidung"]>[data-sec="noidung"],#panel[data-active="hocsinh"]>[data-sec="hocsinh"],#panel[data-active="kinhte"]>[data-sec="kinhte"]{display:block}
+#panel[data-active="tong"]>.stats-grid[data-sec="tong"]{display:grid}
+#panel>.card[data-sec="head"]{background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;border:0}
+#panel>.card[data-sec="head"] .mut,#panel>.card[data-sec="head"] h1{color:#fff}
+#panel>.card[data-sec="head"] #liveClock,#panel>.card[data-sec="head"] #liveClock *{color:#fff!important;opacity:.9}
+#panel>.card[data-sec="head"] button.g{color:#fff;border-color:rgba(255,255,255,.5)}
+#panel>.card[data-sec="head"] button.g:hover{background:rgba(255,255,255,.18)}
+#admNav{grid-column:1;grid-row:1/span 40;position:sticky;top:16px;align-self:start;display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:var(--r);background:var(--card);border:1px solid var(--ln);box-shadow:var(--sh2);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
+.nav-brand{display:flex;align-items:center;gap:10px;padding:6px 8px 14px;border-bottom:1px solid var(--ln);margin-bottom:8px}
+.nav-brand .lg{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#2563eb,#7c3aed);font-size:1.2rem}
+.nav-brand b{display:block;line-height:1.2}.nav-brand small{color:var(--mut);font-size:.72rem}
+.nv{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;border-radius:12px;background:transparent;color:var(--fg);box-shadow:none;font-weight:600;position:relative}
+.nv i{font-style:normal;width:26px;text-align:center;font-size:1.15rem}
+.nv:hover{background:var(--acs);transform:none}
+.nv.active{background:var(--ac);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.3)}
+.nv em{position:absolute;right:12px;top:50%;width:9px;height:9px;margin-top:-4px;border-radius:50%;background:#ef4444}
+.nav-foot{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--ln)}
+.stat-card{border-radius:16px;text-align:left;padding:16px 18px;box-shadow:var(--sh2)}
+.stat-card .num{font-size:2rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:.82rem;font-weight:700;background:var(--acs);color:var(--ac)}
+.chip.soon{background:rgba(245,158,11,.16);color:#b45309}.chip.locked{background:rgba(239,68,68,.15);color:#b91c1c}.chip.open{background:rgba(16,185,129,.15);color:#047857}
+.flk-group{margin-top:16px}.flk-group h3{margin:0 0 8px;font-size:.95rem;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.flk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.flk-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--ln);border-radius:14px;background:var(--card);transition:border-color .15s,transform .15s}
+.flk-row:hover{border-color:var(--ac);transform:translateY(-1px)}
+.flk-row.soon{border-left:4px solid #f59e0b}.flk-row.locked{border-left:4px solid #ef4444}.flk-row.open{border-left:4px solid #10b981}
+.flk-row .ic{font-size:1.6rem;width:36px;text-align:center}
+.flk-row .nm{flex:1;min-width:0}.flk-row .nm b{display:block;line-height:1.25}
+.flk-row .nm small{display:block;color:var(--mut);font-size:.78rem;line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.flk-row .st{font-size:.7rem;font-weight:800;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.st.open{background:rgba(16,185,129,.15);color:#047857}.st.soon{background:rgba(245,158,11,.16);color:#b45309}.st.locked{background:rgba(239,68,68,.15);color:#b91c1c}
+.flk-row .acts{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.flk-form label,.rest-grid label,.rest-ex{display:block;font-size:.8rem;font-weight:600;color:var(--mut);margin-top:10px}
+.flk-form input,.flk-form select,.flk-form textarea,.rest-grid input,.rest-ex textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;font:inherit;color:var(--fg);background:transparent;border:1.5px solid var(--ln);border-radius:10px}
+.flk-form input:focus,.flk-form select:focus,.flk-form textarea:focus,.rest-grid input:focus,.rest-ex textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}
+.rest-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.seg{display:flex;gap:6px;margin-top:6px}.seg button{flex:1;background:transparent;color:var(--fg);border:1.5px solid var(--ln);box-shadow:none;padding:10px 6px;font-size:.85rem}
+.seg button.on.open{background:#10b981;color:#fff;border-color:#10b981}.seg button.on.soon{background:#f59e0b;color:#fff;border-color:#f59e0b}.seg button.on.locked{background:#ef4444;color:#fff;border-color:#ef4444}
+.rpills{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.rpills button{padding:5px 10px;font-size:.78rem}
+@media (max-width:900px){
+  #panel:not(.hide){display:block}
+  #admNav{position:sticky;top:0;z-index:50;flex-direction:row;overflow-x:auto;gap:6px;padding:8px;margin:0 0 14px;border-radius:14px;scrollbar-width:none}
+  #admNav::-webkit-scrollbar{display:none}
+  .nav-brand,.nav-foot{display:none}
+  .nv{width:auto;flex:0 0 auto;padding:9px 12px;white-space:nowrap}
+  .nv i{width:auto}
+  .flk-list{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -391,7 +449,17 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important;
 </div>
 
 <main id="panel" class="hide">
-  <div class="card">
+  <nav id="admNav" aria-label="Điều hướng admin">
+    <div class="nav-brand"><span class="lg">🛡️</span><div><b>Admin Panel</b><small>Luyện Đề Master</small></div></div>
+    <button class="nv active" data-go="tong"><i>📊</i><span>Tổng quan</span></button>
+    <button class="nv" data-go="khoa"><i>🔒</i><span>Khoá &amp; Truy cập</span><em id="nvKhoaDot" class="hide"></em></button>
+    <button class="nv" data-go="nghi"><i>😴</i><span>Nghỉ ngơi</span></button>
+    <button class="nv" data-go="noidung"><i>📚</i><span>Nội dung</span></button>
+    <button class="nv" data-go="hocsinh"><i>👥</i><span>Học sinh</span></button>
+    <button class="nv" data-go="kinhte"><i>💰</i><span>Kinh tế</span></button>
+    <div class="nav-foot"><button class="g sm" onclick="location.href='/'">🏠 Trang chủ</button><button class="g sm" id="btnLogout2">🚪 Đăng xuất</button></div>
+  </nav>
+  <div class="card" data-sec="head">
     <div class="top">
       <div>
         <h1>🛡️ Admin Panel</h1>
@@ -405,7 +473,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important;
     </div>
   </div>
 
-  <div class="stats-grid">
+  <div class="stats-grid" data-sec="tong">
     <div class="stat-card ac"><div class="num" id="stTotal">—</div><div class="lbl">Tổng tài khoản</div></div>
     <div class="stat-card ok"><div class="num" id="stActive">—</div><div class="lbl">Đang hoạt động</div></div>
     <div class="stat-card bad"><div class="num" id="stBanned">—</div><div class="lbl">Đang bị ban</div></div>
@@ -415,7 +483,11 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important;
     <div class="stat-card ok"><div class="num" id="stCodes">—</div><div class="lbl">Mã khả dụng</div></div>
   </div>
 
-  <div class="card" id="siteLockCard">
+  <div class="card" data-sec="tong" id="lkSummaryCard">
+    <div class="top" style="margin-bottom:10px"><h2>🧭 Tình trạng khoá hiện tại</h2><button class="g sm" id="lkGoManage" type="button">Quản lý khoá →</button></div>
+    <div id="lkSummary" class="chips"><span class="mut">Đang tải…</span></div>
+  </div>
+  <div class="card" id="siteLockCard" data-sec="tong">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
       <div style="flex:1;min-width:220px">
         <h2 style="margin:0 0 4px">🛑 Khóa toàn bộ web</h2>
@@ -451,7 +523,44 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important;
     <div id="slLog" class="mut" style="font-size:.8rem;margin-top:12px;border-top:1px dashed var(--ln);padding-top:10px"></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-sec="khoa" id="flkCard">
+    <div class="top" style="margin-bottom:6px">
+      <div style="flex:1;min-width:200px"><h2>🧩 Bảng khoá môn · mã đề · tính năng</h2>
+      <div class="mut" style="font-size:.85rem">Mỗi mục có 3 trạng thái: <b>Đang mở</b>, <b>Coming soon</b>, <b>Tạm khoá</b> — kèm lý do học sinh nhìn thấy và hẹn giờ tự khoá/mở.</div></div>
+      <button class="g sm" id="flkRefresh" type="button">🔄 Làm mới</button>
+    </div>
+    <div class="flk-group"><h3>📚 Môn học</h3><div id="flkSubjects" class="flk-list"></div></div>
+    <div class="flk-group"><h3>📝 Mã đề Tiếng Anh</h3><div id="flkExams" class="flk-list"></div></div>
+    <div class="flk-group"><h3>🧰 Tính năng</h3><div id="flkFeatures" class="flk-list"></div></div>
+    <div id="flkLog" class="mut" style="font-size:.82rem;margin-top:14px;border-top:1px dashed var(--ln);padding-top:10px"></div>
+  </div>
+
+  <div class="card" data-sec="nghi" id="restCard">
+    <div class="top" style="margin-bottom:6px">
+      <div style="flex:1;min-width:200px"><h2>😴 Nhắc nghỉ &amp; giới hạn thời gian luyện đề</h2>
+      <div class="mut" style="font-size:.85rem" id="restStatus">Đang tải…</div></div>
+      <label class="switch green"><input type="checkbox" id="restEnabled"><span class="slider"></span></label>
+    </div>
+    <div class="rest-grid">
+      <label>Nhắc nghỉ theo từng mã đề (phút)<input type="number" id="restNudge" min="1" max="1440"></label>
+      <label>Nhắc nghỉ theo cả ngày (phút)<input type="number" id="restDayNudge" min="1" max="1440"></label>
+      <label>Cảnh báo sắp khoá (phút)<input type="number" id="restWarn" min="1" max="1440"></label>
+      <label>Khoá luyện đề khi đủ (phút)<input type="number" id="restLock" min="1" max="1440"></label>
+      <label>Thời gian khoá (giờ)<input type="number" id="restHours" min="1" max="72"></label>
+    </div>
+    <label class="rest-ex">Học sinh được miễn (username, cách nhau bằng dấu phẩy — admin luôn được miễn)
+      <textarea id="restExempt" rows="2" placeholder="vd: nguyenvana, tranthib"></textarea></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="success" id="restSave" type="button">💾 Lưu cài đặt</button><button class="g" id="restDefault" type="button">↩ Về mặc định (45 / 170 / 180 phút, 5 giờ)</button></div>
+    <div class="mut" style="font-size:.8rem;margin-top:12px;padding:10px 14px;background:var(--acs);border-radius:8px;border-left:3px solid var(--ac)">
+      💡 Chỉ tính thời gian đang làm đề (tab mở + có thao tác). Không cắt ngang bài: nhắc nghỉ hiện sau khi nộp bài / về menu, tới mốc khoá thì cho nộp xong bài rồi mới khoá. Chat, shop, game vẫn dùng được khi đang nghỉ.
+    </div>
+    <div style="margin-top:16px;border-top:1px dashed var(--ln);padding-top:12px">
+      <div class="top"><h3 style="margin:0;font-size:1rem">🔓 Học sinh đang bị nghỉ bắt buộc</h3><button class="g sm" id="restRefresh" type="button">🔄</button></div>
+      <div id="restLocked" class="mut" style="margin-top:8px">Đang tải…</div>
+    </div>
+  </div>
+
+  <div class="card" data-sec="khoa">
     <div class="top">
       <div style="flex:1;min-width:0">
         <h2 style="margin-bottom:4px">🔒 Khóa đăng ký</h2>
@@ -467,7 +576,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important;
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" data-sec="khoa">
     <div class="top">
       <div style="flex:1;min-width:0">
         <h2 style="margin-bottom:4px">🎄 Sự kiện Noel</h2>
@@ -484,7 +593,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important;
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" data-sec="khoa">
     <div class="top">
       <div style="flex:1;min-width:0">
         <h2 style="margin-bottom:4px">🚫 Kiểm duyệt từ ngữ</h2>
@@ -501,7 +610,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important;
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" data-sec="noidung">
     <div class="top" style="margin-bottom:12px">
       <div style="flex:1;min-width:0">
         <h2 style="margin-bottom:4px">📢 Tin tức & Thông báo</h2>
@@ -520,7 +629,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important;
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" data-sec="hocsinh">
     <div class="top" style="margin-bottom:12px">
       <h2>🔑 Mã đăng ký</h2>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -534,7 +643,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important;
     <div id="codesList"><div class="skel"></div><div class="skel"></div></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-sec="noidung">
     <div class="top" style="margin-bottom:12px">
       <h2>🗑️ Reset bảng xếp hạng</h2>
     </div>
@@ -546,19 +655,19 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important;
         <option value="">— Chọn bảng xếp hạng —</option>
         <option value="tinhoc">💻 Tin học</option>
         <option value="gdcd">⚖️ GDCD</option>
-        <option value="english">🇬🇧 Tiếng Anh</option>
+        <option value="english">🇬🇧 Tiếng Anh (điểm đề cũ)</option>
+        <option value="english_ss1">🇬🇧 TA-SS1 (Đề 1)</option>
         <option value="diali_choice">🌍 Địa (Khoanh)</option>
         <option value="diali_manual">✍️ Địa (Ghi)</option>
         <option value="diali_memory">🧠 Địa (Ghi nhớ)</option>
         <option value="khoahoctunhien">🧪 KHTN</option>
         <option value="congnghe">⚙️ Công nghệ</option>
-        <option value="tower">🏰 Tower</option>
-      </select>
+              </select>
       <button class="danger" id="btnResetLeaderboard">🗑️ Reset</button>
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" data-sec="kinhte">
     <div class="top" style="margin-bottom:12px">
       <div>
         <h2 style="margin-bottom:4px">🎁 Mã quà tặng</h2>
@@ -586,7 +695,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important;
     <div id="giftCodesList"><div class="skel"></div><div class="skel"></div></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-sec="kinhte">
     <div class="top" style="margin-bottom:12px">
       <div>
         <h2 style="margin-bottom:4px">💰 Tặng LDM</h2>
@@ -610,7 +719,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important;
   </div>
 
   <!-- 📐 MATH PRICE (MỚI) -->
-  <div class="card">
+  <div class="card" data-sec="kinhte">
     <div class="top" style="margin-bottom:12px">
       <div>
         <h2 style="margin-bottom:4px">📐 Giá đề Toán</h2>
@@ -636,7 +745,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important;
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" data-sec="hocsinh">
     <div class="top" style="margin-bottom:12px">
       <div style="flex:1">
         <h2 style="margin-bottom:4px">🔓 Mở ban toàn bộ</h2>
@@ -649,7 +758,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important;
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" data-sec="hocsinh">
     <div class="top" style="margin-bottom:12px">
       <h2>👥 Quản lý tài khoản</h2>
     </div>
@@ -665,6 +774,34 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important;
     <div id="accountsList"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
   </div>
 </main>
+
+<div class="mask" id="flkMask">
+  <div class="modal flk-form" style="max-width:520px">
+    <div class="top" style="margin-bottom:6px"><h2 id="flkTitle">Chỉnh khoá</h2><button class="g sm" id="flkClose" type="button">✕</button></div>
+    <div class="mut" id="flkTarget" style="font-size:.85rem"></div>
+    <label>Trạng thái</label>
+    <div class="seg" id="flkSeg"><button type="button" data-v="open" class="open">✅ Mở</button><button type="button" data-v="soon" class="soon">🚧 Coming soon</button><button type="button" data-v="locked" class="locked">🔒 Tạm khoá</button></div>
+    <label>Lý do (học sinh sẽ thấy)</label>
+    <div class="rpills" id="flkPresets">
+      <button class="g sm" type="button" data-r="Đang cập nhật đề và đáp án mới.">📚 Cập nhật đề</button>
+      <button class="g sm" type="button" data-r="Đề chưa đến ngày ôn tập, sẽ mở đúng lịch.">📅 Chưa đến lịch</button>
+      <button class="g sm" type="button" data-r="Đang kiểm tra lỗi, sẽ mở lại sớm.">🛠 Sửa lỗi</button>
+      <button class="g sm" type="button" data-r="Tạm đóng trong thời gian diễn ra kỳ thi.">📝 Kỳ thi</button>
+      <button class="g sm" type="button" data-r="Sắp ra mắt, mời bạn đón chờ!">✨ Sắp ra mắt</button>
+    </div>
+    <textarea id="flkReason" rows="3" maxlength="300" placeholder="VD: Đề đang được rà soát đáp án…"></textarea>
+    <div class="rest-grid" style="margin-top:0">
+      <label>Bắt đầu có hiệu lực lúc (tuỳ chọn — hẹn giờ tự khoá)<input type="datetime-local" id="flkFrom"></label>
+      <label>Tự mở lại / mở lúc (tuỳ chọn — có đếm ngược)<input type="datetime-local" id="flkUntil"></label>
+    </div>
+    <div class="mut" style="font-size:.78rem;margin-top:8px" id="flkHint"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+      <button class="success" id="flkSave" type="button" style="flex:1">💾 Lưu</button>
+      <button class="g" id="flkPrev" type="button">👁 Xem trước</button>
+      <button class="g" id="flkReset" type="button" title="Xoá cài đặt, dùng mặc định">↩ Mặc định</button>
+    </div>
+  </div>
+</div>
 
 <div class="mask" id="resultsMask">
   <div class="modal">
@@ -1330,7 +1467,7 @@ async function viewResults(username, name) {
     const math = filterNode(mathSnap).sort((a, b) => ((b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)));
     const tower = filterNode(towerSnap).sort((a, b) => (b.score || 0) - (a.score || 0));
     const subjectLabel = {
-      tinhoc: "💻 Tin học", gdcd: "⚖️ GDCD", english: "🇬🇧 Anh",
+      tinhoc: "💻 Tin học", gdcd: "⚖️ GDCD", english: "🇬🇧 Anh", english_ss1: "🇬🇧 TA-SS1",
       diali_choice: "🌍 Địa (Khoanh)", diali_manual: "✍️ Địa (Ghi)",
       diali_memory: "🧠 Địa (Ghi nhớ)", khoahoctunhien: "🧪 KHTN",
       congnghe: "⚙️ Công nghệ", math: "📐 Toán"
@@ -1667,6 +1804,171 @@ $("slToggle").onclick = async () => {
   } catch (e) { ovOff(); showToast("Lỗi: " + e.message, true); }
 };
 
+/* ═══ 🧭 ĐIỀU HƯỚNG ═══ */
+const _panel = $("panel");
+function goSec(n) {
+  if (!["tong","khoa","nghi","noidung","hocsinh","kinhte"].includes(n)) n = "tong";
+  _panel.dataset.active = n;
+  document.querySelectorAll("#admNav .nv").forEach(b => b.classList.toggle("active", b.dataset.go === n));
+  try { history.replaceState(null, "", "#" + n); } catch (e) {}
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll("#admNav .nv").forEach(b => b.onclick = () => goSec(b.dataset.go));
+$("btnLogout2").onclick = () => $("btnLogout").click();
+$("lkGoManage").onclick = () => goSec("khoa");
+_panel.dataset.active = (location.hash || "#tong").slice(1);
+goSec((location.hash || "#tong").slice(1));
+
+/* ═══ 🧩 BẢNG KHOÁ MÔN · MÃ ĐỀ · TÍNH NĂNG ═══ */
+const FL = await import(`/js/featurelock.js?v=${BUILD_V}`);
+const ENG = await import(`/js/data/english/index.js?v=${BUILD_V}`);
+let _flData = {}, _ed = null, _edState = "open";
+const _by = () => { const s = loadSession(); return (s && s.username) || "admin"; };
+const _fmtT = ms => new Date(ms).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+function flRowHtml(kind, key, icon, name, extra) {
+  const r = FL.resolveLock(_flData, kind, key), raw = (_flData[kind] || {})[key];
+  let sub = "";
+  if (raw && raw.state !== "open") {
+    if (raw.reason) sub += raw.reason;
+    const t = [];
+    if (raw.from && Date.now() < raw.from) t.push("tự khoá lúc " + _fmtT(raw.from));
+    if (raw.until) t.push((Date.now() >= raw.until ? "đã tự mở lúc " : "mở lại lúc ") + _fmtT(raw.until));
+    if (t.length) sub += (sub ? " · " : "") + t.join(" · ");
+  } else if (!raw && r.state !== "open") sub = "Mặc định";
+  if (extra) sub = (sub ? sub + " · " : "") + extra;
+  const quick = r.state === "open"
+    ? `<button class="g sm" data-act="lock" data-k="${esc(kind)}" data-key="${esc(key)}">🔒 Khoá</button>`
+    : `<button class="success sm" data-act="open" data-k="${esc(kind)}" data-key="${esc(key)}">✅ Mở ngay</button>`;
+  return `<div class="flk-row ${r.state}"><div class="ic">${icon}</div><div class="nm"><b>${esc(name)}</b><small>${esc(sub || (r.state === "open" ? "Học sinh dùng bình thường" : ""))}</small></div>
+<div class="acts"><span class="st ${r.state}">${FL.STATE_LABEL[r.state]}</span><div style="display:flex;gap:5px">${quick}<button class="g sm" data-act="edit" data-k="${esc(kind)}" data-key="${esc(key)}">✏️</button></div></div></div>`;
+}
+function renderFlk() {
+  const names = {};
+  $("flkSubjects").innerHTML = FL.SUBJECTS.map(s => { names["subject:" + s.key] = s.label; return flRowHtml("subject", s.key, s.icon, s.label, s.content ? "" : "chưa có đề — mở cũng chỉ hiện Coming soon"); }).join("");
+  $("flkExams").innerHTML = ENG.EXAMS.map(e => { names["exam:" + e.id] = "Mã đề " + e.id; return flRowHtml("exam", e.id, "📝", e.id + " · " + e.title, e.desc); }).join("") || '<div class="mut">Chưa có mã đề.</div>';
+  $("flkFeatures").innerHTML = FL.FEATURES.map(f => { names["feature:" + f.key] = f.label; return flRowHtml("feature", f.key, f.icon, f.label); }).join("");
+  window._flkNames = names;
+  /* tóm tắt ở Tổng quan */
+  const chips = [];
+  FL.SUBJECTS.forEach(s => { const r = FL.resolveLock(_flData, "subject", s.key); if (r.state !== "open") chips.push([r.state, s.icon + " " + s.label]); });
+  ENG.EXAMS.forEach(e => { const r = FL.resolveLock(_flData, "exam", e.id); if (r.state !== "open") chips.push([r.state, "📝 " + e.id]); });
+  FL.FEATURES.forEach(f => { const r = FL.resolveLock(_flData, "feature", f.key); if (r.state !== "open") chips.push([r.state, f.icon + " " + f.label]); });
+  $("lkSummary").innerHTML = chips.length ? chips.map(c => `<span class="chip ${c[0]}">${esc(c[1])} · ${c[0] === "locked" ? "Tạm khoá" : "Coming soon"}</span>`).join("") : '<span class="chip open">✅ Mọi mục đang mở</span>';
+  $("nvKhoaDot").classList.toggle("hide", !chips.some(c => c[0] === "locked"));
+}
+async function loadFlk() {
+  try {
+    const snap = await get(ref(db, FL.NODE)); _flData = snap.exists() ? snap.val() : {};
+    renderFlk();
+    const lg = await get(firebase.query(ref(db, FL.LOG_NODE), firebase.limitToLast(8)));
+    const rows = []; if (lg.exists()) lg.forEach(c => rows.push(c.val()));
+    rows.sort((a, b) => (b.at || 0) - (a.at || 0));
+    const nm = window._flkNames || {};
+    $("flkLog").innerHTML = rows.length ? "<b>Nhật ký khoá gần đây:</b><br>" + rows.map(l =>
+      (l.state === "open" ? "✅ Mở" : l.state === "locked" ? "🔒 Khoá" : l.state === "soon" ? "🚧 Coming soon" : "↩ Mặc định") + " · <b>" + esc(nm[l.target] || l.target) + "</b> · @" + esc(l.by || "?") + " · " + _fmtT(l.at) + (l.reason ? " · “" + esc(l.reason) + "”" : "")).join("<br>") : "Chưa có nhật ký.";
+  } catch (e) { $("flkSubjects").innerHTML = '<div class="mut">Không đọc được: ' + esc(e.message) + "</div>"; }
+}
+async function flkWrite(kind, key, d) {
+  if (!isAdminSession()) { showToast("Chỉ admin mới dùng được.", true); return false; }
+  const target = kind + ":" + key, by = _by(), at = Date.now();
+  try {
+    if (d === null) {
+      await remove(ref(db, FL.NODE + "/" + kind + "/" + key));
+      await firebase.push(ref(db, FL.LOG_NODE), { target, state: "default", by, at });
+    } else {
+      const data = { state: d.state, by, at };
+      if (d.reason) data.reason = d.reason.slice(0, 300);
+      if (d.from) data.from = d.from;
+      if (d.until) data.until = d.until;
+      await set(ref(db, FL.NODE + "/" + kind + "/" + key), data);
+      const lg = { target, state: d.state, by, at }; if (data.reason) lg.reason = data.reason; if (data.from) lg.from = data.from; if (data.until) lg.until = data.until;
+      await firebase.push(ref(db, FL.LOG_NODE), lg);
+    }
+    return true;
+  } catch (e) { showToast("Lỗi ghi: " + e.message + " (kiểm tra Firebase rules)", true); return false; }
+}
+function openFlkEditor(kind, key, preset) {
+  const raw = (_flData[kind] || {})[key] || {}, nm = (window._flkNames || {})[kind + ":" + key] || key;
+  _ed = { kind, key };
+  _edState = preset || (raw.state === "soon" || raw.state === "locked" ? raw.state : (FL.defaultState(kind, key) !== "open" && !raw.state ? FL.defaultState(kind, key) : "open"));
+  $("flkTitle").textContent = "Chỉnh: " + nm;
+  $("flkTarget").textContent = ({ subject: "Môn học", exam: "Mã đề", feature: "Tính năng" })[kind];
+  $("flkReason").value = raw.reason || ""; $("flkFrom").value = raw.from ? _toLocalInput(raw.from) : ""; $("flkUntil").value = raw.until ? _toLocalInput(raw.until) : "";
+  setSeg(_edState); $("flkMask").classList.add("on");
+}
+function setSeg(v) {
+  _edState = v; document.querySelectorAll("#flkSeg button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  $("flkHint").textContent = v === "open" ? "Mở: học sinh dùng bình thường (ghi đè mặc định Coming soon của môn)." : v === "soon" ? "Coming soon: hiện nhãn 🚧, có thể kèm lý do và giờ dự kiến mở (đếm ngược)." : "Tạm khoá: hiện nhãn 🔒 và lý do. Đặt giờ mở lại để tự mở.";
+}
+document.querySelectorAll("#flkSeg button").forEach(b => b.onclick = () => setSeg(b.dataset.v));
+document.querySelectorAll("#flkPresets button").forEach(b => b.onclick = () => { $("flkReason").value = b.dataset.r; });
+$("flkClose").onclick = () => $("flkMask").classList.remove("on");
+$("flkMask").onclick = e => { if (e.target === $("flkMask")) $("flkMask").classList.remove("on"); };
+function flkForm() {
+  return { state: _edState, reason: $("flkReason").value.trim(),
+    from: $("flkFrom").value ? new Date($("flkFrom").value).getTime() : 0, until: $("flkUntil").value ? new Date($("flkUntil").value).getTime() : 0 };
+}
+$("flkSave").onclick = async () => {
+  const f = flkForm();
+  if (f.state !== "open" && !f.reason) { showToast("Nhập lý do để học sinh biết nhé.", true); $("flkReason").focus(); return; }
+  if (f.until && f.until <= Date.now()) { showToast("Giờ mở lại phải ở tương lai.", true); return; }
+  if (f.from && f.until && f.from >= f.until) { showToast("Giờ bắt đầu phải trước giờ mở lại.", true); return; }
+  if (f.state === "open") { f.reason = ""; f.from = 0; f.until = 0; }
+  ovOn("Đang lưu…"); const ok = await flkWrite(_ed.kind, _ed.key, f); ovOff();
+  if (ok) { showToast("✅ Đã lưu"); $("flkMask").classList.remove("on"); loadFlk(); }
+};
+$("flkReset").onclick = async () => { ovOn("Đang đặt lại…"); const ok = await flkWrite(_ed.kind, _ed.key, null); ovOff(); if (ok) { showToast("↩ Đã về mặc định"); $("flkMask").classList.remove("on"); loadFlk(); } };
+$("flkPrev").onclick = () => {
+  const f = flkForm(); if (f.state === "open") { showToast("Trạng thái Mở thì không có màn hình chặn."); return; }
+  FL.showBlock({ name: (window._flkNames || {})[_ed.kind + ":" + _ed.key] || _ed.key, state: f.state, reason: f.reason || "(chưa nhập lý do)", until: f.until }, { preview: true });
+};
+$("flkCard").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const { act, k, key } = b.dataset;
+  if (act === "edit") openFlkEditor(k, key);
+  else if (act === "lock") openFlkEditor(k, key, "locked");
+  else if (act === "open") { ovOn("Đang mở…"); const ok = await flkWrite(k, key, { state: "open" }); ovOff(); if (ok) { showToast("✅ Đã mở"); loadFlk(); } }
+});
+$("flkRefresh").onclick = loadFlk;
+
+/* ═══ 😴 NHẮC NGHỈ / GIỚI HẠN THỜI GIAN ═══ */
+const REST_DEF = { enabled: true, nudgeMin: 45, dayNudgeMin: 120, warnMin: 170, lockMin: 180, lockHours: 5, exempt: {} };
+const exKey = u => encodeURIComponent(String(u).trim().toLowerCase()).replace(/[.#$\[\]]/g, "_");
+async function loadRest() {
+  try {
+    const snap = await get(ref(db, "config/restLimit")); const c = { ...REST_DEF, ...(snap.exists() ? snap.val() : {}) };
+    $("restEnabled").checked = c.enabled !== false; $("restNudge").value = c.nudgeMin; $("restDayNudge").value = c.dayNudgeMin; $("restWarn").value = c.warnMin; $("restLock").value = c.lockMin; $("restHours").value = c.lockHours;
+    $("restExempt").value = Object.keys(c.exempt || {}).join(", ");
+    $("restStatus").textContent = c.enabled === false ? "Đang TẮT — không ai bị nhắc hay khoá vì học quá lâu." : "Đang bật · nhắc " + c.nudgeMin + "′/đề · " + c.dayNudgeMin + "′/ngày · cảnh báo " + c.warnMin + "′ · khoá " + c.lockMin + "′ trong " + c.lockHours + " giờ";
+  } catch (e) { $("restStatus").textContent = "Không đọc được: " + e.message; }
+  loadRestLocked();
+}
+async function loadRestLocked() {
+  try {
+    const snap = await get(ref(db, "usage")); const rows = [];
+    if (snap.exists()) snap.forEach(c => { const v = c.val(); if (v && v.lockUntil > Date.now()) rows.push({ k: c.key, u: v.lockUntil }); });
+    $("restLocked").innerHTML = rows.length ? rows.map(r => `<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--ln)"><b style="flex:1">@${esc(r.k)}</b><span>mở lại ${_fmtT(r.u)}</span><button class="success sm" data-unrest="${esc(r.k)}">Mở ngay</button></div>`).join("") : "Không có học sinh nào đang nghỉ bắt buộc.";
+  } catch (e) { $("restLocked").textContent = "Không đọc được: " + e.message; }
+}
+$("restLocked").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-unrest]"); if (!b) return;
+  try { await firebase.update(ref(db, "usage/" + b.dataset.unrest), { lockUntil: 0 }); showToast("✅ Đã mở khoá luyện đề"); loadRestLocked(); } catch (er) { showToast("Lỗi: " + er.message, true); }
+});
+$("restRefresh").onclick = loadRestLocked;
+$("restSave").onclick = async () => {
+  if (!isAdminSession()) { showToast("Chỉ admin mới dùng được.", true); return; }
+  const n = Number($("restNudge").value), dn = Number($("restDayNudge").value), w = Number($("restWarn").value), l = Number($("restLock").value), h = Number($("restHours").value);
+  if (![n, dn, w, l, h].every(x => x >= 1)) { showToast("Các số phải ≥ 1.", true); return; }
+  if (!(w < l)) { showToast("Mốc cảnh báo phải nhỏ hơn mốc khoá.", true); return; }
+  const data = { enabled: $("restEnabled").checked, nudgeMin: n, dayNudgeMin: dn, warnMin: w, lockMin: l, lockHours: h, by: _by(), at: Date.now() };
+  const ex = {}; $("restExempt").value.split(/[,\s;]+/).filter(Boolean).forEach(u => { ex[exKey(u)] = true; });
+  if (Object.keys(ex).length) data.exempt = ex;
+  ovOn("Đang lưu…");
+  try { await set(ref(db, "config/restLimit"), data); ovOff(); showToast("✅ Đã lưu cài đặt nghỉ ngơi"); loadRest(); } catch (e) { ovOff(); showToast("Lỗi: " + e.message, true); }
+};
+$("restDefault").onclick = () => { $("restEnabled").checked = true; $("restNudge").value = 45; $("restDayNudge").value = 120; $("restWarn").value = 170; $("restLock").value = 180; $("restHours").value = 5; showToast("Đã điền mặc định — bấm Lưu để áp dụng."); };
+$("restEnabled").onchange = () => { /* chỉ đổi khi bấm Lưu */ };
+
 /* ═══ REFRESH ALL ═══ */
 $("btnRefresh").onclick = () => {
   loadData();
@@ -1678,6 +1980,8 @@ $("btnRefresh").onclick = () => {
   loadNoelStatus();
   loadGiftCodes();
   loadMathPrice();
+  loadFlk();
+  loadRest();
 };
 $("btnUnbanAll").onclick = unbanAll;
 $("btnCreateCode").onclick = createCode;
@@ -1715,7 +2019,7 @@ document.addEventListener("keydown", (e) => {
     await Promise.all([
       loadSiteLock(), loadData(), loadLockStatus(), loadCodes(),
       loadAnnouncements(), loadProfanityStatus(), loadNoelStatus(), loadGiftCodes(),
-      loadMathPrice()
+      loadMathPrice(), loadFlk(), loadRest()
     ]);
   } catch (e) {
     console.error('Init failed:', e);

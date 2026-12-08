@@ -816,7 +816,8 @@ function analyzeUserData(username, resSnap, khtnSnap, towerSnap) {
       const v = ch.val();
       if (!v || (v.type && v.type !== "quiz_result")) return;
       const u = String(v.username || "").trim().toLowerCase();
-      const subj = String(v.subject || "").trim();
+      let subj = String(v.subject || "").trim();
+      if (subj.startsWith("english_")) subj = "english"; /* mọi mã đề TA-xxx gộp vào Tiếng Anh */
       if (!u || !subj) return;
       const score = Number(v.score) || 0;
       const dur = Number(v.duration) || 0;

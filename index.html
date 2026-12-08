@@ -201,8 +201,18 @@ border-radius: 8px; font-weight: 600; box-shadow: none; white-space: nowrap;
 .bb-item.active { color: var(--ac); }
 .bb-item.active svg { transform: translateY(-2px) scale(1.12); }
 .bb-item.active::after { content: ""; position: absolute; top: -7px; left: 30%; right: 30%; height: 3px; border-radius: 0 0 4px 4px; background: var(--ac); }
-@keyframes tabIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.tab-anim { animation: tabIn .28s ease both; }
+@keyframes tabIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.tab-anim { animation: tabIn .14s ease-out both; }
+.flk-on > :not(.flk-block) { display: none !important; }
+.flk-block { text-align: center; padding: 34px 20px; }
+.flk-block .fi { font-size: 3rem; margin-bottom: 6px; }
+.flk-why { margin: 10px auto; max-width: 420px; padding: 10px 14px; border-radius: 12px; background: var(--warns, rgba(245,158,11,.12)); border-left: 3px solid var(--warn, #f59e0b); text-align: left; font-size: .88rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+.flk-cd { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ac); }
+.flk-lk > span::after, .tabbtn.flk-lk::after { content: " 🔒"; font-size: .8em; }
+.badge-soon, .badge-lock { display: inline-block; font-size: .7rem; font-weight: 800; padding: 2px 9px; border-radius: 99px; vertical-align: middle; }
+.badge-soon { background: rgba(245,158,11,.18); color: #b45309; }
+.badge-lock { background: rgba(239,68,68,.16); color: #b91c1c; }
+.badge-adm { background: rgba(37,99,235,.14); color: var(--ac); }
 @media (prefers-reduced-motion: reduce) { .tab-anim { animation: none; } #drawer, #drawerMask { transition: none; } }
 .pills { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
 .pill {
@@ -659,6 +669,7 @@ window.__showFatalError(msg);
 <button class="dr-item noel-item" type="button" data-go="noel" id="drNoel" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l5 7h-3l4 6h-4l3 5H7l3-5H6l4-6H7z"/><path d="M12 20v2"/></svg><span>🎄 Noel</span><span class="nav-dot" style="background:#22c55e"></span></button>
 <button class="dr-item" type="button" data-go="dev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01"/></svg><span>DEV</span></button>
 <button class="dr-item" type="button" data-go="rich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/></svg><span>Đại gia</span></button>
+<button class="dr-item" type="button" data-go="codes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>Nhập Code</span></button>
 <button class="dr-item" type="button" data-go="download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg><span>Tải ứng dụng</span></button>
 <button class="dr-item" type="button" data-go="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-1 12H5z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span>Shop</span></button>
 <button class="dr-item" type="button" data-go="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span>Hồ sơ của tôi</span></button>
@@ -710,10 +721,12 @@ window.__showFatalError(msg);
 <button class="tabbtn hide" id="tabBtnNoel" type="button">🎄 Noel</button>
 <button class="tabbtn" id="tabBtnDev" type="button">🤖 DEV</button>
 <button class="tabbtn" id="tabBtnRich" type="button">💎 Đại gia</button>
+<button class="tabbtn" id="tabBtnCode" type="button">🎁 Code</button>
 <button class="tabbtn" id="tabBtnDownload" type="button">⬇️ Download</button>
 <button class="tabbtn hide" id="tabBtnAdmin" type="button">🛡️ AdminPanel</button>
 </div>
 <div id="tab-practice">
+<div class="card hide" id="restNote" style="border-left:4px solid #10b981"></div>
 <div class="card">
 <strong style="display:block;margin-bottom:12px">⚙️ Tùy chọn làm bài</strong>
 <label class="chk"><input type="checkbox" id="sq" checked> Xáo trộn thứ tự câu hỏi</label>
@@ -726,59 +739,64 @@ window.__showFatalError(msg);
 <div style="background:var(--bads); color:var(--bad); padding:10px 14px; border-radius:8px; font-size:0.85rem; font-weight:600; margin-top:12px; border-left:3px solid var(--bad);">
  <b>Lưu ý:</b> Chỉ những ai bật <b>CẢ 2</b> tùy chọn xáo trộn mới được tính vào thứ hạng Top 1, 2, 3 trên Bảng Xếp Hạng!
 </div>
-<div class="mut" style="font-size:0.8rem;margin-top:8px">* Riêng môn Tiếng Anh và Địa lí: đề hiển thị đầy đủ dạng cuộn (không xáo câu hỏi).</div>
+<div class="mut" style="font-size:0.8rem;margin-top:8px">* Riêng môn Tiếng Anh: đề hiển thị đầy đủ dạng cuộn (không xáo câu hỏi).</div>
 </div>
 <div class="subjgrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
-<div class="card link" style="text-align:center;margin:0">
+<div class="card link" data-subj="tinhoc" style="text-align:center;margin:0">
 <div style="font-size:2.5rem;margin-bottom:8px">💻</div>
 <h2>Tin học 9</h2>
-<div class="mut" style="margin:8px 0 16px">Giữa học kì I · Bài 1,2,3,4 · 19 câu</div>
-<button class="p" style="width:100%" id="startTinhoc">Luyện tập ngay</button>
+<div class="mut" style="margin:8px 0 16px">Sắp có đề mới</div>
+<button class="g" style="width:100%" id="startTinhoc" disabled>🚧 Coming soon</button>
 </div>
-<div class="card link" style="text-align:center;margin:0">
+<div class="card link" data-subj="gdcd" style="text-align:center;margin:0">
 <div style="font-size:2.5rem;margin-bottom:8px">⚖️</div>
 <h2>GDCD 9</h2>
-<div class="mut" style="margin:8px 0 16px">Đề cương giữa kì I · 20 câu</div>
-<button class="p" style="width:100%" id="startGdcd">Luyện tập ngay</button>
+<div class="mut" style="margin:8px 0 16px">Sắp có đề mới</div>
+<button class="g" style="width:100%" id="startGdcd" disabled>🚧 Coming soon</button>
 </div>
-<div class="card link" style="text-align:center;margin:0">
+<div class="card link" data-subj="english" style="text-align:center;margin:0">
 <div style="font-size:2.5rem;margin-bottom:8px">🇬🇧</div>
 <h2>Tiếng Anh 9</h2>
-<div class="mut" style="margin:8px 0 16px">Đề cương giữa kì I · 60 câu</div>
-<button class="p" style="width:100%" id="startEnglish">Luyện tập ngay</button>
+<div class="mut" style="margin:8px 0 16px">Nhiều mã đề · Cuối kì I · Giữa kì II · Cuối kì II</div>
+<button class="p" style="width:100%" id="startEnglish">Chọn mã đề</button>
 </div>
-<div class="card link" style="text-align:center;margin:0">
+<div class="card link" data-subj="diali" style="text-align:center;margin:0">
 <div style="font-size:2.5rem;margin-bottom:8px">🌍</div>
 <h2>Địa lí 9</h2>
-<div class="mut" style="margin:8px 0 16px">Giữa học kì I · 30 câu</div>
-<div style="display:flex; gap:8px; flex-wrap:wrap;">
-<button class="p" style="flex:1; min-width:80px" id="startDialyKhoanh">Khoanh</button>
-<button class="g" style="flex:1; min-width:80px" id="startDialyViet">Ghi thủ công</button>
-<button class="g" style="flex:1; min-width:80px; background:linear-gradient(135deg, #f59e0b, #ef4444); color:#fff; border-color:transparent;" id="startDialyNho"> Ghi nhớ</button>
+<div class="mut" style="margin:8px 0 16px">Sắp có đề mới</div>
+<button class="g" style="width:100%" id="startDialyKhoanh" disabled>🚧 Coming soon</button>
+<button class="hide" id="startDialyViet" disabled></button><button class="hide" id="startDialyNho" disabled></button>
 </div>
-</div>
-<div class="card link" id="cardKhtn" role="link" tabindex="0" style="text-align:center;margin:0" onclick="location.href='khoahoctunhien.html'" onkeydown="if(event.key==='Enter'){location.href='khoahoctunhien.html'}">
+<div class="card link" id="cardKhtn" data-subj="khtn" style="text-align:center;margin:0">
 <div style="font-size:2.5rem;margin-bottom:8px">🧪</div>
 <h2>Khoa Học Tự Nhiên 9</h2>
-<div class="mut" style="margin:8px 0 16px">Giữa học kì I · 58 câu</div>
-<button class="p" style="width:100%" id="startKhtn" type="button" onclick="event.stopPropagation();location.href='khoahoctunhien.html'">Vào bài thi ngay</button>
+<div class="mut" style="margin:8px 0 16px">Sắp có đề mới</div>
+<button class="g" style="width:100%" id="startKhtn" type="button" disabled>🚧 Coming soon</button>
 </div>
-<div class="card link" style="text-align:center;margin:0">
+<div class="card link" data-subj="congnghe" style="text-align:center;margin:0">
 <div style="font-size:2.5rem;margin-bottom:8px">⚙️</div>
 <h2>Công nghệ 9</h2>
-<div class="mut" style="margin:8px 0 16px">Ôn tập giữa kì I · 28 câu</div>
-<button class="p" style="width:100%" id="startCongnghe">Luyện tập ngay</button>
+<div class="mut" style="margin:8px 0 16px">Sắp có đề mới</div>
+<button class="g" style="width:100%" id="startCongnghe" disabled>🚧 Coming soon</button>
 </div>
-<div class="card link" id="cardMath" style="text-align:center;margin:0">
+<div class="card link" id="cardMath" data-subj="toan" style="text-align:center;margin:0">
 <div style="font-size:2.5rem;margin-bottom:8px">📐</div>
-<h2>Toán 9 <span class="tag" id="mathLockTag" style="font-size:0.7rem;vertical-align:middle">🔒 Cần mua</span></h2>
-<div class="mut" style="margin:8px 0 16px" id="mathCardDesc">Giữa học kì I · 12 trắc nghiệm + 9 tự luận · <b id="mathCardPrice">75</b> LDM</div>
-<div style="display:flex; gap:8px; flex-wrap:wrap;">
-<button class="p" style="flex:1; min-width:110px" id="startMathMaster" type="button">📐 Làm bài</button>
-<button class="g" style="flex:1; min-width:110px" id="viewMathPaper" type="button">📄 Xem đề gốc</button>
+<h2>Toán 9 <span class="tag" id="mathLockTag" style="font-size:0.7rem;vertical-align:middle">🚧 Coming soon</span></h2>
+<div class="mut" style="margin:8px 0 16px" id="mathCardDesc">Sắp có đề mới<b id="mathCardPrice" class="hide">75</b></div>
+<button class="g" style="width:100%" id="startMathMaster" type="button" disabled>🚧 Coming soon</button>
+<button class="hide" id="viewMathPaper" type="button" disabled></button>
 </div>
 </div>
 </div>
+<div id="tab-english" class="hide">
+<div class="card">
+<div class="top">
+<strong>🇬🇧 Tiếng Anh 9 — Chọn mã đề</strong>
+<button class="g sm" id="enBack">← Quay lại</button>
+</div>
+<div class="mut" style="margin:8px 0 4px">Chọn một mã đề để làm bài. Mỗi mã đề có bảng xếp hạng riêng.</div>
+</div>
+<div id="enList"></div>
 </div>
 <div id="tab-leaderboard" class="hide">
 <div class="card">
@@ -810,20 +828,11 @@ window.__showFatalError(msg);
   </div>
 </div>
 <div id="tab-gameplay" class="hide">
-<div class="card" style="text-align: center; padding: 40px 24px;">
-<div style="font-size: 4rem; margin-bottom: 16px;">🏰</div>
-<h2 style="margin-bottom: 8px;">Tower Defense</h2>
-<p class="mut" style="margin-bottom: 24px; max-width: 400px; margin-left: auto; margin-right: auto;">
-Bạn sẽ được chuyển sang trang Tower riêng. Cần đăng nhập trước khi chơi.<br>
-<span style="font-size: 0.85rem; color: var(--ac);">Nhạc nền theo cài đặt của bạn sẽ tự phát ở trang Tower.</span>
-</p>
-<button class="p" id="btnPlayTower" style="font-size: 1.1rem; padding: 14px 32px;">▶ Chơi Tower Ngay</button>
-</div>
-<div class="card" style="text-align: center; padding: 28px 24px; margin-top: 14px; background: linear-gradient(135deg, rgba(220,38,38,.10), rgba(22,163,74,.10));">
+<div class="card" style="text-align: center; padding: 28px 24px; background: linear-gradient(135deg, rgba(220,38,38,.10), rgba(22,163,74,.10));">
 <div style="font-size: 3rem; margin-bottom: 8px;">🎄🦌</div>
 <h2 style="margin-bottom: 6px;">Sự kiện Noel</h2>
 <p class="mut" style="margin-bottom: 16px;">Cứu đàn tuần lộc khỏi Grinch: hứng quà, ném tuyết, trang trí cây thông và Tower Noel.</p>
-<button class="p" type="button" onclick="location.href='/noel'" style="padding: 12px 28px;">🎄 Vào sự kiện Noel</button>
+<button class="p" type="button" onclick="window.__goNoel()" style="padding: 12px 28px;">🎄 Vào sự kiện Noel</button>
 </div>
 </div>
 <div id="tab-admin" class="hide">
@@ -1113,7 +1122,7 @@ document.body.style.overflow = '';
 </script>
 
 <script type="module">
-let core, utils, musicMod, anticheatMod, configMod, firebaseMod;
+let core, utils, musicMod, anticheatMod, configMod, firebaseMod, englishIdx;
 const BUILD_V = Date.now();
 try {
 core = await import(`/js/core.js?v=${BUILD_V}`);
@@ -1121,6 +1130,9 @@ utils = await import(`/js/utils.js?v=${BUILD_V}`);
 musicMod = await import(`/js/music.js?v=${BUILD_V}`);
 anticheatMod = await import(`/js/anticheat.js?v=${BUILD_V}`);
 configMod = await import(`/js/config.js?v=${BUILD_V}`);
+englishIdx = await import(`/js/data/english/index.js?v=${BUILD_V}`);
+window.__flMod = await import(`/js/featurelock.js?v=${BUILD_V}`);
+window.__restMod = await import(`/js/restguard.js?v=${BUILD_V}`);
 firebaseMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
 } catch (e) {
 console.error('[index] Import failed:', e);
@@ -1141,7 +1153,9 @@ checkMathOwnership, getMathPrice
 } = core;
 const { esc, fmtMs, fmtMsShort, fmtDate, shuffle, checkTextAnswer, fmtScore } = utils;
 const { createMusicPlayer } = musicMod;
+const { TERMS: EN_TERMS, EXAMS: EN_EXAMS, examById, examBySubject } = englishIdx;
 const { installAntiCheat } = anticheatMod;
+const flMod = window.__flMod, restMod = window.__restMod;
 const {
 findAdmin,
 TAB_SWITCH_WARN, SUSPICIOUS_TIME_MS,
@@ -1351,11 +1365,13 @@ function promptRegistrationCode() {
 const _dataCache = Object.create(null);
 let ENGLISH_SECTIONS = [];
 let ENGLISH_QMETA = [];
-async function loadSubjectData(key) {
-if (_dataCache[key]) return _dataCache[key];
-const mod = await import(`/js/data/${key}.js?v=${BUILD_V}`);
-_dataCache[key] = mod.default;
-return _dataCache[key];
+async function loadSubjectData(key, examFile) {
+const ck = examFile ? key + "/" + examFile : key;
+if (_dataCache[ck]) return _dataCache[ck];
+const url = examFile ? `/js/data/${key}/${examFile}.js?v=${BUILD_V}` : `/js/data/${key}.js?v=${BUILD_V}`;
+const mod = await import(url);
+_dataCache[ck] = mod.default;
+return _dataCache[ck];
 }
 
 let session = null;
@@ -1558,11 +1574,136 @@ if ($("btnNews")) $("btnNews").onclick = openNewsModal;
 if ($("newsClose")) $("newsClose").onclick = () => $("newsMask").classList.remove("on");
 if ($("newsMask")) $("newsMask").onclick = e => { if (e.target === $("newsMask")) $("newsMask").classList.remove("on"); };
 
+/* ══════════ 🔒 KHOÁ MÔN / MÃ ĐỀ / TÍNH NĂNG (featurelock.js) ══════════ */
+let LOCKS = flMod.cachedLocks() || {};
+let curTab = "practice";
+const fl = (kind, key) => flMod.resolveLock(LOCKS, kind, key);
+const SUBJ_OPEN = {
+  english: { desc: "Nhiều mã đề · Cuối kì I · Giữa kì II · Cuối kì II", btn: "Chọn mã đề" },
+  toan:    { desc: 'Mua một lần, làm bài và xem đề gốc<b id="mathCardPrice" class="hide">75</b>', btn: "📐 Làm bài" },
+  khtn:    { desc: "Đề Khoa học tự nhiên 9", btn: "🧪 Vào làm bài" }
+};
+function lockMsgHtml(r, kind) {
+  let h = "";
+  if (r.reason) h += '<div class="flk-why"><b>Lý do:</b> ' + esc(r.reason) + '</div>';
+  if (r.until) h += '<div class="mut" style="font-size:.85rem">' + (r.state === "soon" ? "Dự kiến mở: " : "Mở lại: ") + '<b>' + esc(new Date(r.until).toLocaleString("vi-VN")) + '</b> · còn <span class="flk-cd" data-cd="' + r.until + '">…</span></div>';
+  return h;
+}
+function applySubjectCards() {
+  const adm = isAdminSession();
+  document.querySelectorAll("[data-subj]").forEach(card => {
+    const key = card.dataset.subj, meta = flMod.SUBJECTS.find(x => x.key === key) || {};
+    const desc = card.querySelector(".mut"), btn = card.querySelector("button"), h2 = card.querySelector("h2");
+    if (!desc || !btn) return;
+    if (card.dataset.d0 === undefined) { card.dataset.d0 = desc.innerHTML; card.dataset.b0 = btn.textContent; }
+    const r = fl("subject", key);
+    const hasContent = !!meta.content;
+    let eff = r.state;
+    if (eff === "open" && !hasContent) eff = "soon";
+    const old = card.querySelector(".subj-badge"); if (old) old.remove();
+    if (eff === "open" || (adm && hasContent)) {
+      const o = SUBJ_OPEN[key];
+      desc.innerHTML = (o ? o.desc : card.dataset.d0);
+      if (adm && eff !== "open") { const b = document.createElement("span"); b.className = "subj-badge badge-adm"; b.textContent = " 🛡 Admin vẫn vào được"; h2.appendChild(b); desc.innerHTML += lockMsgHtml(r); }
+      if (key !== "toan") { btn.disabled = false; btn.className = "p"; btn.style.width = "100%"; btn.textContent = o ? o.btn : btn.textContent; }
+      if (key === "khtn") btn.onclick = () => { location.href = "/khoahoctunhien9"; };
+      if (key === "toan") refreshMathCard();
+    } else {
+      const locked = eff === "locked";
+      const b = document.createElement("span"); b.className = "subj-badge " + (locked ? "badge-lock" : "badge-soon"); b.textContent = locked ? " 🔒 Tạm khoá" : " 🚧 Coming soon"; h2.appendChild(b);
+      desc.innerHTML = (locked ? "Môn này đang tạm khoá." : (r.hasRecord || hasContent ? "Sắp có đề mới." : "Chưa có đề — sắp cập nhật.")) + lockMsgHtml(r);
+      btn.disabled = true; btn.className = "g"; btn.style.width = "100%"; btn.textContent = locked ? "🔒 Tạm khoá" : "🚧 Coming soon"; btn.onclick = null;
+      if (key === "toan") { const t = $("mathLockTag"); if (t) t.style.display = "none"; }
+    }
+  });
+  tickCountdowns();
+}
+function tickCountdowns() {
+  let expired = false;
+  document.querySelectorAll("[data-cd]").forEach(el => {
+    const left = Number(el.dataset.cd) - Date.now();
+    if (left <= 0) expired = true; else el.textContent = flMod.fmtCountdown(left);
+  });
+  if (expired) applyAllLocks();
+}
+setInterval(tickCountdowns, 1000);
+
+const TAB_FEATURE = { leaderboard: "leaderboard", community: "community", gameplay: "gameplay" };
+const FEATURE_NAME = Object.fromEntries(flMod.FEATURES.map(f => [f.key, f]));
+function applyTabLock(name) {
+  const f = TAB_FEATURE[name]; if (!f) return;
+  const el = $("tab-" + name); if (!el) return;
+  let blk = el.querySelector(":scope > .flk-block");
+  const r = fl("feature", f), on = r.state !== "open" && !isAdminSession();
+  if (!on) { if (blk) blk.remove(); el.classList.remove("flk-on"); return; }
+  if (!blk) { blk = document.createElement("div"); blk.className = "card flk-block"; el.prepend(blk); }
+  const m = FEATURE_NAME[f];
+  blk.innerHTML = '<div class="fi">' + (r.state === "soon" ? "🚧" : "🔒") + '</div><h2>' + esc(m.label) + ' — ' + (r.state === "soon" ? "Coming soon" : "Tạm khoá") + '</h2>' + lockMsgHtml(r);
+  el.classList.add("flk-on");
+  tickCountdowns();
+}
+/* Trang con (shop, đại gia, tải app, game…): chặn + hiện lý do trước khi chuyển trang */
+function goFeature(key, url) {
+  const r = fl("feature", key);
+  if (r.state !== "open" && !isAdminSession()) {
+    const m = FEATURE_NAME[key];
+    flMod.showBlock({ name: m.label, icon: m.icon, state: r.state, reason: r.reason, until: r.until }, { preview: true });
+    return;
+  }
+  location.href = url;
+}
+function markNavLocks() {
+  const adm = isAdminSession();
+  const map = { leaderboard: "leaderboard", community: "community", gameplay: "gameplay", noel: "gameplay", shop: "shop", rich: "rich", download: "download", codes: "codes" };
+  document.querySelectorAll("#drawer .dr-item[data-go], #bottomBar .bb-item[data-go]").forEach(b => {
+    const f = map[b.dataset.go]; b.classList.toggle("flk-lk", !!f && !adm && fl("feature", f).state !== "open");
+  });
+  [["tabBtnLeaderboard", "leaderboard"], ["tabBtnCommunity", "community"], ["tabBtnGameplay", "gameplay"], ["tabBtnRich", "rich"], ["tabBtnDownload", "download"], ["tabBtnCode", "codes"]].forEach(([id, f]) => {
+    const b = $(id); if (b) b.classList.toggle("flk-lk", !adm && fl("feature", f).state !== "open");
+  });
+}
+function applyAllLocks() {
+  applySubjectCards(); markNavLocks(); applyTabLock(curTab);
+  if (!$("tab-english").classList.contains("hide")) renderEnglishMenu();
+}
+let _flSub = false;
+function startLocks() { if (_flSub) return; _flSub = true; applyAllLocks(); flMod.subscribe(d => { LOCKS = d || {}; applyAllLocks(); }); }
+/* Chặn bắt đầu bài nếu môn / mã đề bị khoá. Trả về true nếu bị chặn. */
+function lockedQuizBlock(subjectKey, examId) {
+  if (isAdminSession()) return false;
+  const sk = subjectKey === "english" ? "english" : subjectKey === "khtn" ? "khtn" : subjectKey;
+  let r = fl("subject", sk), name = (flMod.SUBJECTS.find(x => x.key === sk) || {}).label || sk;
+  if (r.state === "open" && examId) { r = fl("exam", examId); name = "Mã đề " + examId; }
+  if (r.state === "open") return false;
+  flMod.showBlock({ name, state: r.state, reason: r.reason, until: r.until }, { preview: true });
+  return true;
+}
+
+/* ══════════ 😴 NHẮC NGHỈ / KHOÁ LUYỆN ĐỀ (restguard.js) ══════════ */
+let _restInit = false, _restUntil = 0;
+function backToMenu() { show("app"); switchTab("practice"); }
+function startRest() {
+  if (_restInit) return; _restInit = true;
+  restMod.init({
+    blocking: false, autoShowLock: false,
+    onHome: backToMenu, onRest: backToMenu, onDismiss: backToMenu,
+    onChange: (l) => { _restUntil = l ? l.until : 0; updateRestNote(); }
+  });
+}
+function updateRestNote() {
+  const n = $("restNote"); if (!n) return;
+  if (!_restUntil || _restUntil <= Date.now()) { n.classList.add("hide"); return; }
+  n.classList.remove("hide");
+  n.innerHTML = '😴 <b>Luyện đề đang nghỉ</b> đến ' + esc(new Date(_restUntil).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })) + ' · còn <span class="flk-cd" data-rcd="1"></span><div class="mut" style="font-size:.82rem">Chat, shop và game vẫn dùng được.</div>';
+}
+setInterval(() => { const e = document.querySelector("[data-rcd]"); if (e) { const left = _restUntil - Date.now(); if (left <= 0) updateRestNote(); else e.textContent = flMod.fmtCountdown(left); } }, 1000);
+
 /* ══════════ 📐 TOÁN 9 — thẻ mở khoá ══════════ */
 async function refreshMathCard() {
   const tag = $("mathLockTag"), price = $("mathCardPrice");
   const goBtn = $("startMathMaster"), viewBtn = $("viewMathPaper");
-  if (!goBtn) return;
+  if (fl("subject", "toan").state !== "open" && !isAdminSession()) return; /* Toán đang Coming soon/khoá */
+  if (tag) tag.style.display = "";
   let p = 75;
   try { p = await getMathPrice(); } catch (e) {}
   price.textContent = Number(p).toLocaleString("vi-VN");
@@ -1574,12 +1715,12 @@ async function refreshMathCard() {
   if (owned) {
     tag.textContent = "✅ Đã mở khoá";
     goBtn.textContent = "📐 Làm bài";
-    goBtn.onclick = () => { location.href = "/mathematicmaster"; };
+    goBtn.disabled = false; goBtn.className = "p"; goBtn.onclick = () => { location.href = "/mathematicmaster"; };
     viewBtn.onclick = () => { location.href = "/Maths"; };
   } else {
     tag.textContent = "🔒 Cần mua";
     goBtn.textContent = "🛒 Mua " + Number(p).toLocaleString("vi-VN") + " LDM";
-    goBtn.onclick = () => { location.href = "/shop"; };
+    goBtn.disabled = false; goBtn.className = "p"; goBtn.onclick = () => { goFeature("shop", "/shop"); };
     viewBtn.onclick = () => { location.href = "/shop"; };
   }
 }
@@ -1594,7 +1735,7 @@ $("hiSub").textContent = "@" + session.username + (session.cls ? " · Lớp " + 
 fillDrawer();
 
 $("auUser").value = ""; $("auPass").value = "";
-show("app"); switchTab("practice"); refreshMathCard();
+show("app"); switchTab(location.pathname === "/english" ? "english" : "practice"); refreshMathCard(); startLocks(); startRest();
 
 // 🪙 Điểm danh hàng ngày (+15 LDM) + hiệu ứng — Mọi người (kể cả admin) đều được
 checkAndAwardDaily(session.username, 15).then(async (gotDaily) => {
@@ -1609,8 +1750,12 @@ await checkNewsOnLogin();
 
 $("logout").onclick = function() { _syncSession(null); location.replace("/login"); };
 
+let _tabInit = false;
 function switchTab(name) {
-$("tabBtnPractice").classList.toggle("active", name === "practice");
+if (_tabInit && name === curTab && name !== "english" && !$("app").classList.contains("hide")) return;
+_tabInit = true;
+curTab = name;
+$("tabBtnPractice").classList.toggle("active", name === "practice" || name === "english");
 $("tabBtnLeaderboard").classList.toggle("active", name === "leaderboard");
 $("tabBtnCommunity").classList.toggle("active", name === "community");
 $("tabBtnGameplay").classList.toggle("active", name === "gameplay");
@@ -1621,16 +1766,20 @@ $("tab-leaderboard").classList.toggle("hide", name !== "leaderboard");
 $("tab-community").classList.toggle("hide", name !== "community");
 $("tab-gameplay").classList.toggle("hide", name !== "gameplay");
 $("tab-dev").classList.toggle("hide", name !== "dev");
+$("tab-english").classList.toggle("hide", name !== "english");
+if (name === "english") requestAnimationFrame(renderEnglishMenu);
+if (name !== "english" && location.pathname === "/english") history.replaceState(null, "", "/");
 $("tab-admin").classList.toggle("hide", name !== "admin");
-if (name === "leaderboard") wirePills("lbPillsMain", "lbMain", "all");
-if (name === "community") loadCommunity();
+if (name === "leaderboard") requestAnimationFrame(() => wirePills("lbPillsMain", "lbMain", "all"));
+if (name === "community") requestAnimationFrame(() => loadCommunity());
 syncNav(name);
+applyTabLock(name);
 }
 $("tabBtnPractice").onclick = () => switchTab("practice");
 $("tabBtnLeaderboard").onclick = () => switchTab("leaderboard");
 $("tabBtnCommunity").onclick = () => switchTab("community");
 $("tabBtnGameplay").onclick = () => switchTab("gameplay");
-$("tabBtnDev").onclick = () => switchTab("dev"); $("tabBtnRich").onclick = () => { location.href = "/richorpool"; }; $("tabBtnDownload").onclick = () => { location.href = "/download"; };
+$("tabBtnDev").onclick = () => switchTab("dev"); $("tabBtnRich").onclick = () => goFeature("rich", "/richorpool"); $("tabBtnDownload").onclick = () => goFeature("download", "/download"); $("tabBtnCode").onclick = () => goFeature("codes", "/codes");
 $("tabBtnAdmin").onclick = () => { if (isAdminSession()) switchTab("admin"); };
 
 /* ===== NAV MỚI (☰ drawer + bottom bar) — không đụng logic tab cũ ===== */
@@ -1653,7 +1802,8 @@ async function refreshNoelNav() {
   const a = $("drNoel"), b = $("bbNoel"); if (a) a.hidden = !show; if (b) b.hidden = !show;
 }
 function syncNav(name) {
-  document.querySelectorAll("#drawer .dr-item[data-go], #bottomBar .bb-item[data-go]").forEach(b => b.classList.toggle("active", b.dataset.go === name));
+  const navName = name === "english" ? "practice" : name;
+  document.querySelectorAll("#drawer .dr-item[data-go], #bottomBar .bb-item[data-go]").forEach(b => b.classList.toggle("active", b.dataset.go === navName));
   const bbMore = $("bbMore"); if (bbMore) bbMore.classList.toggle("active", ["dev","admin"].includes(name));
   const el = $("tab-" + name);
   if (el) { el.classList.remove("tab-anim"); void el.offsetWidth; el.classList.add("tab-anim"); }
@@ -1661,12 +1811,12 @@ function syncNav(name) {
 const _goMap = {
   practice: () => switchTab("practice"), leaderboard: () => switchTab("leaderboard"),
   community: () => switchTab("community"), gameplay: () => switchTab("gameplay"), dev: () => switchTab("dev"),
-  noel: () => { location.href = "/noel"; }, rich: () => { location.href = "/richorpool"; }, shop: () => { location.href = "/shop"; }, download: () => { location.href = "/download"; },
+  noel: () => goFeature("gameplay", "/noel"), rich: () => goFeature("rich", "/richorpool"), shop: () => goFeature("shop", "/shop"), download: () => goFeature("download", "/download"), codes: () => goFeature("codes", "/codes"),
   profile: () => $("btnProfile").click(), news: () => $("btnNews").click(),
   admin: () => { if (isAdminSession()) switchTab("admin"); }, logout: () => $("logout").click()
 };
 document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => {
-  closeDrawer(); const f = _goMap[b.dataset.go]; if (f) f(); window.scrollTo({ top: 0, behavior: "smooth" });
+  closeDrawer(); const f = _goMap[b.dataset.go]; if (f) f(); window.scrollTo(0, 0);
 }));
 $("btnMenu").onclick = openDrawer; $("bbMore").onclick = openDrawer; _mask.onclick = closeDrawer;
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
@@ -1683,7 +1833,57 @@ $("drThemeTxt").textContent = document.documentElement.getAttribute("data-theme"
 (function mirrorNewsBadge() { const nb = $("newsBadge"); if (!nb) return;
   const upd = () => { const on = !nb.classList.contains("hide"); $("menuDot").classList.toggle("hide", !on); $("drNewsDot").classList.toggle("hide", !on); };
   new MutationObserver(upd).observe(nb, { attributes: true, attributeFilter: ["class"] }); upd(); })();
-$("btnPlayTower").onclick = () => { location.href = "/Tower"; };
+
+
+/* ===== 🇬🇧 TIẾNG ANH — MENU CHỌN MÃ ĐỀ (/english) ===== */
+function examBtnHtml(e) {
+const r = fl("exam", e.id), adm = isAdminSession();
+if (r.state === "open") return '<button class="p" style="width:100%" data-exam="' + esc(e.id) + '">Làm bài</button>';
+const lk = r.state === "locked";
+return '<button class="' + (adm ? "p" : "g") + '" style="width:100%"' + (adm ? ' data-exam="' + esc(e.id) + '"' : " disabled") + '>' + (lk ? "🔒 Tạm khoá" : "🚧 Coming soon") + (adm ? " (admin)" : "") + '</button>'
++ '<div style="margin-top:8px;font-size:.82rem">' + lockMsgHtml(r) + '</div>';
+}
+function renderEnglishMenu() {
+const box = $("enList");
+let h = "";
+EN_TERMS.forEach(t => {
+const list = EN_EXAMS.filter(e => e.term === t.id);
+h += '<div class="card" style="margin-top:14px"><strong>' + esc(t.label) + '</strong>';
+if (!list.length) {
+h += '<div class="mut" style="margin-top:10px">Sắp có đề…</div>';
+} else {
+h += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px">';
+list.forEach(e => {
+h += '<div class="card link" style="text-align:center;margin:0">'
++ '<div style="font-size:1.8rem;margin-bottom:6px">📝</div>'
++ '<h2 style="margin:0">' + esc(e.id) + '</h2>'
++ '<div style="font-weight:700;margin-top:2px">' + esc(e.title) + '</div>'
++ '<div class="mut" style="margin:8px 0 14px;font-size:0.85rem">' + esc(e.desc) + '</div>'
++ examBtnHtml(e)
++ '<button class="g sm" style="width:100%;margin-top:8px" data-lb="' + esc(e.subject) + '">🏆 Xếp hạng</button></div>';
+});
+h += '</div>';
+}
+h += '</div>';
+});
+box.innerHTML = h;
+box.querySelectorAll("[data-exam]").forEach(b => b.onclick = () => startQuiz("english", "choice", b.dataset.exam));
+box.querySelectorAll("[data-lb]").forEach(b => b.onclick = () => {
+switchTab("leaderboard");
+wirePills("lbPillsMain", "lbMain", b.dataset.lb);
+});
+}
+window.__goNoel = () => goFeature("gameplay", "/noel");
+function openEnglishTab() {
+switchTab("english");
+if (location.pathname !== "/english") history.pushState(null, "", "/english");
+}
+$("startEnglish").onclick = openEnglishTab;
+$("enBack").onclick = () => { switchTab("practice"); };
+window.addEventListener("popstate", () => {
+if ($("app").classList.contains("hide")) return;
+switchTab(location.pathname === "/english" ? "english" : "practice");
+});
 
 function wirePills(pillsId, listId, initial) {
 const el = $(pillsId);
@@ -1699,14 +1899,32 @@ const filters = [
 { id: "congnghe", label: "⚙️ Công nghệ 9" },
 { id: "math", label: "📐 Toán 9" }
 ];
+const isEn = (x) => x === "english" || String(x).startsWith("english_");
+if (initial === "english") initial = EN_EXAMS.length ? EN_EXAMS[0].subject : "all";
 el.innerHTML = filters.map(f =>
-'<button class="pill' + (f.id === initial ? ' active' : '') + '" data-f="' + f.id + '">' + f.label + '</button>'
+'<button class="pill' + ((f.id === initial || (f.id === "english" && isEn(initial))) ? ' active' : '') + '" data-f="' + f.id + '">' + f.label + '</button>'
 ).join("");
+let sub = document.getElementById(pillsId + "Sub");
+if (!sub) { sub = document.createElement("div"); sub.id = pillsId + "Sub"; sub.className = "pills"; el.insertAdjacentElement("afterend", sub); }
+const drawSub = (active) => {
+if (!isEn(active) || !EN_EXAMS.length) { sub.style.display = "none"; sub.innerHTML = ""; return; }
+sub.style.display = "";
+sub.innerHTML = EN_EXAMS.map(e =>
+'<button class="pill' + (e.subject === active ? ' active' : '') + '" data-s="' + e.subject + '">📝 ' + esc(e.id) + '</button>'
+).join("");
+sub.querySelectorAll(".pill").forEach(b => {
+b.onclick = function() { drawSub(b.dataset.s); renderLeaderboard(listId, b.dataset.s); };
+});
+};
+drawSub(initial);
 el.querySelectorAll(".pill").forEach(b => {
 b.onclick = function() {
 el.querySelectorAll(".pill").forEach(x => x.classList.remove("active"));
 b.classList.add("active");
-renderLeaderboard(listId, b.dataset.f);
+let f = b.dataset.f;
+if (f === "english") f = EN_EXAMS.length ? EN_EXAMS[0].subject : "english";
+drawSub(f);
+renderLeaderboard(listId, f);
 };
 });
 renderLeaderboard(listId, initial);
@@ -1718,12 +1936,15 @@ if (!db) { el.innerHTML = '<div class="mut">Chưa kết nối được máy ch�
 el.innerHTML = skeleton(3);
 try {
 const rPath = filter === "khoahoctunhien" ? "results_khtn" : (filter === "math" ? "results_math" : "results");
-const snap = await get(ref(db, rPath));
+const _c = (window.__lbCache = window.__lbCache || {})[rPath];
+let snap;
+if (_c && Date.now() - _c.t < 60000) snap = _c.s; else { snap = await get(ref(db, rPath)); window.__lbCache[rPath] = { t: Date.now(), s: snap }; }
 const best = new Map();
 const toDelete = [];
 snap.forEach(ch => {
 const v = ch.val();
 if (!v || v.type !== "quiz_result") return;
+if (v.subject === "english") return; /* đề cũ (giữa kì I) đã bỏ */
 if (isAdminUsername(v.username)) return;
 const rawName = v.name || v.username || "";
 if (PROFANITY_ON && checkProfanity(rawName)) {
@@ -1758,7 +1979,8 @@ const displayName = isBanned ? "🚫 Vi phạm" : esc(rawName);
 const isShuf = v.isShuffled === true && !isBanned;
 const medal = isShuf ? (i === 0 ? "🥇" : i === 1 ? "" : i === 2 ? "" : (i + 1)) : (i + 1);
 const clsTop = isShuf && i < 3 ? " top" + (i + 1) : "";
-const subj = LEADERBOARD_SUBJECTS_META[v.subject];
+const _ex = examBySubject(v.subject);
+const subj = _ex ? { icon: "🇬🇧", label: "Tiếng Anh · " + _ex.id } : LEADERBOARD_SUBJECTS_META[v.subject];
 const badge = filter === "all" && subj ? ' <span class="tag" style="margin-left:6px;font-size:0.7rem">' + subj.icon + ' ' + subj.label + '</span>' : '';
 const shufBadge = isShuf ? ' <span title="Đã bật xáo trộn" style="font-size:0.85rem;margin-left:4px">🎲</span>' : '';
 const timeStr = fmtDate(v.time || v.createdAt);
@@ -1862,6 +2084,7 @@ $("btnRefreshCommunity").onclick = () => { communityLoaded = false; loadCommunit
 $("communitySearch").oninput = () => renderCommunity();
 
 $("rfMain").onclick = function() {
+window.__lbCache = {};
 const a = document.querySelector("#lbPillsMain .pill.active");
 renderLeaderboard("lbMain", a ? a.dataset.f : "all");
 };
@@ -1870,24 +2093,29 @@ const a = document.querySelector("#lbPillsResult .pill.active");
 renderLeaderboard("lbResult", a ? a.dataset.f : currentSubject);
 };
 
+let currentExam = null;
 let currentSubject, Q = null, order, opt, ans, cur, t0, tick;
 let currentMode = 'choice', maskMode = "submit";
 let autoSubmitTriggered = false, allAtOnce = false, isShuffled = false, _loadingQuiz = false;
 
 $("startTinhoc").onclick = () => startQuiz("tinhoc", "choice");
 $("startGdcd").onclick = () => startQuiz("gdcd", "choice");
-$("startEnglish").onclick = () => startQuiz("english", "choice");
 $("startDialyKhoanh").onclick = () => startQuiz("diali", "choice");
 $("startDialyViet").onclick = () => startQuiz("diali", "manual");
 $("startDialyNho").onclick = () => startQuiz("diali", "memory");
 $("startCongnghe").onclick = () => startQuiz("congnghe", "choice");
 
-async function startQuiz(subjectKey, mode = 'choice') {
+async function startQuiz(subjectKey, mode = 'choice', examId = null) {
 if (_loadingQuiz) return;
+if (lockedQuizBlock(subjectKey, examId)) return;
+if (restMod.enforce()) return;
 _loadingQuiz = true;
 ovOn("Đang tải câu hỏi…");
 try {
-const data = await loadSubjectData(subjectKey);
+const exam = (subjectKey === "english") ? examById(examId) : null;
+if (subjectKey === "english" && !exam) throw new Error("Không tìm thấy mã đề.");
+currentExam = exam;
+const data = await loadSubjectData(subjectKey, exam ? exam.file : null);
 currentSubject = subjectKey;
 currentMode = mode;
 Q = data.questions;
@@ -1911,10 +2139,11 @@ trianAutoTriggered = false;
 let modeLabel = "";
 if (currentMode === 'manual') modeLabel = " (Ghi)";
 else if (currentMode === 'memory') modeLabel = " (Ghi nhớ)";
-$("who").textContent = session.name + (session.cls ? " – " + session.cls : "") + " · " + SUBJECTS_META[subjectKey].icon + " " + SUBJECTS_META[subjectKey].label + modeLabel;
+$("who").textContent = session.name + (session.cls ? " – " + session.cls : "") + " · " + SUBJECTS_META[subjectKey].icon + " " + SUBJECTS_META[subjectKey].label + (exam ? " · " + exam.id : "") + modeLabel;
 clearInterval(tick);
 tick = setInterval(() => { $("tm").textContent = fmtMs(Date.now() - t0); }, 30);
 show("quiz");
+restMod.track(exam ? exam.id : subjectKey);
 if (allAtOnce) drawAll(); else draw();
 } catch (e) {
 console.error("startQuiz error:", e);
@@ -2180,7 +2409,7 @@ $("no").onclick = () => $("mk").classList.remove("on");
 $("yes").onclick = function() {
 $("mk").classList.remove("on");
 if (maskMode === "submit") showResults();
-else if (maskMode === "exit") { clearInterval(tick); show("app"); switchTab("practice"); }
+else if (maskMode === "exit") { clearInterval(tick); restMod.track(null); show("app"); switchTab("practice"); setTimeout(() => restMod.safePoint(), 300); }
 };
 
 function finish() { clearInterval(tick); showResults(); }
@@ -2273,7 +2502,7 @@ $("rt").textContent = fmtMs(ms);
 let modeLabel = "";
 if (currentMode === 'manual') modeLabel = " (Ghi)";
 else if (currentMode === 'memory') modeLabel = " (Ghi nhớ)";
-$("rwho").textContent = session.name + (session.cls ? " – Lớp " + session.cls : "") + " · " + SUBJECTS_META[currentSubject].icon + " " + SUBJECTS_META[currentSubject].label + modeLabel;
+$("rwho").textContent = session.name + (session.cls ? " – Lớp " + session.cls : "") + " · " + SUBJECTS_META[currentSubject].icon + " " + SUBJECTS_META[currentSubject].label + (currentExam ? " · " + currentExam.id : "") + modeLabel;
 
 if (currentSubject === 'english') {
 const keyParts = [];
@@ -2309,17 +2538,21 @@ const sponsorBlock = `
 <button class="p" id="closeResultBtn" style="width:100%; max-width:300px;">Đóng</button>
 </div>`;
 $("rv").innerHTML += sponsorBlock;
-$("closeResultBtn").onclick = function() { show("app"); switchTab("practice"); };
+$("closeResultBtn").onclick = function() { show("app"); switchTab("practice"); restMod.safePoint(); };
 
 show("result");
-wirePills("lbPillsResult", "lbResult", currentSubject);
+restMod.track(null);
+setTimeout(() => restMod.safePoint(), 1500);
 
 let finalSubject = currentSubject;
 if (currentSubject === 'diali') {
 if (currentMode === 'manual') finalSubject = 'diali_manual';
 else if (currentMode === 'memory') finalSubject = 'diali_memory';
 else finalSubject = 'diali_choice';
+} else if (currentSubject === 'english' && currentExam) {
+finalSubject = currentExam.subject;
 }
+wirePills("lbPillsResult", "lbResult", finalSubject);
 saveAndRefresh({ subject: finalSubject, username: session.username, name: session.name, cls: session.cls, score: sc, correct: full, total: Q.length, duration: ms, isShuffled });
 
 if (sc < TRIAN_LOW_SCORE_THRESHOLD && !isAdminSession() && !trianAutoTriggered) {
@@ -2361,8 +2594,8 @@ return;
 renderLeaderboard("lbResult", res.subject);
 }
 
-$("again").onclick = () => startQuiz(currentSubject, currentMode);
-$("home").onclick = () => { show("app"); switchTab("practice"); };
+$("again").onclick = () => startQuiz(currentSubject, currentMode, currentExam ? currentExam.id : null);
+$("home").onclick = () => { show("app"); switchTab("practice"); restMod.safePoint(); };
 
 const music = createMusicPlayer({
 audio: $("bgMusic"),
