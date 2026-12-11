@@ -611,8 +611,8 @@ const BUILD_V = Date.now();
 let core, mathData, firebaseDb;
 
 try {
-  core = await import(`/js/core.js?v=${BUILD_V}`);
-  mathData = await import(`/js/data/math.js?v=${BUILD_V}`);
+  core = await import(`/js/core.js`);
+  mathData = await import(`/js/data/math.js`);
   firebaseDb = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
 } catch (e) {
   console.error('[MathMaster] import failed:', e);

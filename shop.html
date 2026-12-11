@@ -428,6 +428,8 @@ button:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
     </div>
   </div>
 
+  <div class="card" id="txHist" aria-live="polite"></div>
+
   <div class="card" style="text-align:center;font-size:.85rem;color:var(--mut);padding:16px">
     💡 LDM là tiền tệ trong hệ thống Luyện Đề Master.<br>
     Sau khi mua, vào <a href="/profile" style="color:var(--ac);font-weight:700">Profile → Nền hồ sơ</a> để bật nền lửa.
@@ -483,7 +485,7 @@ import { ref, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-da
 /* Import core.js động + cache-bust → không bị kẹt bản core.js / config.js cũ */
 let core;
 try {
-  core = await import(`/js/core.js?v=${Date.now()}`);
+  core = await import(`/js/core.js`);
 } catch (e) {
   console.error("[shop] import core failed:", e);
   const bal = document.getElementById("coinBalance");
@@ -917,6 +919,11 @@ document.addEventListener("keydown", (e) => {
 refreshUI();
 /* Tự cập nhật số dư khi quay lại tab (vd. vừa điểm danh / làm bài ở tab khác) */
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshUI(); });
+
+/* 🧾 Lịch sử giao dịch (tải sau khi shop đã hiển thị → không làm chậm lần mở đầu) */
+(window.requestIdleCallback || ((f) => setTimeout(f, 300)))(() => {
+  import("/js/shop-history.js").then((m) => m.initShopHistory({ db, session, keyOf, SHOP_ITEMS })).catch((e) => console.warn("[shop] history:", e));
+});
 </script>
 <script type="module" src="/messenger/xushop.js"></script>
 </body>

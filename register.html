@@ -39,6 +39,7 @@ import { db, saveSession, keyOf, checkProfanity, checkProfanitySetting,
 import { findAdmin } from "/js/config.js";
 import { ref, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { $, go, sha256Hex, redirectIfLoggedIn, bindEyes, busy } from "/js/auth-common.js";
+import { loginViaApi } from "/js/api.js";
 
 bindEyes();
 let profanityOn = false;
@@ -111,7 +112,8 @@ async function register() {
     cur === null ? { username: u, passHash, name, cls, createdAt: Date.now() } : undefined);
   if (!r.committed) throw new Error("Tên đăng nhập đã tồn tại.");
   if (usedCode) { try { await markCodeUsed(usedCode, u); } catch (e) {} }
-  saveSession({ key, username: u, name, cls });
+  const tk = await loginViaApi(u, p);            // lấy token để nhận thưởng; API chưa bật thì bỏ qua
+  saveSession(tk.ok ? Object.assign({}, tk.session, { token: tk.token }) : { key, username: u, name, cls });
 }
 
 async function submit() {

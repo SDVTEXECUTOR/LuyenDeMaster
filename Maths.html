@@ -447,8 +447,8 @@ const BUILD_V = Date.now();
 let core, mathData;
 
 try {
-  core = await import(`/js/core.js?v=${BUILD_V}`);
-  mathData = await import(`/js/data/math.js?v=${BUILD_V}`);
+  core = await import(`/js/core.js`);
+  mathData = await import(`/js/data/math.js`);
 } catch (e) {
   console.error('[Maths] import failed:', e);
   document.getElementById('loading').innerHTML = `

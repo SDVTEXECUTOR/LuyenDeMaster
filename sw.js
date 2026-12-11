@@ -2,7 +2,7 @@
    - Chỉ xử lý request cùng domain, method GET. Firebase / CDN đi thẳng mạng.
    - Network-first: luôn lấy bản mới nhất khi có mạng, mất mạng mới dùng bản đã lưu.
    - Không lưu /adminpanel. */
-const VER = "ldm-pwa-v1";
+const VER = "ldm-pwa-v3";
 const SHELL = ["/download", "/icons/icon-192.png", "/icons/icon-512.png", "/manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {

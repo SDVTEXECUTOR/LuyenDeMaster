@@ -23,11 +23,16 @@ import { db, saveSession, clearSession, keyOf, checkFirebaseBan } from "/js/core
 import { findAdmin } from "/js/config.js";
 import { ref, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { $, go, sha256Hex, redirectIfLoggedIn, bindEyes, busy } from "/js/auth-common.js";
+import { loginViaApi } from "/js/api.js";
 
 bindEyes();
 if (await redirectIfLoggedIn()) { $("box").classList.remove("hide"); $("u").focus(); }
 
 async function login(u, p) {
+  /* Ưu tiên đăng nhập qua máy chủ (có token để nhận thưởng). API chưa bật/mất mạng → dùng cách cũ bên dưới. */
+  const r = await loginViaApi(u, p);
+  if (r.ok) { saveSession(Object.assign({}, r.session, { token: r.token })); return; }
+  if (!r.fallback) { if (r.status === 403) clearSession(); throw new Error(r.err || "Đăng nhập thất bại."); }
   const admin = findAdmin(u);
   if (admin) {
     if (await sha256Hex(p) !== admin.passHash) throw new Error("Sai mật khẩu.");

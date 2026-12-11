@@ -127,7 +127,7 @@ const $ = id => document.getElementById(id);
 
 let core;
 try {
-  core = await import(`/js/core.js?v=${Date.now()}`);
+  core = await import(`/js/core.js`);
 } catch (e) {
   console.error("[codes] import core failed:", e);
   $("coinBalance").textContent = "?";

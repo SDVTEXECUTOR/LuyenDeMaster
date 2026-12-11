@@ -353,7 +353,7 @@ async function finish(kind) {
   let msg = "Nhận ⭐ " + pts + " POINT.", rescued = false;
   try {
     if (pts > 0) me = await N.addPts(S.username, pts);
-    if (win && me.rescued === lv - 1) { me = await N.rescueReindeer(S.username, lv); rescued = true; try { await addCoins(S.username, 60); } catch (e) {} }
+    if (win && me.rescued === lv - 1) { me = await N.rescueReindeer(S.username, lv); rescued = true; try { await addCoins(S.username, 60, "noel", "Cứu tuần lộc màn " + lv); } catch (e) {} }
   } catch (e) { msg = "Không lưu được kết quả, kiểm tra mạng."; }
   if (rescued) { const r = N.REINDEER[lv - 1]; $("ovE").textContent = "🦌"; $("ovT").textContent = "Đã cứu " + r.n + "!"; msg += " +60 LDM." + (lv === 9 ? " Cả đàn tuần lộc đã được tự do! 🎅" : ""); }
   else if (!win) msg += " Hãy nâng tháp rồi thử lại màn này.";
