@@ -492,19 +492,53 @@ export async function getUserCoins(username) {
   } catch (e) { return 0; }
 }
 
-export async function addCoins(username, amount) {
+/* 🧾 SỔ GIAO DỊCH (txlog) — mọi lần cộng/trừ LDM hoặc Xu đều ghi 1 dòng, chỉ thêm không sửa/xoá được.
+   u=key người dùng · c="ldm"|"xu" · d=±số lượng · b=số dư sau giao dịch · k=loại · n=ghi chú · at=thời điểm */
+export async function logTx(username, cur, delta, kind, note, bal) {
+  try {
+    const d = Math.round(Number(delta) || 0);
+    if (!db || !username || !d) return;
+    await push(ref(db, "txlog"), {
+      u: keyOf(username), c: cur === "xu" ? "xu" : "ldm", d,
+      b: bal == null ? null : Math.round(Number(bal) || 0),
+      k: String(kind || "other").slice(0, 24), n: String(note || "").slice(0, 120), at: Date.now()
+    });
+  } catch (e) { /* ghi sổ lỗi thì bỏ qua, không chặn giao dịch */ }
+}
+
+/* 🧊 ĐÓNG BĂNG (admin bật ở bảng giao dịch): frozen/<key> = {xu, reward}
+   xu = khoá Xu · reward = tắt nhận thưởng (không cộng LDM/Xu). Kiểm tra ở máy khách chỉ là lớp 1; lớp thật nằm ở API. */
+const _fzCache = {};
+export async function getFrozen(username) {
+  if (!db || !username) return {};
+  const k = keyOf(username), c = _fzCache[k];
+  if (c && Date.now() - c.at < 20000) return c.v;
+  let v = {};
+  try { const snap = await get(ref(db, "frozen/" + k)); v = snap.exists() ? (snap.val() || {}) : {}; } catch (e) { v = {}; }
+  _fzCache[k] = { v, at: Date.now() };
+  return v;
+}
+export const FROZEN_MSG = "Tài khoản đang bị tạm khoá nhận thưởng. Hãy liên hệ admin.";
+
+export async function addCoins(username, amount, kind = "other", note = "") {
   if (!db || !username || !amount) return 0;
+  if (Number(amount) > 0 && kind !== "admin_give" && !isAdminSession()) {
+    const f = await getFrozen(username);
+    if (f.reward) return 0;
+  }
   await ensureProfile(username);
   try {
     const k = keyOf(username);
-    let newVal = 0;
+    let newVal = 0, before = 0;
     await runTransaction(ref(db, `profiles/${k}/coins`), (cur) => {
       const c = Number(cur) || 0;
+      before = c;
       newVal = c + Number(amount);
       if (newVal > 1000000) newVal = 1000000;
       if (newVal < 0) newVal = 0;
       return newVal;
     });
+    logTx(username, "ldm", newVal - before, kind, note, newVal);
     return newVal;
   } catch (e) { return 0; }
 }
@@ -546,6 +580,7 @@ export async function buyPack(username, packId) {
     if (!paid) return { ok: false, reason: reason || "Không đủ LDM" };
     const newOwned = [...owned, packId];
     await set(ref(db, `profiles/${k}/ownedPacks`), newOwned);
+    logTx(username, "ldm", -item.price, "shop_pack", packId, await getUserCoins(username));
     return { ok: true };
   } catch(e) {
     return { ok: false, reason: "Lỗi: " + e.message };
@@ -665,6 +700,7 @@ export async function buyMathTest(username) {
 
     const newOwned = [...owned, MATH_PACK_ID];
     await set(ref(db, `profiles/${k}/ownedPacks`), newOwned);
+    logTx(username, "ldm", -price, "shop_math", MATH_PACK_ID, await getUserCoins(username));
 
     return { ok: true, price };
   } catch (e) {
@@ -685,7 +721,7 @@ export async function checkAndAwardDaily(username, amount = 15) {
     const last = snap.exists() ? String(snap.val()) : "";
     if (last === today) return false;
     await set(ref_, today);
-    await addCoins(username, amount);
+    await addCoins(username, amount, "daily", "Điểm danh " + today);
     return true;
   } catch(e) { return false; }
 }
@@ -711,7 +747,7 @@ export async function awardQuizCoins(username, score) {
   if (sc === 10) earned += QUIZ_PERFECT_BONUS;
 
   try {
-    const newBal = await addCoins(username, earned);
+    const newBal = await addCoins(username, earned, "quiz", "Điểm " + sc + "/10");
     return { earned, balance: newBal };
   } catch (e) {
     console.warn("[reward] awardQuizCoins:", e);
@@ -731,7 +767,7 @@ export async function awardTowerCoins(username, floors) {
   const earned = f * TOWER_PER_FLOOR;
 
   try {
-    const newBal = await addCoins(username, earned);
+    const newBal = await addCoins(username, earned, "tower", f + " tầng");
     return { earned, balance: newBal };
   } catch (e) {
     console.warn("[reward] awardTowerCoins:", e);
@@ -808,6 +844,7 @@ export async function redeemGiftCode(code, username) {
 
   const c = String(code || "").trim().toUpperCase();
   if (!c) return { ok: false, reason: "Vui lòng nhập mã" };
+  if ((await getFrozen(username)).reward) return { ok: false, reason: FROZEN_MSG };
 
   await ensureProfile(username);
 
@@ -852,7 +889,7 @@ export async function redeemGiftCode(code, username) {
     });
 
     if (result.ok && amount > 0) {
-      await addCoins(username, amount);
+      await addCoins(username, amount, "giftcode", c);
     }
     return result;
   } catch (e) {

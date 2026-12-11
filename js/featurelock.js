@@ -29,6 +29,7 @@ export const FEATURES = [
   { key: "gameplay",    label: "GamePlay / Noel", icon: "🎮" },
   { key: "shop",        label: "Shop",           icon: "🛒" },
   { key: "rich",        label: "Đại gia",        icon: "💎" },
+  { key: "messenger",   label: "Messenger",      icon: "💬" },
   { key: "codes",       label: "Nhập Code",      icon: "🎁" },
   { key: "download",    label: "Tải ứng dụng",   icon: "⬇️" }
 ];
