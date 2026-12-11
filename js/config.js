@@ -114,13 +114,13 @@ export const SUBJECTS_META = {
   congnghe: { label: "Công nghệ 9", icon: "⚙️", allAtOnce: false }
 };
 
+/* Bảng xếp hạng chỉ còn 2 môn: Tiếng Anh 9 và Địa lí 9 (mọi chế độ Địa lí gộp thành 1 bảng "Địa lí 9"). */
 export const LEADERBOARD_SUBJECTS_META = {
-  ...SUBJECTS_META,
-  diali_choice:   { label: "Địa lí 9 (Khoanh)",  icon: "🌍", allAtOnce: false },
-  diali_manual:   { label: "Địa lí 9 (Ghi)",     icon: "✍️", allAtOnce: false },
-  diali_memory:   { label: "Địa lí 9 (Ghi nhớ)", icon: "🧠", allAtOnce: false },
-  khoahoctunhien: { label: "KHTN 9",             icon: "🧪", allAtOnce: false },
-  math:           { label: "Toán 9",             icon: "📐", allAtOnce: false }
+  english:      { label: "Tiếng Anh 9", icon: "🇬🇧", allAtOnce: true  },
+  diali:        { label: "Địa lí 9",    icon: "🌍", allAtOnce: false },
+  diali_choice: { label: "Địa lí 9",    icon: "🌍", allAtOnce: false },
+  diali_manual: { label: "Địa lí 9",    icon: "🌍", allAtOnce: false },
+  diali_memory: { label: "Địa lí 9",    icon: "🌍", allAtOnce: false }
 };
 
 /* ══════════════════════════════════════════════════════════════════════
