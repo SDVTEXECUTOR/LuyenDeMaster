@@ -14,11 +14,14 @@
      challenges/<pair>/<id>     {id,at,a:{key,n,s,ms},b,res}  thách đấu cùng đề (thắng +10 xu, hoà mỗi người +3)
      presence/<me>              {show,doing,at}            "đang làm đề gì" (mặc định TẮT)
      friendShop/<me>            {owned:{id:true},bubble,badge}  đồ mua bằng Xu tình bạn
+     friendCodes/<mã>           {coins,maxUses,useCount,createdAt,createdBy,note}  mã do admin tạo, 2 bạn bè gõ /use <mã> trong chat để cùng nhận
+     friendCodeUsed/<mã>/<pair> {at,by}                    mỗi cặp bạn bè chỉ dùng 1 lần / mã
    pair = hai key đã sắp xếp nối bằng "|".  Không có Auth thật: danh tính lấy từ session trên máy. */
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, get, set, remove, push, update, runTransaction, onValue, query, limitToLast }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { FIREBASE_CONFIG, SESSION_KEY, SESSION_KEY_KHTN } from "/js/config.js";
+import { api, hasToken } from "/js/api.js";   // có token đăng nhập → mọi thao tác cộng Xu đi qua /api/xu (máy chủ giữ quyền cộng)
 
 export const TTL = 24 * 3600 * 1000;       // tin tự xoá sau 24 giờ
 export const MAX_LEN = 300;
@@ -145,7 +148,7 @@ export async function sendMessage(m, peer, text, extra) {
     if (mine >= 1) return { err: "Chưa là bạn nên chỉ gửi được 1 tin nhắn chờ. Hãy đợi họ đồng ý." };
   }
   _lastSend = now;
-  const msg = { f: m.key, t: text, at: now }; if (extra && extra.x) msg.x = extra.x;
+  const msg = { f: m.key, t: text, at: now }; if (extra && extra.x) msg.x = extra.x; if (extra && extra.sys) msg.sys = true;
   await push(R(`chats/${pair}/msgs`), msg);
   const preview = text.slice(0, 80);
   await update(R(`inbox/${m.key}/${peer.key}`), { n: peer.name, l: preview, at: now, u: 0, p: meta.ok ? "ok" : "out" });
@@ -153,7 +156,7 @@ export async function sendMessage(m, peer, text, extra) {
     cur = cur || {}; return { n: m.name, l: preview, at: now, u: (cur.u || 0) + 1, m: cur.m || false, p: meta.ok ? "ok" : "in" };
   });
   set(R(`chats/${pair}/typing/${m.key}`), 0).catch(() => {});
-  if (friend) bumpGift(pair, m.key).catch(() => {});
+  if (friend && !(extra && extra.sys)) bumpGift(pair, m.key).catch(() => {});
   return { ok: true };
 }
 
@@ -165,9 +168,15 @@ export function setTyping(m, peerKey) { const n = Date.now(); if (n - _typ < 250
 export function setReaction(m, pair, id, emoji, cur) { return emoji === cur ? remove(R(`chats/${pair}/msgs/${id}/r/${m.key}`)) : set(R(`chats/${pair}/msgs/${id}/r/${m.key}`), emoji); }
 
 /* ─── quà Xu tình bạn ─── */
+/* mục tiêu số tin trong ngày: cố định theo (cặp, ngày) để máy chủ tự tính lại — khớp api/xu.js giftTarget() */
+export function giftTarget(pair, day) {
+  let h = 2166136261; const s = pair + "|" + day;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return 1 + (h % GIFT_MAX);
+}
 async function bumpGift(pair, from) {
   await runTransaction(R("gifts/" + pair), (cur) => {
-    if (!cur || cur.day !== today()) cur = { day: today(), target: 1 + Math.floor(Math.random() * GIFT_MAX), n: 0, s: {}, c: {} };
+    if (!cur || cur.day !== today()) cur = { day: today(), target: giftTarget(pair, today()), n: 0, s: {}, c: {} };
     cur.n = (cur.n || 0) + 1; cur.s = cur.s || {}; cur.s[from] = (cur.s[from] || 0) + 1; return cur;
   });
 }
@@ -175,14 +184,37 @@ export function giftReady(g, a, b) { return !!g && g.day === today() && g.n >= g
 const dayStr = (off) => { const d = new Date(); d.setDate(d.getDate() + off); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 export const watchStreak = (pair, cb) => watch("streaks/" + pair, cb);
 export const streakBonus = (n) => Math.max(0, Math.min(5, (n || 1) - 1));
-export const addXu = (key, n) => runTransaction(R("friendCoins/" + key), (c) => Math.max(0, Math.min(1000000, (Number(c) || 0) + n)));
+/* 🧾 ghi sổ giao dịch chung (txlog) — cùng định dạng với core.js */
+export async function logTx(key, cur, delta, kind, note, bal) {
+  try { const d = Math.round(Number(delta) || 0); if (!d || !key) return;
+    await push(R("txlog"), { u: key, c: cur, d, b: bal == null ? null : Math.round(Number(bal) || 0), k: String(kind || "other").slice(0, 24), n: String(note || "").slice(0, 120), at: Date.now() }); } catch (e) {}
+}
+/* 🧊 đóng băng (xem core.js): xu = khoá Xu · reward = tắt nhận thưởng */
+export async function frozenOf(key) { try { const v = (await get(R("frozen/" + key))).val(); return v || {}; } catch (e) { return {}; } }
+export const FROZEN_MSG = "Tài khoản đang bị tạm khoá nhận thưởng. Hãy liên hệ admin.";
+export async function addXu(key, n, kind = "other", note = "") {
+  const f = await frozenOf(key);
+  if (n > 0 ? (f.xu || f.reward) : f.xu) return { committed: false, frozen: true, snapshot: { val: () => 0 } };
+  let before = 0;
+  const tr = await runTransaction(R("friendCoins/" + key), (c) => { before = Number(c) || 0; return Math.max(0, Math.min(1000000, before + n)); });
+  const after = Number(tr.snapshot.val()) || 0;
+  logTx(key, "xu", after - before, kind, note, after);
+  return tr;
+}
+const NEED_RELOGIN = "Hãy đăng xuất rồi đăng nhập lại để nhận thưởng.";
 export async function claimGift(m, peerKey) {
+  if (hasToken()) {
+    const r = await api("xu", { action: "gift", peer: peerKey });
+    if (r.ok) return { coins: r.coins || 0, streak: r.streak || 0, bonus: r.bonus || 0, notReady: !!r.notReady };
+    if (!r.fallback) return { coins: 0, streak: 0, bonus: 0, err: r.err };
+  }
   const pair = pairId(m.key, peerKey); let won = false;
   await runTransaction(R("gifts/" + pair), (cur) => {
     if (!giftReady(cur, m.key, peerKey) || (cur.c && cur.c[m.key])) return;   // abort
     cur.c = cur.c || {}; cur.c[m.key] = true; won = true; return cur;
   });
   if (!won) return { coins: 0, streak: 0, bonus: 0 };
+  if (await frozenOf(m.key).then((f) => f.xu || f.reward)) return { coins: 0, streak: 0, bonus: 0, frozen: true };
   let n = 1;
   await runTransaction(R("streaks/" + pair), (cur) => {
     cur = cur || { n: 0, last: "" };
@@ -190,9 +222,60 @@ export async function claimGift(m, peerKey) {
     n = cur.last === dayStr(-1) ? (cur.n || 0) + 1 : 1; return { last: today(), n };
   });
   const bonus = streakBonus(n), coins = GIFT_COINS + bonus;
-  await addXu(m.key, coins);
+  await addXu(m.key, coins, "friend_gift", "Quà bạn bè, chuỗi " + n + " ngày · với " + peerKey);
   return { coins, streak: n, bonus };
 }
+
+/* ─── lệnh trong chat (gõ "/") & mã Xu tình bạn ─── */
+export const COMMANDS = [
+  { cmd: "/use", args: "<mã>", desc: "Nhập mã Xu tình bạn do admin tạo — cả hai cùng nhận xu" },
+  { cmd: "/gift", args: "", desc: "Xem tiến độ quà tình bạn hôm nay — nếu sẵn sàng thì nhận luôn" },
+  { cmd: "/streak", args: "", desc: "Xem chuỗi ngày liên tiếp nhận quà với bạn này" },
+  { cmd: "/challenge", args: "[mã đề]", optional: true, desc: "Thách đấu bạn này bằng kết quả đề gần nhất của bạn (thắng +10 🪙)" },
+  { cmd: "/xu", args: "", desc: "Xem số Xu tình bạn của bạn" },
+  { cmd: "/mute", args: "", desc: "Bật/tắt thông báo cuộc trò chuyện này" },
+  { cmd: "/help", args: "", desc: "Xem danh sách lệnh" }
+];
+export const lastResult = () => { try { const r = JSON.parse(localStorage.getItem("ldm_lastres") || "null"); return r && r.id ? r : null; } catch (e) { return null; } };
+export const MAX_CODE_COINS = 500;
+export const codeKey = (c) => String(c || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30);
+/* m = mình, peer = bạn đang chat. Trả về {ok, coins, code} hoặc {err} */
+export async function useFriendCode(m, peer, raw) {
+  const code = codeKey(raw);
+  if (!code) return { err: "Hãy nhập mã. Ví dụ: /use tinhbandieuki" };
+  if (hasToken()) {
+    const r = await api("xu", { action: "code", peer: peer.key, code });
+    if (r.ok && !r.err) { sendMessage(m, peer, `🎟️ ${m.name} đã nhập mã ${r.code} — mỗi người nhận +${r.coins} 🪙 Xu tình bạn!`, { sys: true }).catch(() => {}); return { ok: true, coins: r.coins, code: r.code }; }
+    if (r.err && !r.fallback) return { err: r.err };
+  }
+  { const f1 = await frozenOf(m.key); if (f1.xu || f1.reward) return { err: FROZEN_MSG };
+    const f2 = await frozenOf(peer.key); if (f2.xu || f2.reward) return { err: "Bạn của bạn đang bị tạm khoá nhận thưởng, chưa dùng mã được." }; }
+  if (!(await isFriend(m.key, peer.key))) return { err: "Chỉ dùng được mã với bạn bè. Hãy kết bạn trước nhé." };
+  const snap = await get(R("friendCodes/" + code));
+  if (!snap.exists()) return { err: "Mã “" + code + "” không tồn tại hoặc đã bị xoá." };
+  const c = snap.val(), coins = Math.max(0, Math.min(MAX_CODE_COINS, Number(c.coins) || 0));
+  if (!coins) return { err: "Mã này chưa có phần thưởng." };
+  const pair = pairId(m.key, peer.key);
+  if ((await get(R(`friendCodeUsed/${code}/${pair}`))).exists()) return { err: "Hai bạn đã dùng mã này rồi." };
+  let slot = false;                                   // giữ 1 suất (nếu mã có giới hạn số cặp)
+  await runTransaction(R("friendCodes/" + code), (cur) => {
+    if (!cur) return;
+    const max = Number(cur.maxUses) || 0, n = Number(cur.useCount) || 0;
+    if (max > 0 && n >= max) return;
+    cur.useCount = n + 1; slot = true; return cur;
+  });
+  if (!slot) return { err: "Mã này đã hết lượt dùng." };
+  let first = false;                                  // mỗi cặp 1 lần
+  await runTransaction(R(`friendCodeUsed/${code}/${pair}`), (cur) => { if (cur) return; first = true; return { at: Date.now(), by: m.key }; });
+  if (!first) {
+    await runTransaction(R("friendCodes/" + code), (cur) => { if (cur) cur.useCount = Math.max(0, (Number(cur.useCount) || 1) - 1); return cur; }).catch(() => {});
+    return { err: "Hai bạn đã dùng mã này rồi." };
+  }
+  await addXu(m.key, coins, "friend_code", code + " · cùng " + peer.key); await addXu(peer.key, coins, "friend_code", code + " · cùng " + m.key);
+  sendMessage(m, peer, `🎟️ ${m.name} đã nhập mã ${code} — mỗi người nhận +${coins} 🪙 Xu tình bạn!`, { sys: true }).catch(() => {});
+  return { ok: true, coins, code };
+}
+export async function coinsOf(k) { return Number((await get(R("friendCoins/" + k))).val()) || 0; }
 
 /* ─── thách đấu cùng đề ─── */
 export const CH_WIN = 10, CH_TIE = 3;
@@ -204,6 +287,17 @@ export async function createChallenge(m, peer, ex) {
 /* ref = "pair~id". Trả về {res:'win'|'lose'|'tie', a, b} hoặc null nếu không áp dụng */
 export async function submitChallenge(m, ref, ex) {
   const [pair, id] = String(ref || "").split("~"); if (!pair || !id) return null;
+  if (hasToken()) {
+    const r = await api("xu", { action: "challenge", ref, id: ex.id, s: ex.s, ms: ex.ms });
+    if (r.ok) {
+      const o = r.out; if (!o) return null;
+      const w = o.res === "tie" ? null : o[o.res], fmt = (x) => x.s + " điểm/" + Math.round(x.ms / 1000) + "s";
+      const txt = o.res === "tie" ? `🤝 ${o.b.n} hoà ${o.a.n} ở ${o.id || ex.id} (${fmt(o.a)}). Mỗi người +${CH_TIE} 🪙` : `🏆 ${w.n} thắng thách đấu ${ex.id}! ${o.a.n} ${fmt(o.a)} — ${o.b.n} ${fmt(o.b)}. +${CH_WIN} 🪙`;
+      setTimeout(() => sendMessage(m, { key: o.a.key, name: o.a.n }, txt).catch(() => {}), 1200);
+      return { res: o.res === "tie" ? "tie" : (o.res === "b" ? "win" : "lose"), a: o.a, b: o.b, capped: !!r.capped };
+    }
+    if (!r.fallback) return null;
+  }
   let out = null;
   const tr = await runTransaction(R(`challenges/${pair}/${id}`), (cur) => {
     if (!cur || cur.b || !cur.a || cur.a.key === m.key || cur.id !== ex.id || Date.now() - cur.at > 2 * TTL) return;
@@ -212,8 +306,9 @@ export async function submitChallenge(m, ref, ex) {
     out = cur; return cur;
   });
   if (!tr.committed || !out) return null;
-  if (out.res === "tie") { await addXu(out.a.key, CH_TIE); await addXu(out.b.key, CH_TIE); }
-  else await addXu(out.res === "a" ? out.a.key : out.b.key, CH_WIN);
+  /* addXu đã tự bỏ qua người đang bị đóng băng */
+  if (out.res === "tie") { await addXu(out.a.key, CH_TIE, "challenge", "Hoà " + out.id); await addXu(out.b.key, CH_TIE, "challenge", "Hoà " + out.id); }
+  else await addXu(out.res === "a" ? out.a.key : out.b.key, CH_WIN, "challenge", "Thắng " + out.id);
   const w = out.res === "tie" ? null : out[out.res], fmt = (x) => x.s + " điểm/" + Math.round(x.ms / 1000) + "s";
   const txt = out.res === "tie" ? `🤝 ${out.b.n} hoà ${out.a.n} ở ${out.id} (${fmt(out.a)}). Mỗi người +${CH_TIE} 🪙` : `🏆 ${w.n} thắng thách đấu ${out.id}! ${out.a.n} ${fmt(out.a)} — ${out.b.n} ${fmt(out.b)}. +${CH_WIN} 🪙`;
   setTimeout(() => sendMessage(m, { key: out.a.key, name: out.a.n }, txt).catch(() => {}), 1200);
@@ -245,11 +340,13 @@ export const itemById = (id) => XU_ITEMS.find((x) => x.id === id) || null;
 export const watchShop = (k, cb) => watch("friendShop/" + k, cb);
 export async function buyItem(m, id) {
   const it = itemById(id); if (!it) return { err: "Không có món này." };
+  if ((await frozenOf(m.key)).xu) return { err: FROZEN_MSG };
   if ((await get(R(`friendShop/${m.key}/owned/${id}`))).exists()) return { err: "Bạn đã sở hữu rồi." };
   let ok = false;
   await runTransaction(R("friendCoins/" + m.key), (c) => { c = Number(c) || 0; if (c < it.price) return; ok = true; return c - it.price; });
   if (!ok) return { err: "Chưa đủ Xu tình bạn." };
   await set(R(`friendShop/${m.key}/owned/${id}`), true);
+  logTx(m.key, "xu", -it.price, "shop_xu", id, await coinsOf(m.key));
   return { ok: true };
 }
 export async function equipItem(m, kind, id) {

@@ -135,7 +135,7 @@ function renderGift() {
 }
 $("giftBar").addEventListener("click", async (e) => {
   if (!e.target.closest("[data-claim]")) return;
-  const r = await D.claimGift(M, peer.key); toast(r.coins ? `🎉 +${r.coins} 🪙 Xu tình bạn!${r.bonus ? " (chuỗi " + r.streak + " ngày +" + r.bonus + ")" : ""}` : "Quà này đã nhận rồi.");
+  const r = await D.claimGift(M, peer.key); toast(r.err ? r.err : r.coins ? `🎉 +${r.coins} 🪙 Xu tình bạn!${r.bonus ? " (chuỗi " + r.streak + " ngày +" + r.bonus + ")" : ""}` : "Quà này đã nhận rồi.");
 });
 
 /* ───────── tin nhắn ───────── */
@@ -143,6 +143,7 @@ function renderMsgs() {
   const box = $("msgs"), near = box.scrollHeight - box.scrollTop - box.clientHeight < 120, ms = liveMsgs();
   let h = '<div class="sys">🕒 Tin nhắn tự xoá sau 24 giờ</div>';
   for (const [id, m] of ms) {
+    if (m.sys) { h += `<div class="sys sysmsg" data-id="${id}">${esc(m.t)}</div>`; continue; }
     const mine = m.f === M.key, r = m.r ? Object.values(m.r) : [], my = m.r && m.r[M.key];
     const col = bubbleOf(m.f), bst = col ? ` style="background:${col};color:#fff"` : "";
     const href = m.x ? "/english?exam=" + encodeURIComponent(m.x.id) + (m.x.ch ? "&ch=" + encodeURIComponent(m.x.ch) : "") : "";
@@ -158,10 +159,97 @@ $("msgs").addEventListener("click", async (e) => {
 });
 function renderTyping() { const t = peer && typingV[peer.key]; $("typing").classList.toggle("hide", !(t && Date.now() - t < 5000)); }
 setInterval(renderTyping, 2000);
-$("inp").addEventListener("input", () => { const i = $("inp"); i.style.height = "auto"; i.style.height = Math.min(110, i.scrollHeight) + "px"; if (peer && i.value) D.setTyping(M, peer.key); });
-$("inp").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("composer").requestSubmit(); } });
+/* ───────── lệnh "/" ───────── */
+let cmdSel = 0;
+function cmdMatches() {
+  const v = $("inp").value; if (v[0] !== "/") return null;
+  const word = v.split(/\s/)[0].toLowerCase(), hasArg = /\s/.test(v);
+  const list = D.COMMANDS.filter((c) => c.cmd.startsWith(word));
+  return { word, hasArg, list };
+}
+function renderCmds() {
+  const box = $("cmdBox"), r = cmdMatches();
+  if (!r) { box.classList.add("hide"); return; }
+  if (r.hasArg) {                                    // đã gõ lệnh + khoảng trắng -> hiện gợi ý tham số
+    const c = D.COMMANDS.find((x) => x.cmd === r.word);
+    if (!c) { box.classList.add("hide"); return; }
+    box.innerHTML = `<div class="cmdhint"><b>${esc(c.cmd)}</b> ${esc(c.args)} — ${esc(c.desc)}${c.cmd === "/use" ? "<br>Ví dụ: <b>/use tinhbandieuki</b> (chỉ dùng với bạn bè, mỗi cặp 1 lần/mã)" : ""}${c.cmd === "/challenge" ? "<br>Ví dụ: <b>/challenge TA-SS1</b> hoặc chỉ <b>/challenge</b> để dùng đề bạn vừa làm xong" : ""}</div>`;
+    box.classList.remove("hide"); return;
+  }
+  if (!r.list.length) { box.innerHTML = '<div class="cmdhint">Không có lệnh nào như vậy. Gõ <b>/help</b> để xem danh sách.</div>'; box.classList.remove("hide"); return; }
+  cmdSel = Math.min(cmdSel, r.list.length - 1);
+  box.innerHTML = r.list.map((c, i) => `<button type="button" class="cmd${i === cmdSel ? " on" : ""}" data-cmd="${esc(c.cmd)}"><b>${esc(c.cmd)}</b>${c.args ? `<i>${esc(c.args)}</i>` : ""}<small>${esc(c.desc)}</small></button>`).join("");
+  box.classList.remove("hide");
+}
+function pickCmd(cmd) {
+  const c = D.COMMANDS.find((x) => x.cmd === cmd); if (!c) return;
+  $("inp").value = c.cmd + (c.args ? " " : ""); $("inp").focus(); renderCmds();
+  if (!c.args || c.optional) $("composer").requestSubmit();   // lệnh không cần (hoặc không bắt buộc) tham số -> chạy luôn
+}
+$("cmdBox").addEventListener("mousedown", (e) => e.preventDefault());
+$("cmdBox").addEventListener("click", (e) => { const b = e.target.closest("[data-cmd]"); if (b) pickCmd(b.dataset.cmd); });
+async function runCommand(text) {
+  const [cmd, ...rest] = text.trim().split(/\s+/), arg = rest.join(" ");
+  const name = cmd.toLowerCase();
+  if (name === "/help") {
+    modal(`<h3>⌨️ Lệnh trong chat</h3>${D.COMMANDS.map((c) => `<div style="padding:7px 0;border-bottom:1px dashed var(--ln)"><b style="color:var(--ac);font-family:ui-monospace,monospace">${esc(c.cmd)} ${esc(c.args)}</b><br><small style="color:var(--mut)">${esc(c.desc)}</small></div>`).join("")}<div class="acts"><button data-x>Đóng</button></div>`);
+    return;
+  }
+  if (name === "/gift") {
+    if (!friends[peer.key]) { toast("Quà tình bạn chỉ có khi hai bạn là bạn bè."); return; }
+    const cur = giftV && giftV.day === D.today() ? giftV : null, ready = D.giftReady(cur, M.key, peer.key), got = cur && cur.c && cur.c[M.key];
+    if (got) { toast("✅ Bạn đã nhận quà hôm nay rồi. Mai quay lại nhé!"); return; }
+    if (ready) { const r = await D.claimGift(M, peer.key); toast(r.err ? r.err : r.coins ? `🎉 +${r.coins} 🪙 Xu tình bạn!${r.bonus ? " (chuỗi " + r.streak + " ngày +" + r.bonus + ")" : ""}` : "Quà này đã nhận rồi."); return; }
+    const mine = cur && cur.s ? (cur.s[M.key] || 0) : 0, theirs = cur && cur.s ? (cur.s[peer.key] || 0) : 0;
+    toast(`🎁 Chưa có quà. Hôm nay đã nhắn ${cur ? cur.n : 0} tin (bạn ${mine} · ${peer.name} ${theirs}). Quà xuất hiện sau một số tin ngẫu nhiên khi cả hai đều đã nhắn!`); return;
+  }
+  if (name === "/streak") {
+    if (!friends[peer.key]) { toast("Chuỗi ngày chỉ tính với bạn bè."); return; }
+    const alive = streakV && (streakV.last === D.today() || streakV.last === ymd(-1)), n = alive ? streakV.n : 0;
+    if (!n) { toast("🔥 Chưa có chuỗi. Cùng nhận quà tình bạn mỗi ngày để bắt đầu chuỗi!"); return; }
+    const next = D.streakBonus(n + (streakV.last === D.today() ? 1 : 1));
+    toast(`🔥 Chuỗi ${n} ngày liên tiếp với ${peer.name}. Lần nhận quà kế tiếp thưởng thêm +${next} 🪙${streakV.last === D.today() ? " (nhận từ ngày mai)" : ""}.`); return;
+  }
+  if (name === "/challenge") {
+    if (!friends[peer.key]) { toast("Chỉ thách đấu được với bạn bè."); return; }
+    const r = D.lastResult();
+    if (!r) { toast("Bạn chưa có kết quả để thách đấu. Làm xong một đề tiếng Anh rồi gõ lại /challenge nhé."); return; }
+    if (arg && arg.toLowerCase() !== String(r.id).toLowerCase()) { toast(`Kết quả gần nhất của bạn là ${r.id}. Hãy làm đề ${arg.toUpperCase()} trước rồi gõ lại nhé.`); return; }
+    modal(`<h3>⚔️ Thách đấu ${esc(peer.name)}?</h3><p style="color:var(--mut);font-size:.9rem;margin:0 0 8px">Bạn sẽ gửi thẻ thách đấu đề <b>${esc(r.id)}</b> với kết quả <b>${esc(r.s)} điểm · ${Math.round((Number(r.ms) || 0) / 1000)} giây</b>. ${esc(peer.name)} làm đúng đề này để so điểm &amp; thời gian. Thắng +10 🪙, hoà mỗi người +3 🪙.</p><div class="acts"><button class="g" data-x>Huỷ</button><button id="chGo">⚔️ Gửi thách đấu</button></div>`);
+    $("chGo").onclick = async () => {
+      $("chGo").disabled = true;
+      try { const res = await D.createChallenge(M, peer, { id: r.id, s: r.s, ms: r.ms }); closeModal(); toast(res.err ? res.err : "⚔️ Đã thách đấu " + peer.name + "!"); }
+      catch (er) { closeModal(); toast("Lỗi: " + er.message); }
+    };
+    return;
+  }
+  if (name === "/mute") {
+    const cur = (inbox[peer.key] || {}).m;
+    if (!inbox[peer.key]) { toast("Hãy nhắn tin trước đã."); return; }
+    await D.setMuted(M, peer.key, !cur); toast(cur ? "🔔 Đã bật thông báo." : "🔕 Đã tắt thông báo."); return;
+  }
+  if (name === "/xu") { toast("🪙 Bạn đang có " + (await D.coinsOf(M.key)).toLocaleString("vi-VN") + " Xu tình bạn"); return; }
+  if (name === "/use") {
+    if (!arg) { toast("Cú pháp: /use <mã>  ví dụ /use tinhbandieuki"); return; }
+    const r = await D.useFriendCode(M, peer, arg);
+    toast(r.err ? r.err : `🎉 Mã ${r.code}: mỗi người +${r.coins} 🪙 Xu tình bạn!`); return;
+  }
+  toast("Không có lệnh “" + cmd + "”. Gõ /help để xem danh sách.");
+}
+$("inp").addEventListener("input", () => { const i = $("inp"); i.style.height = "auto"; i.style.height = Math.min(110, i.scrollHeight) + "px"; if (peer && i.value && i.value[0] !== "/") D.setTyping(M, peer.key); cmdSel = 0; renderCmds(); });
+$("inp").addEventListener("keydown", (e) => {
+  const r = cmdMatches(), open = r && !r.hasArg && r.list.length;
+  if (open && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); cmdSel = (cmdSel + (e.key === "ArrowDown" ? 1 : r.list.length - 1)) % r.list.length; renderCmds(); return; }
+  if (open && (e.key === "Tab" || (e.key === "Enter" && !e.shiftKey && !r.list.some((c) => c.cmd === r.word)))) { e.preventDefault(); pickCmd(r.list[cmdSel].cmd); return; }
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("composer").requestSubmit(); }
+});
 $("composer").addEventListener("submit", async (e) => {
   e.preventDefault(); if (!peer) return; const v = $("inp").value.trim(); if (!v) return;
+  if (v[0] === "/") {                                  // lệnh: không gửi thành tin nhắn
+    $("btnSend").disabled = true;
+    try { await runCommand(v); $("inp").value = ""; $("inp").style.height = "auto"; } catch (er) { toast("Lỗi: " + er.message); }
+    $("cmdBox").classList.add("hide"); $("btnSend").disabled = false; $("inp").focus(); return;
+  }
   $("btnSend").disabled = true;
   try { const r = await D.sendMessage(M, peer, v); if (r.err) toast(r.err); else { $("inp").value = ""; $("inp").style.height = "auto"; } }
   catch (er) { toast("Gửi lỗi: " + er.message); }
