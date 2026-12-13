@@ -956,8 +956,8 @@ $("slPreview").onclick = async () => {
   const f = _slForm(); m.showLockScreen({ ...f, reason: f.reason || "(chưa nhập lý do)" }, { preview: true });
 };
 $("slPreviewCs").onclick = async () => {
-  const m = await import("/js/unlock-cutscene.js?v=" + BUILD_V);
-  m.playUnlock({ kind: "web", name: "Luyện Đề Master", until: Date.now() + 10500, preview: true });
+  try { const m = await import("/js/unlock-cutscene.js?v=" + BUILD_V); m.playUnlock({ kind: "web", name: "Luyện Đề Master", until: Date.now() + 10500, preview: true }); }
+  catch (e) { showToast("Lỗi cutscene: " + e.message, true); console.error(e); }
 };
 $("slToggle").onclick = async () => {
   if (!isAdminSession()) { showToast("Chỉ admin mới dùng được.", true); return; }
@@ -1095,8 +1095,10 @@ $("flkPrev").onclick = () => {
   FL.showBlock({ name: (window._flkNames || {})[_ed.kind + ":" + _ed.key] || _ed.key, state: f.state, reason: f.reason || "(chưa nhập lý do)", until: f.until }, { preview: true });
 };
 $("flkPrevCs").onclick = async () => {
-  const m = await import("/js/unlock-cutscene.js?v=" + BUILD_V), sj = FL.SUBJECTS.find(x => x.key === _ed.key);
-  m.playUnlock({ kind: "subject", name: (window._flkNames || {})[_ed.kind + ":" + _ed.key] || _ed.key, icon: sj ? sj.icon : "🔓", until: Date.now() + 10500, preview: true });
+  try {
+    const m = await import("/js/unlock-cutscene.js?v=" + BUILD_V), sj = FL.SUBJECTS.find(x => x.key === (_ed && _ed.key));
+    m.playUnlock({ kind: "subject", name: (_ed && (window._flkNames || {})[_ed.kind + ":" + _ed.key]) || (_ed && _ed.key) || "Môn học", icon: sj ? sj.icon : "🔓", until: Date.now() + 10500, preview: true });
+  } catch (e) { showToast("Lỗi cutscene: " + e.message, true); console.error(e); }
 };
 $("flkCard").addEventListener("click", async (e) => {
   const b = e.target.closest("button[data-act]"); if (!b) return;
