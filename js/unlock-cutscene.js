@@ -90,7 +90,7 @@ export function playUnlock(o) {
   const cv = document.createElement("canvas"); cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
   const skip = document.createElement("button");
   skip.type = "button"; skip.textContent = "Bỏ qua ›";
-  skip.style.cssText = "position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:2;font:700 .8rem " + FONT + ";color:#cbd5e1;background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.3);border-radius:99px;padding:7px 14px;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)";
+  skip.style.cssText = "position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:2;font:700 .8rem " + FONT + ";color:#cbd5e1;background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.3);border-radius:99px;padding:7px 14px;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transform:none;box-shadow:none;transition:none;margin:0;width:auto;height:auto;line-height:1.2";
   root.appendChild(cv); root.appendChild(skip); document.body.appendChild(root);
   requestAnimationFrame(() => { root.style.opacity = "1"; });
   const c = cv.getContext("2d");

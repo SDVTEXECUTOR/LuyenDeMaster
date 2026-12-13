@@ -54,15 +54,29 @@ function fmtCd(ms) {
 }
 
 /* ── Cutscene mở cửa (đếm ngược 30s → đám đông đẩy cửa) — nạp lười, lỗi => quay về cách cũ (tải lại trang) ── */
-let cs = null, csTried = false;
+let cs = null, csTried = false, lastD = null;
+/* Ai chưa xem cảnh mở cửa (đang offline lúc web mở) thì lần vào sau bị bắt xem lại. Lưu theo máy, chỉ xét 3 ngày gần đây. */
+const SEEN_KEY = "ldm_cs_seen_web", WINDOW = 3 * 864e5;
+const seenW = () => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "{}") || {}; } catch (e) { return {}; } };
+const markW = (id) => { try { const m = seenW(); m[id] = Date.now(); const ks = Object.keys(m).sort((a, b) => m[b] - m[a]).slice(0, 20), o = {}; ks.forEach((k) => { o[k] = m[k]; }); localStorage.setItem(SEEN_KEY, JSON.stringify(o)); } catch (e) {} };
+function unlockT(d) {
+  if (!d) return 0; const now = Date.now();
+  const t = d.locked === true ? (d.until && now >= Number(d.until) ? Number(d.until) : 0) : Number(d.at) || 0;
+  return t && now - t < WINDOW ? t : 0;
+}
 function stopCs() { if (cs) { cs.stop(); cs = null; } }
-function runCs(until, skipCountdown) {
+function runCs(until, skipCountdown, force) {
   if (cs) { if (skipCountdown) cs.release(); return; }
   csTried = true;
   import("/js/unlock-cutscene.js").then((m) => {
     if (cs) return;
-    if (!document.getElementById("ldmLock")) return;
-    cs = m.playUnlock({ kind: "web", name: "Luyện Đề Master", until, skipCountdown: !!skipCountdown, onDone: (why) => { cs = null; if (why === "done") hideLockScreen(); } });
+    if (!force && !document.getElementById("ldmLock")) return;
+    cs = m.playUnlock({ kind: "web", name: "Luyện Đề Master", until, skipCountdown: !!skipCountdown, onDone: (why) => {
+      cs = null;
+      if (why === "skip") { if (until) markW("web|" + until); return; }
+      const t = unlockT(lastD); if (t) markW("web|" + t);
+      hideLockScreen();
+    } });
   }).catch(() => { if (skipCountdown) hideLockScreen(); });
 }
 
@@ -133,13 +147,18 @@ async function run() {
   const db = getDatabase(app);
 
   onValue(ref(db, NODE), (snap) => {
-    const d = snap.val(), on = isActive(d);
+    const d = snap.val(), on = isActive(d); lastD = d;
     try { localStorage.setItem(CACHE, JSON.stringify(d || {})); } catch (e) {}
     if (admin) { adminPill(on); first = false; return; }
     if (!on) {
       clearInterval(graceTimer); graceTimer = null; clearGrace();
       /* admin mở tay lúc học sinh đang xem màn hình khoá => diễn thẳng cảnh mở cửa rồi mới vào */
-      if (!first && document.getElementById("ldmLock")) runCs(0, true); else { stopCs(); hideLockScreen(); }
+      if (!first && document.getElementById("ldmLock")) runCs(0, true);
+      else {
+        stopCs(); hideLockScreen();
+        const t = !admin && !cs && unlockT(d);                         // vào trang sau khi web đã mở mà chưa xem cảnh mở cửa
+        if (t && !seenW()["web|" + t]) runCs(0, true, true);
+      }
       first = false; return;
     }
     if (cs && cs.until !== (Number(d.until) || 0)) { stopCs(); csTried = false; if (document.getElementById("ldmLock")) showLockScreen(d); }   // admin đổi giờ mở lại

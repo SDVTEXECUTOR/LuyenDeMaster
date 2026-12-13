@@ -30,6 +30,7 @@ export const FEATURES = [
   { key: "shop",        label: "Shop",           icon: "🛒" },
   { key: "rich",        label: "Đại gia",        icon: "💎" },
   { key: "messenger",   label: "Messenger",      icon: "💬" },
+  { key: "invite",      label: "Mời bạn bè",     icon: "🎁" },
   { key: "codes",       label: "Nhập Code",      icon: "🎁" },
   { key: "download",    label: "Tải ứng dụng",   icon: "⬇️" }
 ];
