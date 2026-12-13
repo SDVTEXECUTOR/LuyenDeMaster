@@ -184,6 +184,13 @@ export function giftReady(g, a, b) { return !!g && g.day === today() && g.n >= g
 const dayStr = (off) => { const d = new Date(); d.setDate(d.getDate() + off); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 export const watchStreak = (pair, cb) => watch("streaks/" + pair, cb);
 export const streakBonus = (n) => Math.max(0, Math.min(5, (n || 1) - 1));
+/* Mốc chuỗi: chạm đúng ngày N → mỗi người nhận thêm xu (khớp api/xu.js). Định nghĩa ở đây, không import thêm từ config.js (tránh cache cũ). */
+export const FRIEND_STREAK_MILESTONES = { 7: 20, 14: 40, 30: 100 };
+export const streakMilestone = (n) => FRIEND_STREAK_MILESTONES[n] || 0;
+/* Mốc kế tiếp: {at, coins, left} hoặc null khi đã qua hết */
+export function nextMilestone(n) { for (const k of Object.keys(FRIEND_STREAK_MILESTONES).map(Number).sort((a, b) => a - b)) if (k > n) return { at: k, coins: FRIEND_STREAK_MILESTONES[k], left: k - n }; return null; }
+/* Biểu tượng chuỗi theo cấp: 🔥 → 🔥🔥 → ⚡ → 👑 → 💎 */
+export const streakTier = (n) => n >= 30 ? "💎" : n >= 14 ? "👑" : n >= 7 ? "⚡" : n >= 3 ? "🔥🔥" : "🔥";
 /* 🧾 ghi sổ giao dịch chung (txlog) — cùng định dạng với core.js */
 export async function logTx(key, cur, delta, kind, note, bal) {
   try { const d = Math.round(Number(delta) || 0); if (!d || !key) return;
@@ -205,7 +212,7 @@ const NEED_RELOGIN = "Hãy đăng xuất rồi đăng nhập lại để nhận 
 export async function claimGift(m, peerKey) {
   if (hasToken()) {
     const r = await api("xu", { action: "gift", peer: peerKey });
-    if (r.ok) return { coins: r.coins || 0, streak: r.streak || 0, bonus: r.bonus || 0, notReady: !!r.notReady };
+    if (r.ok) return { coins: r.coins || 0, streak: r.streak || 0, bonus: r.bonus || 0, milestone: r.milestone || 0, notReady: !!r.notReady };
     if (!r.fallback) return { coins: 0, streak: 0, bonus: 0, err: r.err };
   }
   const pair = pairId(m.key, peerKey); let won = false;
@@ -221,9 +228,9 @@ export async function claimGift(m, peerKey) {
     if (cur.last === today()) { n = cur.n; return cur; }
     n = cur.last === dayStr(-1) ? (cur.n || 0) + 1 : 1; return { last: today(), n };
   });
-  const bonus = streakBonus(n), coins = GIFT_COINS + bonus;
-  await addXu(m.key, coins, "friend_gift", "Quà bạn bè, chuỗi " + n + " ngày · với " + peerKey);
-  return { coins, streak: n, bonus };
+  const bonus = streakBonus(n), milestone = streakMilestone(n), coins = GIFT_COINS + bonus + milestone;
+  await addXu(m.key, coins, "friend_gift", "Quà bạn bè, chuỗi " + n + " ngày" + (milestone ? " (mốc +" + milestone + ")" : "") + " · với " + peerKey);
+  return { coins, streak: n, bonus, milestone };
 }
 
 /* ─── lệnh trong chat (gõ "/") & mã Xu tình bạn ─── */

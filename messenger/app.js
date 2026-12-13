@@ -124,18 +124,21 @@ $("banner").addEventListener("click", async (e) => {
   else if (a === "unblock") { await D.unblockUser(M, peer); toast("Đã bỏ chặn."); }
 });
 const ymd = (off) => { const d = new Date(); d.setDate(d.getDate() + off); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const giftToast = (r) => r.milestone
+  ? `🏆 Mốc chuỗi ${r.streak} ngày ${D.streakTier(r.streak)}! +${r.coins} 🪙 Xu tình bạn (thưởng mốc +${r.milestone})`
+  : `🎉 +${r.coins} 🪙 Xu tình bạn!${r.bonus ? " (chuỗi " + r.streak + " ngày +" + r.bonus + ")" : ""}`;
 function renderGift() {
   const g = $("giftBar"); if (!peer || !friends[peer.key]) { g.classList.add("hide"); return; }
   const cur = giftV && giftV.day === D.today() ? giftV : null, ready = D.giftReady(cur, M.key, peer.key), got = cur && cur.c && cur.c[M.key], pg = cur && cur.c && cur.c[peer.key];
   g.classList.remove("hide");
-  const stk = streakV && (streakV.last === D.today() || streakV.last === ymd(-1)) ? streakV.n : 0, fire = stk ? ` <b>🔥 ${stk} ngày liên tiếp</b>${D.streakBonus(stk + (streakV.last === D.today() ? 0 : 1)) ? " (thưởng thêm mỗi ngày!)" : ""}.` : "";
+  const stk = streakV && (streakV.last === D.today() || streakV.last === ymd(-1)) ? streakV.n : 0, nm = stk ? D.nextMilestone(stk) : null, fire = stk ? ` <b>${D.streakTier(stk)} ${stk} ngày liên tiếp</b>${D.streakBonus(stk + (streakV.last === D.today() ? 0 : 1)) ? " (thưởng thêm mỗi ngày!)" : ""}${nm ? ` · còn ${nm.left} ngày tới mốc ${nm.at} (+${nm.coins} 🪙)` : ""}.` : "";
   if (ready && !got) g.innerHTML = `<span>🎁 <b>Quà tình bạn đã sẵn sàng!</b> Nhận ${D.GIFT_COINS}+ 🪙 Xu tình bạn.${fire}</span><button class="claim" data-claim="1">🎁 Nhận quà</button>`;
   else if (got) g.innerHTML = `<span>✅ Bạn đã nhận quà hôm nay${pg ? "" : ` · ${esc(peer.name)} chưa nhận`}. Mai quay lại nhé!${fire}</span>`;
   else g.innerHTML = `<span>🎁 Quà may mắn hôm nay: cả hai cùng trò chuyện, quà sẽ xuất hiện sau một số tin <i>ngẫu nhiên</i> (1–20)! Đã nhắn: <b>${cur ? cur.n : 0}</b> tin.${fire}</span>`;
 }
 $("giftBar").addEventListener("click", async (e) => {
   if (!e.target.closest("[data-claim]")) return;
-  const r = await D.claimGift(M, peer.key); toast(r.err ? r.err : r.coins ? `🎉 +${r.coins} 🪙 Xu tình bạn!${r.bonus ? " (chuỗi " + r.streak + " ngày +" + r.bonus + ")" : ""}` : "Quà này đã nhận rồi.");
+  const r = await D.claimGift(M, peer.key); toast(r.err ? r.err : r.coins ? giftToast(r) : "Quà này đã nhận rồi.");
 });
 
 /* ───────── tin nhắn ───────── */
@@ -199,7 +202,7 @@ async function runCommand(text) {
     if (!friends[peer.key]) { toast("Quà tình bạn chỉ có khi hai bạn là bạn bè."); return; }
     const cur = giftV && giftV.day === D.today() ? giftV : null, ready = D.giftReady(cur, M.key, peer.key), got = cur && cur.c && cur.c[M.key];
     if (got) { toast("✅ Bạn đã nhận quà hôm nay rồi. Mai quay lại nhé!"); return; }
-    if (ready) { const r = await D.claimGift(M, peer.key); toast(r.err ? r.err : r.coins ? `🎉 +${r.coins} 🪙 Xu tình bạn!${r.bonus ? " (chuỗi " + r.streak + " ngày +" + r.bonus + ")" : ""}` : "Quà này đã nhận rồi."); return; }
+    if (ready) { const r = await D.claimGift(M, peer.key); toast(r.err ? r.err : r.coins ? giftToast(r) : "Quà này đã nhận rồi."); return; }
     const mine = cur && cur.s ? (cur.s[M.key] || 0) : 0, theirs = cur && cur.s ? (cur.s[peer.key] || 0) : 0;
     toast(`🎁 Chưa có quà. Hôm nay đã nhắn ${cur ? cur.n : 0} tin (bạn ${mine} · ${peer.name} ${theirs}). Quà xuất hiện sau một số tin ngẫu nhiên khi cả hai đều đã nhắn!`); return;
   }
@@ -208,7 +211,8 @@ async function runCommand(text) {
     const alive = streakV && (streakV.last === D.today() || streakV.last === ymd(-1)), n = alive ? streakV.n : 0;
     if (!n) { toast("🔥 Chưa có chuỗi. Cùng nhận quà tình bạn mỗi ngày để bắt đầu chuỗi!"); return; }
     const next = D.streakBonus(n + (streakV.last === D.today() ? 1 : 1));
-    toast(`🔥 Chuỗi ${n} ngày liên tiếp với ${peer.name}. Lần nhận quà kế tiếp thưởng thêm +${next} 🪙${streakV.last === D.today() ? " (nhận từ ngày mai)" : ""}.`); return;
+    const nm = D.nextMilestone(n);
+    toast(`${D.streakTier(n)} Chuỗi ${n} ngày liên tiếp với ${peer.name}. Lần nhận quà kế tiếp thưởng thêm +${next} 🪙${streakV.last === D.today() ? " (nhận từ ngày mai)" : ""}.${nm ? ` Mốc ${nm.at} ngày (+${nm.coins} 🪙) còn ${nm.left} ngày.` : " Bạn đã qua mọi mốc chuỗi!"}`); return;
   }
   if (name === "/challenge") {
     if (!friends[peer.key]) { toast("Chỉ thách đấu được với bạn bè."); return; }
