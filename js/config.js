@@ -66,6 +66,14 @@ export const REGISTRATION_LOCK_NODE  = "config/registrationLock";
 export const REGISTRATION_CODES_NODE = "config/codes";
 export const ANNOUNCEMENTS_NODE      = "config/announcements";
 
+/* ══════════════════════════════════════════════════════════════════════
+   🎁 INVITE — MỜI BẠN BÈ
+   ══════════════════════════════════════════════════════════════════════ */
+export const INVITE_MAX             = 10;    // mỗi người mời tối đa 10 người (tính cả đời)
+export const INVITE_REWARD_INVITER  = 300;   // LDM cho người mời, khi người được mời làm xong đề đầu tiên
+export const INVITE_REWARD_INVITEE  = 200;   // LDM cho người được mời, cùng lúc đó
+export const INVITE_REF_KEY         = "ldm_ref";   // nơi lưu (đã che) mã mời giữa /invite/... và /register
+
 /* 🔧 NODE BẬT/TẮT KIỂM DUYỆT TỪ NGỮ */
 export const PROFANITY_LOCK_NODE     = "config/profanityEnabled";
 

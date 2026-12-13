@@ -709,21 +709,59 @@ export async function buyMathTest(username) {
 }
 
 
-/* ✅ Admin cũng được điểm danh +15 LDM */
-export async function checkAndAwardDaily(username, amount = 15) {
-  if (!db || !username) return false;
+/* ✅ ĐIỂM DANH THEO CHUỖI (streak) — Admin cũng được
+   Đăng nhập mỗi ngày (giờ Việt Nam) để giữ chuỗi: ngày 1→7 thưởng tăng dần, ngày 7 là quà lớn; sau ngày 7 quay lại ngày 1.
+   Bỏ lỡ 1 ngày → chuỗi về ngày 1. Dữ liệu: profiles/<key>/loginStreak = {n: tổng ngày liên tiếp, day: ô 1..7, last: "YYYY-MM-DD", best}
+   (hằng số + hàm thuần để inline ở đây, không import thêm từ config.js — tránh crash khi trình duyệt còn cache config.js cũ) */
+export const DAILY_STREAK_REWARDS = [15, 20, 25, 30, 40, 50, 80];
+export const vnDay = (t = Date.now()) => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
+
+/* Hàm thuần: cur = loginStreak hiện có (hoặc null). Trả null nếu hôm nay đã điểm danh, ngược lại trả trạng thái mới. */
+export function nextDaily(cur, today, yesterday) {
+  if (cur && cur.last === today) return null;
+  const n0 = Math.max(0, Math.floor(Number(cur && cur.n) || 0)), d0 = Math.max(0, Math.floor(Number(cur && cur.day) || 0));
+  const cont = !!cur && cur.last === yesterday;
+  const n = cont ? n0 + 1 : 1;
+  const day = cont ? (d0 >= DAILY_STREAK_REWARDS.length || d0 < 1 ? 1 : d0 + 1) : 1;
+  return { n, day, last: today, best: Math.max(Math.floor(Number(cur && cur.best) || 0), n) };
+}
+
+/* Trạng thái để vẽ bảng 7 ô: day = ô đã đạt hôm nay (0 nếu chuỗi đã đứt), nextDay = ô sẽ nhận lần điểm danh kế tiếp */
+export async function getDailyStatus(username) {
+  const today = vnDay(), yesterday = vnDay(Date.now() - 86400e3);
+  let cur = null;
+  if (db && username) { try { const snap = await get(ref(db, `profiles/${keyOf(username)}/loginStreak`)); cur = snap.exists() ? snap.val() : null; } catch (e) {} }
+  const claimedToday = !!cur && cur.last === today, alive = claimedToday || (!!cur && cur.last === yesterday);
+  const L = DAILY_STREAK_REWARDS.length, day = alive ? Math.min(L, Math.max(1, Number(cur.day) || 1)) : 0;
+  const nextDay = claimedToday ? (day >= L ? 1 : day + 1) : (alive ? (day >= L ? 1 : day + 1) : 1);
+  return { claimedToday, alive, n: alive ? (Number(cur.n) || 0) : 0, day, nextDay, best: Math.max(Number(cur && cur.best) || 0, alive ? Number(cur.n) || 0 : 0), rewards: DAILY_STREAK_REWARDS };
+}
+
+/* Điểm danh hôm nay. Trả {claimed:false} nếu đã nhận rồi, hoặc {claimed:true, day, n, amount}. Chạy trong transaction nên mở 2 tab cũng chỉ nhận 1 lần. */
+export async function claimDailyStreak(username) {
+  if (!db || !username) return { claimed: false };
   await ensureProfile(username);
   try {
-    const k = keyOf(username);
-    const today = new Date().toISOString().slice(0, 10);
-    const ref_ = ref(db, `profiles/${k}/lastDailyBonus`);
-    const snap = await get(ref_);
-    const last = snap.exists() ? String(snap.val()) : "";
-    if (last === today) return false;
-    await set(ref_, today);
-    await addCoins(username, amount, "daily", "Điểm danh " + today);
-    return true;
-  } catch(e) { return false; }
+    const k = keyOf(username), today = vnDay(), yesterday = vnDay(Date.now() - 86400e3);
+    const legacy = await get(ref(db, `profiles/${k}/lastDailyBonus`));
+    let state = null;
+    const tr = await runTransaction(ref(db, `profiles/${k}/loginStreak`), (cur) => {
+      state = nextDaily(cur, today, yesterday);
+      return state ? state : cur;                    // đã điểm danh hôm nay → không đổi (không trả undefined: lần chạy đầu có thể nhận null)
+    });
+    if (!state || !tr.committed) return { claimed: false };
+    await set(ref(db, `profiles/${k}/lastDailyBonus`), today);
+    /* Đã nhận +15 hôm nay bằng bản cũ (trước khi có chuỗi): ghi nhận chuỗi nhưng không thưởng lần nữa */
+    if (legacy.exists() && String(legacy.val()) === today && state.n === 1) return { claimed: false, migrated: true };
+    const amount = DAILY_STREAK_REWARDS[state.day - 1] || DAILY_STREAK_REWARDS[0];
+    await addCoins(username, amount, "daily", `Điểm danh ngày ${state.day}/${DAILY_STREAK_REWARDS.length} · chuỗi ${state.n} ngày`);
+    return { claimed: true, day: state.day, n: state.n, amount, best: state.best };
+  } catch (e) { console.warn("[daily]", e); return { claimed: false }; }
+}
+
+/* Giữ tên cũ cho chỗ nào còn gọi: trả true nếu vừa nhận thưởng */
+export async function checkAndAwardDaily(username) {
+  return !!(await claimDailyStreak(username)).claimed;
 }
 
 

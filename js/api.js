@@ -25,3 +25,6 @@ export const api = (path, body) => call(path, body, getToken());
 
 /* Đăng nhập qua máy chủ: trả {ok, session, token}. API chưa bật (404/500/offline) → r.fallback = true để dùng cách cũ. */
 export const loginViaApi = (username, password) => call("login", { username, password }, "");
+
+/* Gọi API không cần đăng nhập (đăng ký bằng mã, kiểm tra mã mời). */
+export const apiPublic = (path, body) => call(path, body, "");

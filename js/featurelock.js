@@ -114,6 +114,17 @@ function addStyle() {
 #ldmFeatPill{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147482001;padding:7px 13px;border-radius:99px;background:#d97706;color:#fff;font:700 .75rem Inter,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35)}`;
   document.head.appendChild(st);
 }
+/* ── Cutscene mở khoá môn (đếm ngược 30s → búa đập khoá). Chỉ dùng cho kind "subject". Lỗi nạp => cách cũ. ── */
+let csInst = null, csTried = false;
+function stopCs() { if (csInst) { csInst.stop(); csInst = null; } }
+function runCs(info, skipCountdown, then) {
+  if (csInst) { if (skipCountdown) csInst.release(); return; }
+  csTried = true;
+  import("/js/unlock-cutscene.js").then((m) => {
+    if (csInst) return;
+    csInst = m.playUnlock({ kind: "subject", name: info.name, icon: info.icon, until: info.until || 0, skipCountdown: !!skipCountdown, onDone: (why) => { csInst = null; if (why === "done") then(); } });
+  }).catch(() => { if (skipCountdown) then(); });
+}
 let tk = null;
 export function hideBlock() {
   const el = document.getElementById("ldmFeat"); if (el) el.remove();
@@ -136,7 +147,13 @@ ${info.until ? `<div class="eta">${soon ? "Dự kiến mở" : "Mở lại"}: <b
   el.querySelector("#ldmFHome").onclick = () => { if (opts.preview) hideBlock(); else location.href = "/"; };
   if (info.until) {
     const cd = el.querySelector("#ldmFCd");
-    const upd = () => { const left = info.until - Date.now(); cd.textContent = fmtCountdown(left); if (left <= 0 && !opts.preview) { clearInterval(tk); location.reload(); } };
+    if (csInst && csInst.until !== Number(info.until)) { stopCs(); csTried = false; }
+    const upd = () => {
+      const left = info.until - Date.now(); cd.textContent = fmtCountdown(left);
+      if (opts.preview) return;
+      if (info.cs && left > 0 && left <= 30000 && !csInst && !csTried) runCs(info, false, () => location.reload());
+      else if (left <= 0 && !csInst) { clearInterval(tk); location.reload(); }
+    };
     upd(); tk = setInterval(upd, 1000);
   }
 }
@@ -145,18 +162,23 @@ ${info.until ? `<div class="eta">${soon ? "Dự kiến mở" : "Mở lại"}: <b
 export function guardFeature(kind, key, name, icon) {
   const admin = isAdminLocal();
   let pill = null;
-  const apply = (d) => {
+  const apply = (d, live) => {
     const r = resolveLock(d, kind, key);
-    if (r.state === "open") { hideBlock(); if (pill) { pill.remove(); pill = null; } return; }
+    if (r.state === "open") {
+      /* admin mở tay lúc học sinh đang xem màn hình chặn của một MÔN => diễn cảnh đập khoá rồi mới vào */
+      if (live && kind === "subject" && !admin && document.getElementById("ldmFeat")) runCs({ name, icon, until: 0 }, true, hideBlock);
+      else { stopCs(); hideBlock(); }
+      if (pill) { pill.remove(); pill = null; } return; }
     if (admin) {
       addStyle();
       if (!pill) { pill = document.createElement("div"); pill.id = "ldmFeatPill"; document.body.appendChild(pill); }
       pill.textContent = "🛑 Mục này đang " + STATE_LABEL[r.state] + " — chỉ admin thấy";
       return;
     }
-    const show = () => showBlock({ name, icon, state: r.state, reason: r.reason, until: r.until });
+    const show = () => showBlock({ name, icon, state: r.state, reason: r.reason, until: r.until, cs: kind === "subject" });
     if (document.body) show(); else addEventListener("DOMContentLoaded", show);
   };
-  const c = cachedLocks(); if (c) apply(c);
-  subscribe(apply);
+  const c = cachedLocks(); if (c) apply(c, false);
+  let seen = false;
+  subscribe((d) => { apply(d, seen); seen = true; });
 }

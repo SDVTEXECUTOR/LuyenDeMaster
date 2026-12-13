@@ -146,10 +146,11 @@ export function createMusicPlayer(opts = {}) {
   if (isOn) {
     playlist = build();
     playIndex = 0;
-    emitLabel();
-  } else {
-    emitLabel();
   }
+  emitLabel();
+  /* Đồng bộ giao diện (checkbox, khu chọn bài) với trạng thái đã lưu sau khi reload.
+     Không phát nhạc ở đây — nhạc chờ lần tương tác đầu tiên (autoplay policy). */
+  if (onToggle) onToggle(isOn);
 
   return {
     get isOn()  { return isOn; },

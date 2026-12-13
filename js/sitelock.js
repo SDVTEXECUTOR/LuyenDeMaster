@@ -53,6 +53,19 @@ function fmtCd(ms) {
   return (h ? h + ":" : "") + p(m) + ":" + p(s);
 }
 
+/* ── Cutscene mở cửa (đếm ngược 30s → đám đông đẩy cửa) — nạp lười, lỗi => quay về cách cũ (tải lại trang) ── */
+let cs = null, csTried = false;
+function stopCs() { if (cs) { cs.stop(); cs = null; } }
+function runCs(until, skipCountdown) {
+  if (cs) { if (skipCountdown) cs.release(); return; }
+  csTried = true;
+  import("/js/unlock-cutscene.js").then((m) => {
+    if (cs) return;
+    if (!document.getElementById("ldmLock")) return;
+    cs = m.playUnlock({ kind: "web", name: "Luyện Đề Master", until, skipCountdown: !!skipCountdown, onDone: (why) => { cs = null; if (why === "done") hideLockScreen(); } });
+  }).catch(() => { if (skipCountdown) hideLockScreen(); });
+}
+
 let tick = null;
 export function hideLockScreen() {
   const el = document.getElementById("ldmLock"); if (el) el.remove();
@@ -78,7 +91,12 @@ ${opts.preview ? "" : `<a class="adm" href="/login?admin=1">🔑 Dành cho quả
   const c = el.querySelector("#ldmClose"); if (c) c.onclick = hideLockScreen;
   if (until) {
     const cd = el.querySelector("#ldmCd");
-    const upd = () => { const left = until - Date.now(); cd.textContent = fmtCd(left); if (left <= 0 && !opts.preview) { clearInterval(tick); location.reload(); } };
+    const upd = () => {
+      const left = until - Date.now(); cd.textContent = fmtCd(left);
+      if (opts.preview) return;
+      if (left > 0 && left <= 30000 && !cs && !csTried) runCs(until, false);
+      else if (left <= 0 && !cs) { clearInterval(tick); location.reload(); }
+    };
     upd(); tick = setInterval(upd, 1000);
   }
 }
@@ -118,7 +136,13 @@ async function run() {
     const d = snap.val(), on = isActive(d);
     try { localStorage.setItem(CACHE, JSON.stringify(d || {})); } catch (e) {}
     if (admin) { adminPill(on); first = false; return; }
-    if (!on) { clearInterval(graceTimer); graceTimer = null; clearGrace(); hideLockScreen(); first = false; return; }
+    if (!on) {
+      clearInterval(graceTimer); graceTimer = null; clearGrace();
+      /* admin mở tay lúc học sinh đang xem màn hình khoá => diễn thẳng cảnh mở cửa rồi mới vào */
+      if (!first && document.getElementById("ldmLock")) runCs(0, true); else { stopCs(); hideLockScreen(); }
+      first = false; return;
+    }
+    if (cs && cs.until !== (Number(d.until) || 0)) { stopCs(); csTried = false; if (document.getElementById("ldmLock")) showLockScreen(d); }   // admin đổi giờ mở lại
     if (first) { showLockScreen(d); }
     else if (!document.getElementById("ldmLock") && !graceTimer) {
       let left = Math.max(0, Number(d.grace) || 0);
