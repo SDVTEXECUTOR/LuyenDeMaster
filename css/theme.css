@@ -56,3 +56,6 @@
   --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
   color-scheme: dark;
 }
+
+/* Tôn trọng cài đặt "giảm chuyển động" của thiết bị → mượt hơn, đỡ chóng mặt, đỡ tốn pin */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

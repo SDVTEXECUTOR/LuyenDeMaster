@@ -37,4 +37,6 @@ input:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 4px rgba(99,102,24
 .shake{animation:shake .4s}@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 .row{display:flex;gap:10px;margin-top:6px}.row button{flex:1;padding:12px;border-radius:12px;border:0;font-weight:700;font-size:.95rem;cursor:pointer}
 .ghost{background:var(--field);color:var(--ink)}.ok{color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2))}.row button:disabled{opacity:.7;cursor:wait}
+.invb{margin:0 0 14px;padding:11px 13px;border-radius:12px;background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.35);font-size:.88rem;line-height:1.45}
+.invb a{color:var(--ac);font-weight:700;text-decoration:none;white-space:nowrap;margin-left:4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
