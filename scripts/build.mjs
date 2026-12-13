@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url);
 const esbuild = require(process.env.ESBUILD_PATH || "esbuild");
 
 const ROOT = process.cwd(), OUT = path.join(ROOT, "dist");
-const SKIP = new Set(["node_modules", "dist", ".git", ".vercel", "scripts", "api", "package.json", "package-lock.json", "firebase-rules.json", "firebase-rules.locked.json", "README.md", "DOT9.md"]);
+const SKIP = new Set(["node_modules", "dist", ".git", ".vercel", "scripts", "api", "package.json", "package-lock.json", "firebase-rules.json", "firebase-rules.locked.json", "README.md", "DOT9.md", "_lk_test.html"]);
 const stat = { files: 0, before: 0, after: 0, kept: 0, inline: 0 };
 
 /* File là ES module thật (có import/export ở đầu dòng) thì đổi tên biến nội bộ cũng an toàn → nhỏ hơn nhiều.
