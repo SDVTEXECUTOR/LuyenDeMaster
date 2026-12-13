@@ -13,6 +13,31 @@ const fl = (kind, key) => flMod.resolveLock(LOCKS, kind, key);
 let _csInst = null, _flLive = false;
 const _csSkipped = {}, _prevEff = {}, _prevUntil = {}, _csPending = [];
 (function () { const st = document.createElement("style"); st.textContent = "@keyframes flkRev{0%{box-shadow:0 0 0 0 rgba(96,165,250,.85)}70%{box-shadow:0 0 0 24px rgba(96,165,250,0)}100%{box-shadow:0 0 0 0 rgba(96,165,250,0)}}.flk-reveal{animation:flkRev 1.2s ease-out 3;outline:2px solid #60a5fa;outline-offset:3px;border-radius:18px}"; document.head.appendChild(st); })();
+/* Ai CHƯA xem cảnh mở khoá (đang offline / đang làm bài / tab ẩn lúc đó) thì lần vào sau bị bắt xem lại. Lưu theo tài khoản trên máy (localStorage), chỉ xét sự kiện trong 3 ngày gần đây. */
+const CS_WINDOW = 3 * 864e5;
+let _csDead = false;
+function _seenKey() { try { const s = getSession(); return "ldm_cs_seen_" + ((s && s.username) || "_"); } catch (e) { return "ldm_cs_seen__"; } }
+function seenGet() { try { return JSON.parse(localStorage.getItem(_seenKey()) || "{}") || {}; } catch (e) { return {}; } }
+function seenAdd(id) { try { const m = seenGet(); m[id] = Date.now(); const ks = Object.keys(m).sort((a, b) => m[b] - m[a]).slice(0, 40), o = {}; ks.forEach(k => { o[k] = m[k]; }); localStorage.setItem(_seenKey(), JSON.stringify(o)); } catch (e) {} }
+function unlockEvt(key) {
+  const rec = LOCKS.subject && LOCKS.subject[key]; if (!rec) return null;
+  const now = Date.now(); let t = 0;
+  if (rec.state === "locked" || rec.state === "soon") { if (rec.until && now >= Number(rec.until)) t = Number(rec.until); }
+  else t = Number(rec.at) || 0;
+  return t && now - t < CS_WINDOW ? { id: key + "|" + t, t } : null;
+}
+function checkUnseenCs() {
+  if (!_flLive || _csDead || csBusy()) return;
+  const seen = seenGet(), list = [];
+  flMod.SUBJECTS.forEach(m => {
+    if (!m.content || fl("subject", m.key).state !== "open") return;
+    const e = unlockEvt(m.key); if (!e || seen[e.id]) return;
+    if (_csSkipped[e.id]) { seenAdd(e.id); return; }
+    list.push({ k: m.key, t: e.t });
+  });
+  /* mỗi ĐỢT mở khoá chiếu riêng: chỉ lấy đợt cũ nhất chưa xem (các môn mở cách nhau < 60s coi là cùng đợt), đợt sau chiếu tiếp sau đó */
+  if (list.length) { const t0 = Math.min(...list.map(x => x.t)); playSubjectCs(list.filter(x => x.t - t0 < 60000).map(x => x.k), 0, true); }
+}
 function csBusy() { const q = $("quiz"); return !!(_csInst || isAdminSession() || document.hidden || (q && !q.classList.contains("hide"))); }
 function revealSubject(key) {
   try {
@@ -31,12 +56,14 @@ function playSubjectCs(keys, until, skipCountdown) {
   import("/js/unlock-cutscene.js").then(m => {
     _csInst = m.playUnlock({ kind: "subject", name, icon, until, skipCountdown, onDone: (why) => {
       _csInst = null;
-      if (why === "skip") { keys.forEach(k => { _csSkipped[k + "|" + until] = 1; }); return; }
+      if (why === "skip") { keys.forEach(k => { _csSkipped[k + "|" + until] = 1; seenAdd(k + "|" + until); }); return; }
+      keys.forEach(k => { const e = unlockEvt(k); if (e) seenAdd(e.id); });
       applyAllLocks(); revealSubject(keys[0]);
     } });
-  }).catch(() => { _csInst = null; });
+  }).catch(() => { _csInst = null; _csDead = true; });
 }
 function checkSubjectCs() {
+  checkUnseenCs();
   if (csBusy()) return;
   const now = Date.now(); let due = [], t0 = 0;
   flMod.SUBJECTS.forEach(m => {
@@ -128,11 +155,11 @@ function goFeature(key, url) {
 }
 function markNavLocks() {
   const adm = isAdminSession();
-  const map = { leaderboard: "leaderboard", community: "community", gameplay: "gameplay", noel: "gameplay", shop: "shop", rich: "rich", download: "download", codes: "codes", messenger: "messenger" };
+  const map = { leaderboard: "leaderboard", community: "community", gameplay: "gameplay", noel: "gameplay", shop: "shop", rich: "rich", download: "download", codes: "codes", messenger: "messenger", invite: "invite" };
   document.querySelectorAll("#drawer .dr-item[data-go], #bottomBar .bb-item[data-go]").forEach(b => {
     const f = map[b.dataset.go]; b.classList.toggle("flk-lk", !!f && !adm && fl("feature", f).state !== "open");
   });
-  [["tabBtnLeaderboard", "leaderboard"], ["tabBtnCommunity", "community"], ["tabBtnGameplay", "gameplay"], ["tabBtnRich", "rich"], ["tabBtnDownload", "download"], ["tabBtnCode", "codes"], ["tabBtnMessenger", "messenger"]].forEach(([id, f]) => {
+  [["tabBtnLeaderboard", "leaderboard"], ["tabBtnCommunity", "community"], ["tabBtnGameplay", "gameplay"], ["tabBtnRich", "rich"], ["tabBtnDownload", "download"], ["tabBtnCode", "codes"], ["tabBtnMessenger", "messenger"], ["tabBtnInvite", "invite"]].forEach(([id, f]) => {
     const b = $(id); if (b) b.classList.toggle("flk-lk", !adm && fl("feature", f).state !== "open");
   });
 }

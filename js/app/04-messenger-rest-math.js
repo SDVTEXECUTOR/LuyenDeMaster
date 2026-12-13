@@ -190,5 +190,5 @@ $("tabBtnPractice").onclick = () => switchTab("practice");
 $("tabBtnLeaderboard").onclick = () => switchTab("leaderboard");
 $("tabBtnCommunity").onclick = () => switchTab("community");
 $("tabBtnGameplay").onclick = () => switchTab("gameplay");
-$("tabBtnDev").onclick = () => switchTab("dev"); $("tabBtnRich").onclick = () => goFeature("rich", "/richorpool"); $("tabBtnDownload").onclick = () => goFeature("download", "/download"); $("tabBtnCode").onclick = () => goFeature("codes", "/codes"); $("tabBtnMessenger").onclick = () => goFeature("messenger", "/messenger");
+$("tabBtnDev").onclick = () => switchTab("dev"); $("tabBtnRich").onclick = () => goFeature("rich", "/richorpool"); $("tabBtnDownload").onclick = () => goFeature("download", "/download"); $("tabBtnCode").onclick = () => goFeature("codes", "/codes"); $("tabBtnMessenger").onclick = () => goFeature("messenger", "/messenger"); $("tabBtnInvite").onclick = () => goFeature("invite", "/invite");
 $("tabBtnAdmin").onclick = () => { if (isAdminSession()) switchTab("admin"); };
