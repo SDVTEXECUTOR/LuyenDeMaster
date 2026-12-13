@@ -109,17 +109,11 @@ function wirePills(pillsId, listId, initial) {
 const el = $(pillsId);
 const filters = [
 { id: "all", label: "Tất cả" },
-{ id: "tinhoc", label: " Tin học 9" },
-{ id: "gdcd", label: "⚖️ GDCD 9" },
 { id: "english", label: "🇬🇧 Tiếng Anh 9" },
-{ id: "khoahoctunhien", label: " KHTN 9" },
-{ id: "diali_choice", label: "🌍 Địa lí 9 (Khoanh)" },
-{ id: "diali_manual", label: "✍️ Địa lí 9 (Ghi)" },
-{ id: "diali_memory", label: "🧠 Địa lí 9 (Ghi nhớ)" },
-{ id: "congnghe", label: "⚙️ Công nghệ 9" },
-{ id: "math", label: "📐 Toán 9" }
+{ id: "diali", label: "🌍 Địa lí 9" }
 ];
 const isEn = (x) => x === "english" || String(x).startsWith("english_");
+if (String(initial).startsWith("diali")) initial = "diali";
 if (initial === "english") initial = EN_EXAMS.length ? EN_EXAMS[0].subject : "all";
 el.innerHTML = filters.map(f =>
 '<button class="pill' + ((f.id === initial || (f.id === "english" && isEn(initial))) ? ' active' : '') + '" data-f="' + f.id + '">' + f.label + '</button>'
@@ -155,7 +149,7 @@ const el = $(elId);
 if (!db) { el.innerHTML = '<div class="mut">Chưa kết nối được máy chủ.</div>'; return; }
 el.innerHTML = skeleton(3);
 try {
-const rPath = filter === "khoahoctunhien" ? "results_khtn" : (filter === "math" ? "results_math" : "results");
+const rPath = "results";
 const _c = (window.__lbCache = window.__lbCache || {})[rPath];
 let snap;
 if (_c && Date.now() - _c.t < 60000) snap = _c.s; else { snap = await get(ref(db, rPath)); window.__lbCache[rPath] = { t: Date.now(), s: snap }; }
@@ -171,13 +165,12 @@ if (PROFANITY_ON && checkProfanity(rawName)) {
 toDelete.push(ch.key);
 return;
 }
-if (filter !== "all") {
-if (filter === "diali_choice" && v.subject !== "diali_choice") return;
-if (filter === "diali_manual" && v.subject !== "diali_manual") return;
-if (filter === "diali_memory" && v.subject !== "diali_memory") return;
-if (filter !== "diali_choice" && filter !== "diali_manual" && filter !== "diali_memory" && v.subject !== filter) return;
-}
-const key = (v.subject || "") + "|" + String(v.username || v.name || "").toLowerCase();
+const _sj = String(v.subject || "");
+const _isDiali = _sj.startsWith("diali"), _isEn = _sj.startsWith("english_");
+if (!_isDiali && !_isEn) return; /* chỉ còn bảng Tiếng Anh + Địa lí */
+if (filter === "diali") { if (!_isDiali) return; }
+else if (filter !== "all" && _sj !== filter) return;
+const key = (_isDiali ? "diali" : _sj) + "|" + String(v.username || v.name || "").toLowerCase();
 const prev = best.get(key);
 if (!prev) { best.set(key, v); return; }
 const prevShuf = prev.isShuffled ? 1 : 0, vShuf = v.isShuffled ? 1 : 0;

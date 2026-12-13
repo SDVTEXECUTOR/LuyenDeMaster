@@ -10,7 +10,7 @@ checkFirebaseBan, recordFirebaseViolation, recordViolation,
 syncUnbanEpoch, checkDomain, showDomainWarning,
 checkRegistrationLock, validateRegistrationCode, markCodeUsed,
 checkProfanitySetting,
-awardQuizCoins, checkAndAwardDaily, getUserCoins,
+awardQuizCoins, checkAndAwardDaily, claimDailyStreak, getDailyStatus, getUserCoins,
 checkMathOwnership, getMathPrice
 } = core;
 const { esc, fmtMs, fmtMsShort, fmtDate, shuffle, checkTextAnswer, fmtScore } = utils;
@@ -40,7 +40,7 @@ const L = "ABCD";
 /* ══════════════════════════════════════════════════════════════════
    🎬 HIỆU ỨNG NHẬN THƯỞNG (IFRAME OVERLAY)
    ══════════════════════════════════════════════════════════════════ */
-function showCollectAnim(amount, reason, balance) {
+function showCollectAnim(amount, reason, balance, extra) {
   return new Promise((resolve) => {
     const existing = document.getElementById("collectOverlay");
     if (existing) existing.remove();
@@ -56,6 +56,8 @@ function showCollectAnim(amount, reason, balance) {
       reason: String(reason || "quiz"),
       balance: String(balance || 0)
     });
+    if (extra && extra.label) qs.set("label", String(extra.label));
+    if (extra && extra.sub) qs.set("sub", String(extra.sub));
     iframe.src = "/cutscene/hieuungcollect.html?" + qs.toString();
     iframe.style.cssText =
       "width:100%;height:100%;border:0;background:transparent;display:block;";

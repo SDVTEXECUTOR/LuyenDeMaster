@@ -159,6 +159,7 @@ $("video-frame").src = "";
 $("btnProfile").onclick = () => {
   location.href = "/profile";
 };
+$("btnInvite").onclick = () => { location.href = "/invite"; };
 
 let tabSwitchCount = 0;
 installAntiCheat({

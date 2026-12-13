@@ -121,13 +121,40 @@ fillDrawer();
 $("auUser").value = ""; $("auPass").value = "";
 show("app"); switchTab(location.pathname === "/english" ? "english" : "practice"); refreshMathCard(); startLocks(); startRest(); startMessengerDot(); openExamFromUrl();
 
-// 🪙 Điểm danh hàng ngày (+15 LDM) + hiệu ứng — Mọi người (kể cả admin) đều được
-checkAndAwardDaily(session.username, 15).then(async (gotDaily) => {
-  if (gotDaily) {
+// 🪙 Điểm danh theo chuỗi (ngày 1→7 thưởng tăng dần) + hiệu ứng — Mọi người (kể cả admin) đều được
+claimDailyStreak(session.username).then(async (r) => {
+  if (r && r.claimed) {
     const bal = await getUserCoins(session.username).catch(() => 0);
-    setTimeout(() => showCollectAnim(15, "daily", bal), 1500);
+    setTimeout(async () => {
+      await showCollectAnim(r.amount, "daily", bal, { label: "Điểm danh · Ngày " + r.day + "/7", sub: "🔥 Chuỗi " + r.n + " ngày liên tiếp" + (r.day === 7 ? " — Quà lớn!" : "") });
+      openDailyModal();
+    }, 1500);
   }
 }).catch(e => console.warn("[daily]", e));
+
+// 📅 Bảng điểm danh 7 ngày (nút "📅 Điểm danh" ở đầu trang)
+async function openDailyModal() {
+  const st = await getDailyStatus(session.username).catch(() => null); if (!st) return;
+  const cells = $("dailyCells"); cells.textContent = "";
+  st.rewards.forEach((amt, i) => {
+    const d = i + 1, c = document.createElement("div");
+    const done = st.alive && (st.claimedToday ? d <= st.day : d < st.nextDay), today = !st.claimedToday && d === st.nextDay;
+    c.className = "dcell" + (done ? " done" : "") + (today ? " today" : "") + (d === 7 ? " big" : "");
+    const a = document.createElement("small"); a.textContent = "Ngày " + d;
+    const e = document.createElement("div"); e.className = "dem"; e.textContent = done ? "✅" : (d === 7 ? "🎁" : "🪙");
+    const b = document.createElement("b"); b.textContent = "+" + amt;
+    c.append(a, e, b); cells.appendChild(c);
+  });
+  $("dailyTitle").textContent = st.n > 0 ? "🔥 Chuỗi " + st.n + " ngày" : "📅 Điểm danh hằng ngày";
+  $("dailyNote").textContent = st.claimedToday
+    ? "Hôm nay bạn đã điểm danh. Mai quay lại nhận +" + st.rewards[st.nextDay - 1] + " LDM nhé!"
+    : (st.alive ? "Mở web hôm nay để giữ chuỗi — nhận +" + st.rewards[st.nextDay - 1] + " LDM." : "Chuỗi đã đứt — điểm danh hôm nay để bắt đầu lại từ ngày 1.");
+  $("dailyBest").textContent = st.best ? "Kỷ lục: " + st.best + " ngày liên tiếp" : "";
+  $("dailyMask").classList.add("on");
+}
+$("btnDaily").onclick = openDailyModal;
+$("dailyClose").onclick = () => $("dailyMask").classList.remove("on");
+$("dailyMask").onclick = (e) => { if (e.target === $("dailyMask")) $("dailyMask").classList.remove("on"); };
 
 await checkNewsOnLogin();
 }

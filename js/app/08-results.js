@@ -82,6 +82,20 @@ try {
   }
 } catch(e) { console.warn("[reward]", e); }
 
+// 🎁 Mời bạn bè: làm xong đề đầu tiên → máy chủ trả +200 (người được mời) / +300 (người mời). Gọi lặp lại vô hại (chỉ trả 1 lần).
+try {
+  const _ik = "ldm_inv_done_" + String(session.username || "").toLowerCase();
+  if (localStorage.getItem(_ik) !== "1") {
+    import("/js/api.js").then(async (m) => {
+      if (!m.hasToken()) return;
+      const r = await m.api("invite", { action: "claim" });
+      if (!r.ok) return;
+      if (r.none || r.done) { try { localStorage.setItem(_ik, "1"); } catch (e) {} }
+      if (r.invitee > 0) showToast("🎁 Cảm ơn lời mời của bạn bè! +" + r.invitee + " LDM");
+    }).catch(() => {});
+  }
+} catch(e) { console.warn("[invite]", e); }
+
 $("sc").textContent = fmtScore(sc);
 window.__lastRes = { id: currentExam ? currentExam.id : null, s: Number(String(fmtScore(sc)).replace(",", ".")) || 0, ms };
 try { if (currentSubject === "english" && currentExam && window.__lastRes && window.__lastRes.id) localStorage.setItem("ldm_lastres", JSON.stringify({ id: window.__lastRes.id, s: window.__lastRes.s, ms: window.__lastRes.ms, at: Date.now() })); } catch (e) {}

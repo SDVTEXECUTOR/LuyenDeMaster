@@ -5,6 +5,49 @@
 let LOCKS = flMod.cachedLocks() || {};
 let curTab = "practice";
 const fl = (kind, key) => flMod.resolveLock(LOCKS, kind, key);
+
+/* ══════════ 🎬 CUTSCENE MỞ KHOÁ MÔN (js/unlock-cutscene.js) ══════════
+   - Còn ≤ 30s tới giờ mở: hiện màn hình đếm ngược 30s → búa giáng xuống đập khoá → "chiếu" tới thẻ môn đó.
+   - Admin mở tay lúc học sinh đang xem: diễn thẳng cảnh đập khoá (không đếm ngược).
+   - Không chạy khi đang làm bài, tab bị ẩn, hoặc là admin. Bấm "Bỏ qua" thì môn vẫn tự mở đúng giờ, không diễn lại. */
+let _csInst = null, _flLive = false;
+const _csSkipped = {}, _prevEff = {}, _prevUntil = {}, _csPending = [];
+(function () { const st = document.createElement("style"); st.textContent = "@keyframes flkRev{0%{box-shadow:0 0 0 0 rgba(96,165,250,.85)}70%{box-shadow:0 0 0 24px rgba(96,165,250,0)}100%{box-shadow:0 0 0 0 rgba(96,165,250,0)}}.flk-reveal{animation:flkRev 1.2s ease-out 3;outline:2px solid #60a5fa;outline-offset:3px;border-radius:18px}"; document.head.appendChild(st); })();
+function csBusy() { const q = $("quiz"); return !!(_csInst || isAdminSession() || document.hidden || (q && !q.classList.contains("hide"))); }
+function revealSubject(key) {
+  try {
+    if (curTab !== "practice" && curTab !== "english" && typeof switchTab === "function") switchTab("practice");
+    const card = document.querySelector('[data-subj="' + key + '"]'); if (!card) return;
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    card.classList.add("flk-reveal"); setTimeout(() => card.classList.remove("flk-reveal"), 3800);
+  } catch (e) {}
+}
+function playSubjectCs(keys, until, skipCountdown) {
+  if (_csInst) { if (skipCountdown) _csInst.release(); return; }
+  const metas = keys.map(k => flMod.SUBJECTS.find(x => x.key === k)).filter(Boolean);
+  if (!metas.length) return;
+  const name = metas.map(m => m.label).join(" · "), icon = metas.length === 1 ? metas[0].icon : "🔓";
+  _csInst = { release() {}, stop() {}, pending: true };           // giữ chỗ trong lúc nạp module
+  import("/js/unlock-cutscene.js").then(m => {
+    _csInst = m.playUnlock({ kind: "subject", name, icon, until, skipCountdown, onDone: (why) => {
+      _csInst = null;
+      if (why === "skip") { keys.forEach(k => { _csSkipped[k + "|" + until] = 1; }); return; }
+      applyAllLocks(); revealSubject(keys[0]);
+    } });
+  }).catch(() => { _csInst = null; });
+}
+function checkSubjectCs() {
+  if (csBusy()) return;
+  const now = Date.now(); let due = [], t0 = 0;
+  flMod.SUBJECTS.forEach(m => {
+    if (!m.content) return;
+    const r = fl("subject", m.key); if (r.state === "open" || !r.until) return;
+    const left = r.until - now;
+    if (left > 0 && left <= 30000 && !_csSkipped[m.key + "|" + r.until]) { due.push({ k: m.key, u: r.until }); if (!t0 || r.until < t0) t0 = r.until; }
+  });
+  due = due.filter(x => Math.abs(x.u - t0) < 1500);
+  if (due.length) playSubjectCs(due.map(x => x.k), t0, false);
+}
 const SUBJ_OPEN = {
   english: { desc: "Nhiều mã đề · Cuối kì I · Giữa kì II · Cuối kì II", btn: "Chọn mã đề" },
   toan:    { desc: 'Mua một lần, làm bài và xem đề gốc<b id="mathCardPrice" class="hide">75</b>', btn: "📐 Làm bài" },
@@ -27,6 +70,8 @@ function applySubjectCards() {
     const hasContent = !!meta.content;
     let eff = r.state;
     if (eff === "open" && !hasContent) eff = "soon";
+    const prevE = _prevEff[key], prevU = _prevUntil[key]; _prevEff[key] = eff; _prevUntil[key] = r.until;
+    if (_flLive && prevE && prevE !== "open" && eff === "open" && hasContent && !_csSkipped[key + "|" + prevU]) _csPending.push(key);
     const old = card.querySelector(".subj-badge"); if (old) old.remove();
     if (eff === "open" || (adm && hasContent)) {
       const o = SUBJ_OPEN[key];
@@ -43,9 +88,11 @@ function applySubjectCards() {
       if (key === "toan") { const t = $("mathLockTag"); if (t) t.style.display = "none"; }
     }
   });
+  if (_csPending.length) { const ks = _csPending.splice(0); if (!csBusy()) playSubjectCs(ks, 0, true); }
   tickCountdowns();
 }
 function tickCountdowns() {
+  checkSubjectCs();
   let expired = false;
   document.querySelectorAll("[data-cd]").forEach(el => {
     const left = Number(el.dataset.cd) - Date.now();
@@ -94,7 +141,7 @@ function applyAllLocks() {
   if (!$("tab-english").classList.contains("hide")) renderEnglishMenu();
 }
 let _flSub = false;
-function startLocks() { if (_flSub) return; _flSub = true; applyAllLocks(); flMod.subscribe(d => { LOCKS = d || {}; applyAllLocks(); }); }
+function startLocks() { if (_flSub) return; _flSub = true; applyAllLocks(); flMod.subscribe(d => { LOCKS = d || {}; applyAllLocks(); _flLive = true; }); }
 /* Chặn bắt đầu bài nếu môn / mã đề bị khoá. Trả về true nếu bị chặn. */
 function lockedQuizBlock(subjectKey, examId) {
   if (isAdminSession()) return false;
