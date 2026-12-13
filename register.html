@@ -12,6 +12,8 @@
 <main class="box hide" id="box">
   <div class="brand"><div class="logo">📝</div><h1>Tạo tài khoản</h1><p class="sub">Vài giây thôi là bắt đầu luyện đề!</p></div>
   <nav class="tabs"><a href="/login">Đăng nhập</a><a class="on" href="/register">Đăng ký</a></nav>
+  <div class="invb hide" id="invBanner"><span id="invMsg"></span> <a href="#" id="invOther">Dùng mã khác</a></div>
+  <label class="f hide" id="invField"><span>Mã mời hoặc mã đăng ký</span><div class="in"><i>🎁</i><input id="inv" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Dán link mời hoặc mã"></div></label>
   <label class="f"><span>Họ và tên</span><div class="in"><i>🪪</i><input id="name" autocomplete="name" maxlength="60" placeholder="VD: Nguyễn Văn A"></div></label>
   <label class="f"><span>Lớp (không bắt buộc)</span><div class="in"><i>🏫</i><input id="cls" maxlength="40" placeholder="VD: 9A1"></div></label>
   <label class="f"><span>Tên đăng nhập</span><div class="in"><i>👤</i><input id="u" autocomplete="username" autocapitalize="none" maxlength="60" placeholder="Viết liền, không dấu"></div></label>
@@ -39,7 +41,12 @@ import { db, saveSession, keyOf, checkProfanity, checkProfanitySetting,
 import { findAdmin } from "/js/config.js";
 import { ref, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { $, go, sha256Hex, redirectIfLoggedIn, bindEyes, busy } from "/js/auth-common.js";
-import { loginViaApi } from "/js/api.js";
+import { loginViaApi, apiPublic } from "/js/api.js";
+import { loadRef, clearRef, parseCodeInput } from "/js/invite-ref.js";
+
+/* Bật = BẮT BUỘC có mã mời hoặc mã đăng ký của admin mới tạo được tài khoản (kiểm tra thật ở api/invite.js).
+   Đặt false để mở lại đăng ký tự do (khi đó chỉ còn nút "Khóa đăng ký" của admin). */
+const REQUIRE_CODE = true;
 
 bindEyes();
 let profanityOn = false;
@@ -47,6 +54,27 @@ if (await redirectIfLoggedIn()) {
   try { profanityOn = await checkProfanitySetting(); } catch (e) {}
   $("box").classList.remove("hide"); $("name").focus();
 }
+
+/* ── Mã mời: link /invite/<tên>/<mã> đã lưu (che) ở trình duyệt → hiện lời mời; không có thì hiện ô nhập mã ── */
+let useSaved = false;
+async function setupInvite() {
+  if (!REQUIRE_CODE) return;
+  const saved = loadRef();
+  if (!saved) { $("invField").classList.remove("hide"); return; }
+  const r = await apiPublic("invite", { action: "check", code: saved.code });
+  if (r.ok && r.kind === "invite") {
+    $("invMsg").innerHTML = "🎁 Bạn được <b></b> mời tham gia! Làm xong đề đầu tiên để nhận <b>+200 LDM</b>.";
+    $("invMsg").querySelector("b").textContent = r.by;
+    $("invBanner").classList.remove("hide"); useSaved = true;
+  } else if (r.fallback) {                                   // máy chủ chưa phản hồi: vẫn dùng mã đã lưu, lỗi (nếu có) sẽ báo khi bấm Đăng ký
+    $("invMsg").textContent = "🎁 Đã nhận link mời của bạn bè."; $("invBanner").classList.remove("hide"); useSaved = true;
+  } else {
+    clearRef(); $("invField").classList.remove("hide");
+    $("err").textContent = r.err || "Link mời không còn hiệu lực.";
+  }
+}
+$("invOther").onclick = (e) => { e.preventDefault(); useSaved = false; $("invBanner").classList.add("hide"); $("invField").classList.remove("hide"); $("inv").focus(); };
+setupInvite();
 
 /* Thanh độ mạnh mật khẩu */
 $("p").oninput = () => {
@@ -100,11 +128,26 @@ async function register() {
     throw new Error("Tên đăng nhập / tên hiển thị chứa từ không phù hợp.");
 
   let usedCode = null, locked = false;
-  try { locked = await checkRegistrationLock(); } catch (e) {}
-  if (locked) {
-    usedCode = await askCode();
-    if (!usedCode) throw new Error("🔒 Đăng ký đang bị khóa. Cần mã đăng ký từ admin.");
-    busy($("go"), true);
+  if (REQUIRE_CODE) {
+    /* Đăng ký qua máy chủ: mã được kiểm tra + dùng 1 lần ở đó, không thể lách bằng DevTools */
+    const saved = useSaved ? loadRef() : null, typed = parseCodeInput($("inv").value);
+    const code = saved ? saved.code : (typed && typed.code);
+    if (!code) throw new Error($("inv").value.trim() ? "Mã không đúng định dạng." : "Cần mã mời hoặc mã đăng ký. Hãy nhờ bạn bè gửi link mời cho bạn.");
+    const r = await apiPublic("invite", { action: "register", username: u, password: p, name, cls, code });
+    if (r.ok) { clearRef(); saveSession(Object.assign({}, r.session, { token: r.token })); return; }
+    const pc = parseCodeInput(code);
+    /* Máy chủ chưa bật: chỉ mã admin còn đăng ký được bằng cách cũ; mã mời bắt buộc cần máy chủ */
+    if (!(r.fallback && pc && pc.kind === "admin")) throw new Error(r.fallback ? "Hệ thống mời bạn bè chưa sẵn sàng, hãy thử lại sau ít phút." : (r.err || "Không đăng ký được."));
+    const chk = await validateRegistrationCode(pc.code);
+    if (!chk.valid) throw new Error(chk.reason);
+    usedCode = chk.code;
+  } else {
+    try { locked = await checkRegistrationLock(); } catch (e) {}
+    if (locked) {
+      usedCode = await askCode();
+      if (!usedCode) throw new Error("🔒 Đăng ký đang bị khóa. Cần mã đăng ký từ admin.");
+      busy($("go"), true);
+    }
   }
 
   const key = keyOf(u), passHash = await sha256Hex(p);

@@ -534,6 +534,7 @@ body{font-feature-settings:"cv11","ss01"}
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
         <button class="g sm" type="button" id="slPreview">👁 Xem trước màn hình khóa</button>
+        <button class="g sm" type="button" id="slPreviewCs" title="Chạy thử đoạn cutscene mở cửa (đếm ngược 10 giây)">🎬 Xem thử cutscene mở cửa</button>
         <button class="danger" type="button" id="slToggle">🛑 Khóa web ngay</button>
       </div>
       <div class="mut" style="font-size:.78rem;margin-top:10px">Admin vẫn truy cập bình thường khi web đang khóa. Học sinh bấm "Dành cho quản trị viên" ở màn hình khóa sẽ vào được trang đăng nhập.</div>
@@ -699,6 +700,28 @@ body{font-feature-settings:"cv11","ss01"}
     </div>
     <div class="mut" style="font-size:.8rem;margin:6px 0 10px">Tên mã chỉ gồm chữ không dấu, số, <b>-</b> và <b>_</b> (không phân biệt hoa/thường). Xu tối đa 500/người. Số cặp = 0 là không giới hạn.</div>
     <div id="xuCodeList"><div class="skel"></div></div>
+  </div>
+
+  <div class="card" data-sec="kinhte" id="inviteCard">
+    <div class="top" style="margin-bottom:12px">
+      <div>
+        <h2 style="margin-bottom:4px">🎁 Mời bạn bè (Invite)</h2>
+        <div class="mut" style="font-size:0.85rem">
+          Ai mời ai, lúc nào, đã trả thưởng chưa, và mỗi người đã mời bao nhiêu trên 10. Mã mời còn dùng được <b>không hiển thị</b> ở đây.
+        </div>
+      </div>
+      <button class="g sm" id="invRefresh" type="button">🔄 Làm mới</button>
+    </div>
+    <div class="stats-grid" style="margin-bottom:12px">
+      <div class="stat-card"><div class="num" id="invStTotal">0</div><div class="lbl">Lượt mời</div></div>
+      <div class="stat-card"><div class="num" id="invStInviters">0</div><div class="lbl">Người đi mời</div></div>
+      <div class="stat-card"><div class="num" id="invStPaid">0</div><div class="lbl">Đã trả thưởng đủ</div></div>
+      <div class="stat-card"><div class="num" id="invStPending">0</div><div class="lbl">Chưa trả đủ</div></div>
+    </div>
+    <h3 style="margin:8px 0 4px;font-size:.95rem">Theo người mời</h3>
+    <div id="invSummary"><div class="skel"></div></div>
+    <h3 style="margin:16px 0 4px;font-size:.95rem">Nhật ký (300 lượt gần nhất)</h3>
+    <div class="lg-wrap"><table class="lg-tb"><thead><tr><th>Thời gian</th><th>Người mời</th><th>Người được mời</th><th>Thưởng</th><th>Trả lúc</th></tr></thead><tbody id="invBody"><tr><td colspan="5" class="mut">Đang tải…</td></tr></tbody></table></div>
   </div>
 
   <div class="card" data-sec="hocsinh" id="msgrCard">
@@ -879,6 +902,7 @@ body{font-feature-settings:"cv11","ss01"}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
       <button class="success" id="flkSave" type="button" style="flex:1">💾 Lưu</button>
       <button class="g" id="flkPrev" type="button">👁 Xem trước</button>
+      <button class="g" id="flkPrevCs" type="button" title="Chạy thử đoạn cutscene đập khoá (đếm ngược 10 giây)">🎬 Thử cutscene</button>
       <button class="g" id="flkReset" type="button" title="Xoá cài đặt, dùng mặc định">↩ Mặc định</button>
     </div>
   </div>

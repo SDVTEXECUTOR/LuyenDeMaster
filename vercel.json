@@ -23,6 +23,14 @@
       "destination": "/register.html"
     },
     {
+      "source": "/invite",
+      "destination": "/invite.html"
+    },
+    {
+      "source": "/invite/:name/:code",
+      "destination": "/join.html"
+    },
+    {
       "source": "/adminpanel",
       "destination": "/adminpanel.html"
     },

@@ -574,6 +574,18 @@ width: 18px; height: 18px; accent-color: var(--ac); cursor: pointer; flex: none;
   box-shadow: 0 4px 12px rgba(37,99,235,0.15);
 }
 .brand-logo svg { width: 28px; height: 28px; }
+
+.daily-cells{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dcell{border:1.5px solid var(--ln);border-radius:12px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.8rem;background:rgba(255,255,255,.35);min-width:0}
+.dcell small{font-size:.62rem;color:var(--mut);font-weight:600}
+.dcell .dem{font-size:1.25rem;line-height:1}
+.dcell b{font-size:.8rem}
+.dcell.done{background:rgba(22,163,74,.14);border-color:rgba(22,163,74,.55)}
+.dcell.today{border-color:var(--ac);box-shadow:0 0 0 3px rgba(99,102,241,.25);animation:dpulse 1.6s ease-in-out infinite}
+.dcell.big{grid-column:span 1;background:linear-gradient(160deg,rgba(250,204,21,.28),rgba(245,158,11,.16));border-color:rgba(245,158,11,.7)}
+@keyframes dpulse{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.dcell.today{animation:none}}
+@media (max-width:420px){.dcell small{font-size:.54rem}.dcell b{font-size:.72rem}}
 </style>
 </head>
 <body>
@@ -729,6 +741,8 @@ window.__showFatalError(msg);
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
 <strong id="hiName" style="font-size:1.15rem;color:var(--ac)">Xin chào!</strong>
 <button class="sm g" id="btnProfile" type="button" style="border-color:var(--ac);color:var(--ac); padding:4px 10px">👤 Profile</button>
+<button class="sm g" id="btnDaily" type="button" style="border-color:var(--ac);color:var(--ac); padding:4px 10px">📅 Điểm danh</button>
+<button class="sm g" id="btnInvite" type="button" style="border-color:var(--ac);color:var(--ac); padding:4px 10px">🎁 Mời bạn</button>
 <button class="sm g" id="btnNews" type="button" style="border-color:var(--ac);color:var(--ac); padding:4px 10px">📢 News <span id="newsBadge" class="news-badge-dot hide">!</span></button>
 <button class="sm" id="btnShake" type="button" style="padding:4px 12px; background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff; box-shadow:0 4px 12px rgba(220,38,38,0.35); border:0;">❤️ Tri ân</button>
 </div>
@@ -958,6 +972,16 @@ Quản lý tài khoản, ban/unban, khoá đăng ký, cấp mã đăng ký, xoá
 <button class="g" id="no" style="flex:1">Hủy</button>
 <button class="p" id="yes" style="flex:1;background:var(--ok)">Xác nhận nộp</button>
 </div>
+</div>
+</div>
+
+<div class="mask" id="dailyMask">
+<div class="card" style="max-width: 480px; width: 100%; text-align: center;">
+<h2 id="dailyTitle" style="margin-bottom: 4px;">📅 Điểm danh hằng ngày</h2>
+<div class="mut" id="dailyBest" style="font-size:.85rem; min-height:1.2em; margin-bottom:12px"></div>
+<div id="dailyCells" class="daily-cells"></div>
+<div id="dailyNote" style="margin: 14px 0 16px; font-size:.92rem; font-weight:600"></div>
+<button class="p" id="dailyClose" type="button" style="width:100%">Đóng</button>
 </div>
 </div>
 

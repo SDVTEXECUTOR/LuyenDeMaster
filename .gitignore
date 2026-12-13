@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+.env.*
+.vercel/
+*service-account*.json
+serviceAccount*.json
+.DS_Store

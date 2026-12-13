@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<script src="/js/guard.js"></script>
+<script type="module" src="/js/sitelock.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mời bạn bè · Luyện Đề Master</title>
+<link rel="stylesheet" href="/css/auth.css">
+<style>
+.box{max-width:520px}
+.hero{text-align:center;margin:4px 0 16px}
+.big{font-size:3rem;font-weight:800;letter-spacing:-.03em;line-height:1;background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.big small{font-size:1.4rem;font-weight:700;opacity:.65}
+.cap{margin:6px 0 10px;color:var(--mut);font-size:.88rem}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}.bar b{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.lbl{display:block;margin:0 0 5px;font-size:.8rem;font-weight:600;color:var(--mut)}
+.linkrow{display:flex;gap:8px}
+.linkrow input{padding:12px;font-size:.9rem;font-family:ui-monospace,Menlo,Consolas,monospace;min-width:0;text-overflow:ellipsis}
+.linkrow button{flex:none;padding:0 16px;border:0;border-radius:12px;font-weight:700;cursor:pointer;background:var(--field);color:var(--ink);border:1.5px solid var(--line)}
+.linkrow button:hover{border-color:var(--ac)}
+.share{margin-top:10px}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0 6px}
+.slot{aspect-ratio:1;border-radius:14px;border:1.5px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;text-align:center;color:var(--mut);font-weight:700;overflow:hidden;min-width:0}
+.slot.on{border:1.5px solid var(--ac);background:rgba(99,102,241,.10);color:var(--ink)}
+.slot.paid{border-color:var(--ok);background:rgba(22,163,74,.10)}
+.slot .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.85rem;background:linear-gradient(135deg,var(--ac),var(--ac2))}
+.slot .nm{font-size:.66rem;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .st{font-size:.6rem;font-weight:700;opacity:.8}
+.rules{margin:14px 0 0;padding:12px 14px 12px 30px;border-radius:12px;background:var(--field);font-size:.84rem;line-height:1.55;color:var(--mut)}
+.rules b{color:var(--ink)}
+.note{margin-top:12px;padding:10px 13px;border-radius:12px;background:rgba(22,163,74,.12);border:1px solid rgba(22,163,74,.35);font-size:.86rem}
+.full{margin:6px 0 4px;padding:14px;border-radius:14px;text-align:center;font-weight:700;background:rgba(22,163,74,.12);border:1px solid rgba(22,163,74,.35)}
+.msg{text-align:center;padding:18px 6px;color:var(--mut);font-size:.92rem;line-height:1.5}
+.msg button{margin-top:12px;width:auto;padding:10px 20px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#0f172a;color:#fff;padding:10px 18px;border-radius:12px;font-size:.9rem;font-weight:600;transition:.25s;z-index:20}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media (max-width:420px){.slots{gap:6px}.slot .nm{display:none}}
+</style>
+</head>
+<body>
+<main class="box hide" id="box">
+  <div class="brand"><div class="logo">🎁</div><h1>Mời bạn bè</h1><p class="sub">Rủ bạn cùng luyện đề — cả hai cùng nhận LDM!</p></div>
+
+  <div class="msg" id="state">Đang tải…</div>
+
+  <div class="hide" id="content">
+    <div class="hero">
+      <div class="big"><span id="cnt">0</span><small>/<span id="max">10</span></small></div>
+      <div class="cap">bạn bè đã đăng ký qua link của bạn</div>
+      <div class="bar"><b id="barFill"></b></div>
+    </div>
+
+    <div id="linkBox">
+      <span class="lbl">Link mời hiện tại (dùng được 1 lần)</span>
+      <div class="linkrow"><input id="lnk" readonly><button id="copy" type="button">Sao chép</button></div>
+      <button class="main share" id="share" type="button">📤 Chia sẻ link mời</button>
+    </div>
+    <div class="full hide" id="fullBox">🎉 Bạn đã mời đủ <span id="max2">10</span> người. Cảm ơn bạn!</div>
+
+    <div class="slots" id="slots"></div>
+
+    <div class="note hide" id="byMe"></div>
+
+    <ul class="rules" id="rules"></ul>
+  </div>
+
+  <p class="alt"><a href="/">← Về trang chủ</a></p>
+</main>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { loadSession, clearSession } from "/js/core.js";
+import { api, hasToken } from "/js/api.js";
+const $ = (id) => document.getElementById(id);
+
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 1800); }
+function state(html, btn) {
+  $("content").classList.add("hide"); const s = $("state"); s.classList.remove("hide"); s.textContent = html;
+  if (btn) { const b = document.createElement("button"); b.className = "main"; b.textContent = btn.label; b.onclick = btn.fn; s.appendChild(document.createElement("br")); s.appendChild(b); }
+}
+const relogin = { label: "Đăng nhập lại", fn: () => { clearSession(); location.href = "/login"; } };
+
+const sess = loadSession();
+if (!sess) { location.replace("/login"); }
+else {
+  $("box").classList.remove("hide");
+  if (!hasToken()) state("Để dùng tính năng mời bạn, hãy đăng xuất rồi đăng nhập lại một lần (để nhận phiên đăng nhập mới).", relogin);
+  else load();
+}
+
+async function load() {
+  const r = await api("invite", { action: "me" });
+  if (!r.ok) {
+    if (r.status === 401) return state(r.err, relogin);
+    if (r.fallback) return state("Hệ thống mời bạn bè chưa sẵn sàng. Hãy thử lại sau ít phút.", { label: "Thử lại", fn: load });
+    return state(r.err || "Không tải được dữ liệu.", { label: "Thử lại", fn: load });
+  }
+  render(r);
+}
+
+function render(r) {
+  $("state").classList.add("hide"); $("content").classList.remove("hide");
+  $("cnt").textContent = r.used; $("max").textContent = r.max; $("max2").textContent = r.max;
+  $("barFill").style.width = Math.round(r.used / r.max * 100) + "%";
+
+  const done = !r.code;
+  $("linkBox").classList.toggle("hide", done); $("fullBox").classList.toggle("hide", !done);
+  if (r.code) $("lnk").value = location.origin + "/invite/" + r.name + "/" + r.code;
+
+  const slots = $("slots"); slots.textContent = "";
+  for (let i = 0; i < r.max; i++) {
+    const p = r.list[i], d = document.createElement("div");
+    d.className = "slot" + (p ? " on" + (p.paid ? " paid" : "") : "");
+    if (p) {
+      const av = document.createElement("div"); av.className = "av"; av.textContent = (p.n || "?").trim().charAt(0).toUpperCase();
+      const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = p.n || "Bạn";
+      const st = document.createElement("div"); st.className = "st"; st.textContent = p.paid ? "+" + r.rewards.inviter + " ✓" : "chờ làm đề";
+      d.append(av, nm, st); d.title = (p.n || "") + (p.paid ? " — bạn đã nhận thưởng" : " — chờ bạn ấy làm xong đề đầu tiên");
+    } else d.textContent = i + 1;
+    slots.appendChild(d);
+  }
+
+  const by = $("byMe");
+  if (r.invitedBy) {
+    by.classList.remove("hide"); by.textContent = "";
+    const b = document.createElement("b"); b.textContent = r.invitedBy.name;
+    by.append("🎁 Bạn được ", b, " mời. ", r.invitedBy.paid ? "Bạn đã nhận +" + r.rewards.invitee + " LDM." : "Làm xong đề đầu tiên để nhận +" + r.rewards.invitee + " LDM.");
+  }
+
+  $("rules").innerHTML =
+    "<li>Mỗi link chỉ dùng được <b>1 lần</b>. Khi có người đăng ký, link tự đổi sang link mới.</li>" +
+    "<li>Khi bạn bè làm xong <b>đề đầu tiên</b>: bạn nhận <b>+" + r.rewards.inviter + " LDM</b>, bạn của bạn nhận <b>+" + r.rewards.invitee + " LDM</b>.</li>" +
+    "<li>Mời được tối đa <b>" + r.max + " người</b>.</li>";
+}
+
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  try { const i = $("lnk"); i.focus(); i.select(); const ok = document.execCommand("copy"); i.blur(); return ok; } catch (e) { return false; }
+}
+$("copy").onclick = async () => toast((await copyText($("lnk").value)) ? "✅ Đã sao chép link" : "Không sao chép được, hãy giữ vào ô link để chép");
+$("lnk").onfocus = () => $("lnk").select();
+$("share").onclick = async () => {
+  const url = $("lnk").value, text = "Vào Luyện Đề Master cùng mình nhé — đăng ký bằng link này, làm xong đề đầu tiên là nhận LDM!";
+  if (navigator.share) { try { await navigator.share({ title: "Luyện Đề Master", text, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  toast((await copyText(text + " " + url)) ? "✅ Đã sao chép lời mời" : "Không chia sẻ được");
+};
+</script>
+</body>
+</html>
