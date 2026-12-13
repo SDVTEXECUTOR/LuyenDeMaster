@@ -1,5 +1,6 @@
 import { initXuCodes } from "/js/admin/xucodes.js";
 import { initLedger } from "/js/admin/ledger.js";
+import { initInvites } from "/js/admin/invites.js";
 
 function showFatalError(msg) {
   try {
@@ -954,6 +955,10 @@ $("slPreview").onclick = async () => {
   const m = await import("/js/sitelock.js?v=" + BUILD_V);
   const f = _slForm(); m.showLockScreen({ ...f, reason: f.reason || "(chưa nhập lý do)" }, { preview: true });
 };
+$("slPreviewCs").onclick = async () => {
+  const m = await import("/js/unlock-cutscene.js?v=" + BUILD_V);
+  m.playUnlock({ kind: "web", name: "Luyện Đề Master", until: Date.now() + 10500, preview: true });
+};
 $("slToggle").onclick = async () => {
   if (!isAdminSession()) { showToast("Chỉ admin mới dùng được.", true); return; }
   const turnOn = !_slActive(_siteLock), f = _slForm();
@@ -1089,6 +1094,10 @@ $("flkPrev").onclick = () => {
   const f = flkForm(); if (f.state === "open") { showToast("Trạng thái Mở thì không có màn hình chặn."); return; }
   FL.showBlock({ name: (window._flkNames || {})[_ed.kind + ":" + _ed.key] || _ed.key, state: f.state, reason: f.reason || "(chưa nhập lý do)", until: f.until }, { preview: true });
 };
+$("flkPrevCs").onclick = async () => {
+  const m = await import("/js/unlock-cutscene.js?v=" + BUILD_V), sj = FL.SUBJECTS.find(x => x.key === _ed.key);
+  m.playUnlock({ kind: "subject", name: (window._flkNames || {})[_ed.kind + ":" + _ed.key] || _ed.key, icon: sj ? sj.icon : "🔓", until: Date.now() + 10500, preview: true });
+};
 $("flkCard").addEventListener("click", async (e) => {
   const b = e.target.closest("button[data-act]"); if (!b) return;
   const { act, k, key } = b.dataset;
@@ -1164,7 +1173,8 @@ $("msgrClean").onclick = async () => {
 const _ctx = { $, esc, showToast, ovOn, ovOff, confirmBox, db, ref, get, set, remove, firebase, fmtDate, keyOf, isAdminSession, by: () => _by() };
 const xuCodes = initXuCodes(_ctx);
 const ledger = initLedger(_ctx);
-const loadXuCodes = xuCodes.load, loadLedger = ledger.load;
+const invites = initInvites(Object.assign({}, _ctx));
+const loadXuCodes = xuCodes.load, loadLedger = ledger.load, loadInvites = invites.load;
 
 /* ═══ REFRESH ALL ═══ */
 $("btnRefresh").onclick = () => {
@@ -1182,6 +1192,7 @@ $("btnRefresh").onclick = () => {
   loadMsgrReports();
   loadXuCodes();
   loadLedger();
+  loadInvites();
 };
 $("btnUnbanAll").onclick = unbanAll;
 $("btnCreateCode").onclick = createCode;
@@ -1219,7 +1230,7 @@ document.addEventListener("keydown", (e) => {
     await Promise.all([
       loadSiteLock(), loadData(), loadLockStatus(), loadCodes(),
       loadAnnouncements(), loadProfanityStatus(), loadNoelStatus(), loadGiftCodes(),
-      loadMathPrice(), loadFlk(), loadRest(), loadMsgrReports(), loadXuCodes(), loadLedger()
+      loadMathPrice(), loadFlk(), loadRest(), loadMsgrReports(), loadXuCodes(), loadLedger(), loadInvites()
     ]);
   } catch (e) {
     console.error('Init failed:', e);
