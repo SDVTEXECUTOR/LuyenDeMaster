@@ -80,7 +80,7 @@ export function handler(fn) {
     } catch (e) {
       const status = e && e.status ? e.status : 500;
       if (status >= 500) console.error("[api]", e);
-      res.status(status).json({ err: status >= 500 && !e.status ? "Lỗi máy chủ." : e.message });
+      res.status(status).json({ err: status >= 500 && !e.status ? "Lỗi máy chủ." : e.message, dbg: status >= 500 && !e.status ? String((e && (e.code || e.name)) || "").slice(0, 60) : undefined });
     }
   };
 }
