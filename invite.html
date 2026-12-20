@@ -92,8 +92,8 @@
 <div class="toast" id="toast"></div>
 
 <script type="module">
-import { loadSession, clearSession } from "/js/core.js";
-import { api, hasToken } from "/js/api.js";
+import { loadSession, clearSession, saveSession } from "/js/core.js";
+import { api, hasToken, loginViaApi } from "/js/api.js";
 const $ = (id) => document.getElementById(id);
 
 function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 1800); }
@@ -101,20 +101,39 @@ function state(html, btn) {
   $("content").classList.add("hide"); const s = $("state"); s.classList.remove("hide"); s.textContent = html;
   if (btn) { const b = document.createElement("button"); b.className = "main"; b.textContent = btn.label; b.onclick = btn.fn; s.appendChild(document.createElement("br")); s.appendChild(b); }
 }
-const relogin = { label: "Đăng nhập lại", fn: () => { clearSession(); location.href = "/login"; } };
+/* Thiếu / hết hạn token: không đá người dùng ra ngoài nữa — hỏi lại mật khẩu ngay tại đây để lấy token mới. */
+function askPass(msg) {
+  $("content").classList.add("hide");
+  const s = $("state"); s.classList.remove("hide"); s.textContent = msg + " Nhập mật khẩu của “" + (sess.username || "") + "” để tiếp tục:";
+  const f = document.createElement("form"); f.style.cssText = "margin-top:12px;display:flex;flex-direction:column;gap:10px;align-items:stretch";
+  const i = document.createElement("input"); i.type = "password"; i.placeholder = "Mật khẩu"; i.autocomplete = "current-password"; i.style.cssText = "padding:12px;text-align:center";
+  const e = document.createElement("div"); e.style.cssText = "color:var(--bad);font-size:.85rem;min-height:1.1em";
+  const b = document.createElement("button"); b.className = "main"; b.type = "submit"; b.textContent = "Xác nhận";
+  const o = document.createElement("button"); o.type = "button"; o.className = "main"; o.style.cssText = "background:var(--field);color:var(--ink);box-shadow:none;border:1.5px solid var(--line)"; o.textContent = "Đăng nhập tài khoản khác";
+  o.onclick = () => { clearSession(); location.href = "/login"; };
+  f.onsubmit = async (ev) => {
+    ev.preventDefault(); if (!i.value) return;
+    b.disabled = true; e.textContent = "";
+    const r = await loginViaApi(sess.username, i.value);
+    if (r.ok && r.token) { saveSession(Object.assign({}, sess, r.session || {}, { token: r.token })); state("Đang tải…"); return load(); }
+    b.disabled = false;
+    e.textContent = r.status === 401 || r.status === 403 ? (r.err || "Sai mật khẩu.") : r.offline ? "Không kết nối được máy chủ." : "Máy chủ đăng nhập đang lỗi (" + (r.status || "?") + "). Báo admin kiểm tra SESSION_SECRET / FIREBASE_SERVICE_ACCOUNT trên Vercel.";
+  };
+  f.append(i, e, b, o); s.appendChild(f); i.focus();
+}
 
 const sess = loadSession();
 if (!sess) { location.replace("/login"); }
 else {
   $("box").classList.remove("hide");
-  if (!hasToken()) state("Để dùng tính năng mời bạn, hãy đăng xuất rồi đăng nhập lại một lần (để nhận phiên đăng nhập mới).", relogin);
+  if (!hasToken()) askPass("Phiên đăng nhập của bạn chưa có chứng thực để dùng tính năng mời bạn.");
   else load();
 }
 
 async function load() {
   const r = await api("invite", { action: "me" });
   if (!r.ok) {
-    if (r.status === 401) return state(r.err, relogin);
+    if (r.status === 401) return askPass(r.err || "Phiên đăng nhập đã hết hạn.");
     const why = r.offline ? "Không kết nối được máy chủ — kiểm tra mạng rồi thử lại."
       : r.status === 404 ? "Máy chủ chưa có chức năng mời bạn (/api/invite chưa được triển khai)."
       : (r.err || "Không tải được dữ liệu.") + (r.dbg ? " [" + r.dbg + "]" : "") + (r.status ? " (mã " + r.status + ")" : "");
