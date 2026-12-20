@@ -3,8 +3,11 @@
    Không import core.js để messenger/data.js dùng được nhẹ. */
 import { SESSION_KEY, SESSION_KEY_KHTN } from "/js/config.js";
 
+/* Có thể có 2 phiên (trang chính + KHTN). Ưu tiên phiên CÓ token để không bị "mất token" vì phiên kia cũ hơn. */
 function readSession() {
-  try { return JSON.parse(localStorage.getItem(SESSION_KEY_KHTN) || localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { return null; }
+  const get = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+  const a = get(SESSION_KEY_KHTN), b = get(SESSION_KEY);
+  return (a && a.token) ? a : (b && b.token) ? b : (a || b || null);
 }
 export const getToken = () => { const s = readSession(); return (s && s.token) || ""; };
 export const hasToken = () => !!getToken();
