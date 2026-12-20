@@ -15,6 +15,15 @@ return _dataCache[ck];
 
 let session = null;
 let PROFANITY_ON = false;
+/* Lấy token đăng nhập từ /api/login (cần cho Mời bạn, nhận thưởng…). Lỗi/API chưa bật → trả nguyên session, không chặn đăng nhập. */
+async function _withToken(u, p, s) {
+try {
+const m = await import("/js/api.js");
+const r = await m.loginViaApi(u, p);
+if (r.ok && r.token) return Object.assign({}, s, { token: r.token });
+} catch (e) {}
+return s;
+}
 function _syncSession(s) {
 if (s) { saveSession(s); session = s; }
 else { clearSession(); session = null; }
@@ -49,7 +58,7 @@ return;
 });
 } finally { ovOff(); }
 if (!result.committed) throw new Error("Tên đăng nhập đã tồn tại.");
-_syncSession({ key, username: u, name, cls: cls || "" });
+_syncSession(await _withToken(u, p, { key, username: u, name, cls: cls || "" }));
 }
 
 async function doLogin(u, p) {
@@ -57,8 +66,8 @@ const adminEntry = findAdmin(u);
 if (adminEntry) {
 const h = await sha256Hex(p);
 if (h !== adminEntry.passHash) throw new Error("Sai mật khẩu.");
-_syncSession({ key: keyOf(adminEntry.profile.username), username: adminEntry.profile.username,
-name: adminEntry.profile.name, cls: adminEntry.profile.cls, isAdmin: true });
+_syncSession(await _withToken(u, p, { key: keyOf(adminEntry.profile.username), username: adminEntry.profile.username,
+name: adminEntry.profile.name, cls: adminEntry.profile.cls, isAdmin: true }));
 return;
 }
 if (!db) throw new Error("Chưa kết nối được máy chủ.");
@@ -76,7 +85,7 @@ throw new Error("Tài khoản đã bị khóa.");
 }
 const passHash = await sha256Hex(p);
 if (acc.passHash !== passHash) throw new Error("Sai mật khẩu.");
-_syncSession({ key, username: acc.username, name: acc.name, cls: acc.cls || "" });
+_syncSession(await _withToken(u, p, { key, username: acc.username, name: acc.name, cls: acc.cls || "" }));
 }
 
 $("auGo").onclick = async function() {
