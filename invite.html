@@ -37,6 +37,16 @@
 .msg button{margin-top:12px;width:auto;padding:10px 20px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#0f172a;color:#fff;padding:10px 18px;border-radius:12px;font-size:.9rem;font-weight:600;transition:.25s;z-index:20}
 .toast.on{opacity:1;transform:translateX(-50%)}
+.menu{display:flex;gap:6px;margin:0 0 16px;padding:4px;border-radius:14px;background:var(--field)}
+.menu button{flex:1;padding:10px 6px;border:0;border-radius:11px;font-weight:700;font-size:.88rem;cursor:pointer;background:transparent;color:var(--mut)}
+.menu button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.menu b{display:inline-block;min-width:20px;margin-left:4px;padding:1px 6px;border-radius:99px;background:var(--ac);color:#fff;font-size:.72rem}
+.lst{margin:14px 0 0;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--field)}
+.row .av{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;background:linear-gradient(135deg,var(--ac),var(--ac2))}
+.row .tx{min-width:0;flex:1}.row .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .tx small{color:var(--mut)}
+.row .tg{flex:none;font-size:.74rem;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(245,158,11,.15);color:#b45309}.row .tg.ok{background:rgba(22,163,74,.15);color:var(--ok)}
+.empty{text-align:center;padding:16px 8px;color:var(--mut);font-size:.9rem;line-height:1.5}
 @media (max-width:420px){.slots{gap:6px}.slot .nm{display:none}}
 </style>
 </head>
@@ -47,6 +57,11 @@
   <div class="msg" id="state">Đang tải…</div>
 
   <div class="hide" id="content">
+    <div class="menu" id="menu">
+      <button type="button" id="mSent" class="on">🎁 Người đã mời <b id="nSent">0</b></button>
+      <button type="button" id="mGot">💌 Người mời bạn</button>
+    </div>
+    <div id="pSent">
     <div class="hero">
       <div class="big"><span id="cnt">0</span><small>/<span id="max">10</span></small></div>
       <div class="cap">bạn bè đã đăng ký qua link của bạn</div>
@@ -61,10 +76,15 @@
     <div class="full hide" id="fullBox">🎉 Bạn đã mời đủ <span id="max2">10</span> người. Cảm ơn bạn!</div>
 
     <div class="slots" id="slots"></div>
-
-    <div class="note hide" id="byMe"></div>
+    <div class="lst" id="sentList"></div>
 
     <ul class="rules" id="rules"></ul>
+    </div>
+
+    <div class="hide" id="pGot">
+      <div class="lst" id="gotList"></div>
+      <div class="note hide" id="byMe"></div>
+    </div>
   </div>
 
   <p class="alt"><a href="/">← Về trang chủ</a></p>
@@ -95,8 +115,10 @@ async function load() {
   const r = await api("invite", { action: "me" });
   if (!r.ok) {
     if (r.status === 401) return state(r.err, relogin);
-    if (r.fallback) return state("Hệ thống mời bạn bè chưa sẵn sàng. Hãy thử lại sau ít phút.", { label: "Thử lại", fn: load });
-    return state(r.err || "Không tải được dữ liệu.", { label: "Thử lại", fn: load });
+    const why = r.offline ? "Không kết nối được máy chủ — kiểm tra mạng rồi thử lại."
+      : r.status === 404 ? "Máy chủ chưa có chức năng mời bạn (/api/invite chưa được triển khai)."
+      : (r.err || "Không tải được dữ liệu.") + (r.dbg ? " [" + r.dbg + "]" : "") + (r.status ? " (mã " + r.status + ")" : "");
+    return state("Chưa tải được danh sách mời bạn. " + why, { label: "Thử lại", fn: () => { state("Đang tải…"); load(); } });
   }
   render(r);
 }
@@ -123,18 +145,38 @@ function render(r) {
     slots.appendChild(d);
   }
 
-  const by = $("byMe");
+  $("nSent").textContent = r.used;
+  const sl = $("sentList"); sl.textContent = "";
+  r.list.forEach((p) => sl.appendChild(row(p.n || "Bạn", p.at ? "Đăng ký " + new Date(p.at).toLocaleDateString("vi-VN") : "", p.paid ? "+" + r.rewards.inviter + " LDM ✓" : "chờ làm đề", p.paid)));
+  if (!r.list.length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = "Chưa có ai đăng ký qua link của bạn. Gửi link cho bạn bè nhé!"; sl.appendChild(e); }
+
+  const by = $("byMe"), gl = $("gotList"); gl.textContent = ""; by.classList.add("hide");
   if (r.invitedBy) {
-    by.classList.remove("hide"); by.textContent = "";
-    const b = document.createElement("b"); b.textContent = r.invitedBy.name;
-    by.append("🎁 Bạn được ", b, " mời. ", r.invitedBy.paid ? "Bạn đã nhận +" + r.rewards.invitee + " LDM." : "Làm xong đề đầu tiên để nhận +" + r.rewards.invitee + " LDM.");
-  }
+    gl.appendChild(row(r.invitedBy.name || "Bạn bè", "đã mời bạn vào Luyện Đề Master", r.invitedBy.paid ? "+" + r.rewards.invitee + " LDM ✓" : "chờ bạn làm đề", r.invitedBy.paid));
+    if (!r.invitedBy.paid) { by.classList.remove("hide"); by.textContent = "🎁 Làm xong đề đầu tiên để nhận +" + r.rewards.invitee + " LDM."; }
+  } else { const e = document.createElement("div"); e.className = "empty"; e.textContent = "Bạn chưa được ai mời. Chỉ tài khoản đăng ký bằng link mời của bạn bè mới có mục này."; gl.appendChild(e); }
 
   $("rules").innerHTML =
     "<li>Mỗi link chỉ dùng được <b>1 lần</b>. Khi có người đăng ký, link tự đổi sang link mới.</li>" +
     "<li>Khi bạn bè làm xong <b>đề đầu tiên</b>: bạn nhận <b>+" + r.rewards.inviter + " LDM</b>, bạn của bạn nhận <b>+" + r.rewards.invitee + " LDM</b>.</li>" +
     "<li>Mời được tối đa <b>" + r.max + " người</b>.</li>";
 }
+
+function row(name, sub, tag, ok) {
+  const d = document.createElement("div"); d.className = "row";
+  const av = document.createElement("div"); av.className = "av"; av.textContent = (name || "?").trim().charAt(0).toUpperCase();
+  const tx = document.createElement("div"); tx.className = "tx"; const b = document.createElement("b"); b.textContent = name; tx.appendChild(b);
+  if (sub) { const s = document.createElement("small"); s.textContent = sub; tx.appendChild(s); }
+  const tg = document.createElement("span"); tg.className = "tg" + (ok ? " ok" : ""); tg.textContent = tag;
+  d.append(av, tx, tg); return d;
+}
+function tab(got) {
+  $("pSent").classList.toggle("hide", got); $("pGot").classList.toggle("hide", !got);
+  $("mSent").classList.toggle("on", !got); $("mGot").classList.toggle("on", got);
+  try { history.replaceState(null, "", got ? "#duoc-moi" : "#da-moi"); } catch (e) {}
+}
+$("mSent").onclick = () => tab(false); $("mGot").onclick = () => tab(true);
+if (location.hash === "#duoc-moi") tab(true);
 
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); return true; } catch (e) {}

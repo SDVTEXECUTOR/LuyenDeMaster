@@ -27,6 +27,10 @@
       "destination": "/invite.html"
     },
     {
+      "source": "/invites",
+      "destination": "/invite.html"
+    },
+    {
       "source": "/invite/:name/:code",
       "destination": "/join.html"
     },
