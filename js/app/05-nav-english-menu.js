@@ -30,7 +30,7 @@ function syncNav(name) {
 const _goMap = {
   practice: () => switchTab("practice"), leaderboard: () => switchTab("leaderboard"),
   community: () => switchTab("community"), gameplay: () => switchTab("gameplay"), dev: () => switchTab("dev"),
-  noel: () => goFeature("gameplay", "/noel"), rich: () => goFeature("rich", "/richorpool"), shop: () => goFeature("shop", "/shop"), download: () => goFeature("download", "/download"), codes: () => goFeature("codes", "/codes"), messenger: () => goFeature("messenger", "/messenger"), invite: () => goFeature("invite", "/invite"),
+  noel: () => goFeature("gameplay", "/noel"), rich: () => goFeature("rich", "/richorpool"), shop: () => goFeature("shop", "/shop"), download: () => goFeature("download", "/download"), codes: () => goFeature("codes", "/codes"), messenger: () => goFeature("messenger", "/messenger"), invite: () => goFeature("invite", "/invites"),
   profile: () => { location.href = "/profile"; }, news: () => { const n = $("btnNews"); if (n) n.click(); },
   admin: () => { if (isAdminSession()) switchTab("admin"); }, logout: () => $("logout").click()
 };
