@@ -110,7 +110,8 @@ const el = $(pillsId);
 const filters = [
 { id: "all", label: "Tất cả" },
 { id: "english", label: "🇬🇧 Tiếng Anh 9" },
-{ id: "diali", label: "🌍 Địa lí 9" }
+{ id: "diali", label: "🌍 Địa lí 9" },
+{ id: "gdcd", label: "⚖️ GDCD 9" }
 ];
 const isEn = (x) => x === "english" || String(x).startsWith("english_");
 if (String(initial).startsWith("diali")) initial = "diali";
@@ -166,8 +167,8 @@ toDelete.push(ch.key);
 return;
 }
 const _sj = String(v.subject || "");
-const _isDiali = _sj.startsWith("diali"), _isEn = _sj.startsWith("english_");
-if (!_isDiali && !_isEn) return; /* chỉ còn bảng Tiếng Anh + Địa lí */
+const _isDiali = _sj.startsWith("diali"), _isEn = _sj.startsWith("english_"), _isGdcd = _sj === "gdcd";
+if (!_isDiali && !_isEn && !_isGdcd) return; /* bảng Tiếng Anh + Địa lí + GDCD */
 if (filter === "diali") { if (!_isDiali) return; }
 else if (filter !== "all" && _sj !== filter) return;
 const key = (_isDiali ? "diali" : _sj) + "|" + String(v.username || v.name || "").toLowerCase();
