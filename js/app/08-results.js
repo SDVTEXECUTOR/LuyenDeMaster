@@ -76,10 +76,8 @@ recordViolation(session.name, session.username);
 
 // 🪙 NHẬN LDM TRƯỚC — Mọi người (kể cả admin) đều được nhận
 try {
-  const reward = await awardQuizCoins(session.username, sc);
-  if (reward.earned > 0) {
-    await showCollectAnim(reward.earned, sc === 10 ? "perfect" : "quiz", reward.balance);
-  }
+  const subjName = currentSubject === "english" ? "Tiếng Anh" : currentSubject === "diali" ? "Địa lí" : currentSubject === "gdcd" ? "GDCD" : "trắc nghiệm";
+  await awardQuizCoins(session.username, sc, { name: session.name, subject: subjName });
 } catch(e) { console.warn("[reward]", e); }
 
 // 🎁 Mời bạn bè: làm xong đề đầu tiên → máy chủ trả +200 (người được mời) / +300 (người mời). Gọi lặp lại vô hại (chỉ trả 1 lần).
@@ -176,11 +174,6 @@ if (sc < TRIAN_LOW_SCORE_THRESHOLD && !isAdminSession() && !trianAutoTriggered) 
 
 async function saveAndRefresh(res) {
 if (!db) { $("lbResult").innerHTML = '<div class="mut">Chưa kết nối được máy chủ, kết quả chưa được lưu.</div>'; return; }
-if (isAdminSession()) {
-  // ✅ Admin không lưu kết quả vào bảng xếp hạng (nhưng vẫn nhận LDM ở showResults)
-  renderLeaderboard("lbResult", res.subject);
-  return;
-}
 if (PROFANITY_ON && checkProfanity(res.name)) { ovOff(); showToast("Tên chứa từ không phù hợp nên kết quả không được lưu.", true); return; }
 try {
 ovOn("Đang lưu kết quả…");
@@ -198,6 +191,7 @@ $("lbResult").innerHTML = '<div class="mut">Không lưu được kết quả: ' 
 return;
 }
 
+if (window.__lbCache) delete window.__lbCache.results;
 renderLeaderboard("lbResult", res.subject);
 }
 

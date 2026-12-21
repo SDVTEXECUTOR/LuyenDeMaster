@@ -12,6 +12,7 @@ function fillDrawer() {
   $("drAva").textContent = String(session.name || session.username || "?").trim().charAt(0).toUpperCase();
   $("drAdmin").hidden = !isAdminSession();
   refreshNoelNav();
+  import("/js/mailbox.js").then(m => m.refreshMail(session.username)).catch(() => {});
 }
 /* Tab Noel: hiện khi config/noelEnabled không bị tắt (admin luôn thấy). Mặc định BẬT. */
 async function refreshNoelNav() {
@@ -28,6 +29,7 @@ function syncNav(name) {
   if (el) { el.classList.remove("tab-anim"); void el.offsetWidth; el.classList.add("tab-anim"); }
 }
 const _goMap = {
+  mail: () => { if (session) import("/js/mailbox.js").then(m => m.openMail(session.username)); },
   practice: () => switchTab("practice"), leaderboard: () => switchTab("leaderboard"),
   community: () => switchTab("community"), gameplay: () => switchTab("gameplay"), dev: () => switchTab("dev"),
   noel: () => goFeature("gameplay", "/noel"), rich: () => goFeature("rich", "/richorpool"), shop: () => goFeature("shop", "/shop"), download: () => goFeature("download", "/download"), codes: () => goFeature("codes", "/codes"), messenger: () => goFeature("messenger", "/messenger"), invite: () => goFeature("invite", "/invites"),
@@ -51,7 +53,7 @@ function applyTheme(dark) {
 $("drTheme").onclick = () => applyTheme(document.documentElement.getAttribute("data-theme") !== "dark");
 $("drThemeTxt").textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Chế độ sáng" : "Chế độ tối";
 (function mirrorNewsBadge() { const nb = $("newsBadge"); if (!nb) return;
-  const upd = () => { const on = !nb.classList.contains("hide"); $("menuDot").classList.toggle("hide", !on); $("drNewsDot").classList.toggle("hide", !on); };
+  const upd = () => { const on = !nb.classList.contains("hide"); $("menuDot").classList.toggle("hide", !on && !window.__mailUnread); $("drNewsDot").classList.toggle("hide", !on); };
   new MutationObserver(upd).observe(nb, { attributes: true, attributeFilter: ["class"] }); upd(); })();
 
 
@@ -160,7 +162,6 @@ snap.forEach(ch => {
 const v = ch.val();
 if (!v || v.type !== "quiz_result") return;
 if (v.subject === "english") return; /* đề cũ (giữa kì I) đã bỏ */
-if (isAdminUsername(v.username)) return;
 const rawName = v.name || v.username || "";
 if (PROFANITY_ON && checkProfanity(rawName)) {
 toDelete.push(ch.key);
