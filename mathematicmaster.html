@@ -1116,15 +1116,12 @@ async function doSubmit() {
   // Reward
   try {
     if (typeof awardQuizCoins === "function") {
-      const reward = await awardQuizCoins(session.username, score);
-      if (reward.earned > 0) {
-        await showCollectAnim(reward.earned, score === 10 ? "perfect" : "quiz", reward.balance);
-      }
+      await awardQuizCoins(session.username, score, { name: session.name, subject: "Toán" });
     }
   } catch(e) { console.warn("[reward]", e); }
 
   // Save to Firebase
-  if (!isAdmin && db) {
+  if (db) {
     try {
       await set(push(ref(db, "results_math")), {
         type: "quiz_result",
@@ -1273,37 +1270,6 @@ function buildReview() {
 /* ══════════════════════════════════════════════════════════════════════
    COLLECT ANIM (LDM reward)
    ══════════════════════════════════════════════════════════════════════ */
-function showCollectAnim(amount, reason, balance) {
-  return new Promise((resolve) => {
-    const old = document.getElementById("collectOverlay");
-    if (old) old.remove();
-    const overlay = document.createElement("div");
-    overlay.id = "collectOverlay";
-    overlay.style.cssText = "position:fixed;inset:0;z-index:5000;background:#000;opacity:0;transition:opacity .25s";
-    const iframe = document.createElement("iframe");
-    iframe.src = "/cutscene/hieuungcollect.html?" + new URLSearchParams({
-      amount: String(amount),
-      reason: String(reason || "quiz"),
-      balance: String(balance || 0)
-    }).toString();
-    iframe.style.cssText = "width:100%;height:100%;border:0";
-    iframe.setAttribute("allow", "autoplay");
-    overlay.appendChild(iframe);
-    document.body.appendChild(overlay);
-    requestAnimationFrame(() => { overlay.style.opacity = "1"; });
-    const cleanup = () => {
-      window.removeEventListener("message", handler);
-      overlay.style.opacity = "0";
-      setTimeout(() => { overlay.remove(); resolve(); }, 250);
-    };
-    const handler = (e) => {
-      if (e.origin !== location.origin) return;
-      if (e.data && e.data.type === "collect:done") cleanup();
-    };
-    window.addEventListener("message", handler);
-    setTimeout(() => { if (document.getElementById("collectOverlay")) cleanup(); }, 6000);
-  });
-}
 
 /* ══════════════════════════════════════════════════════════════════════
    START EXAM

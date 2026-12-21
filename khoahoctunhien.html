@@ -265,40 +265,6 @@ let db = null;
 try { db = getDatabase(initializeApp(firebaseConfig)); } catch (e) { console.warn("Firebase init error:", e); }
 
 /* 🎬 HIỆU ỨNG NHẬN THƯỞNG */
-function showCollectAnim(amount, reason, balance) {
-  return new Promise((resolve) => {
-    const existing = document.getElementById("collectOverlay");
-    if (existing) existing.remove();
-
-    const overlay = document.createElement("div");
-    overlay.id = "collectOverlay";
-    overlay.style.cssText = "position:fixed;inset:0;z-index:5000;background:#000;opacity:0;transition:opacity 0.25s ease;";
-
-    const iframe = document.createElement("iframe");
-    const qs = new URLSearchParams({ amount: String(amount), reason: String(reason || "quiz"), balance: String(balance || 0) });
-    iframe.src = "/cutscene/hieuungcollect.html?" + qs.toString();
-    iframe.style.cssText = "width:100%;height:100%;border:0;background:transparent;display:block;";
-    iframe.setAttribute("allow", "autoplay");
-    iframe.setAttribute("scrolling", "no");
-
-    overlay.appendChild(iframe);
-    document.body.appendChild(overlay);
-    requestAnimationFrame(() => { overlay.style.opacity = "1"; });
-
-    const cleanup = () => {
-      window.removeEventListener("message", handler);
-      overlay.style.opacity = "0";
-      setTimeout(() => { overlay.remove(); resolve(); }, 250);
-    };
-    const handler = (e) => {
-      if (e.origin !== window.location.origin) return;
-      if (e.data && e.data.type === "collect:done") cleanup();
-    };
-    window.addEventListener("message", handler);
-
-    setTimeout(() => { if (document.getElementById("collectOverlay")) cleanup(); }, 6000);
-  });
-}
 
 /* Câu hỏi nằm ở /js/data/khoahoctunhien.js */
 const QUESTIONS = KHTN.questions.map(([q, options, ans, explain], i) => ({ id: i + 1, q, options, answer: ans[0], explain }));
@@ -447,10 +413,7 @@ saveState();
 // 🪙 NHẬN LDM TRƯỚC — Mọi người (kể cả admin) đều được nhận
 const r = calc();
 try {
-  const reward = await awardQuizCoins(session.username, r.score);
-  if (reward.earned > 0) {
-    await showCollectAnim(reward.earned, r.score === 10 ? "perfect" : "quiz", reward.balance);
-  }
+  await awardQuizCoins(session.username, r.score, { name: session.name, subject: "Khoa học tự nhiên" });
 } catch(e) { console.warn("[reward]", e); }
 
 showResult(!!flagged);
