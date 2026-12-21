@@ -775,7 +775,7 @@ const TOWER_PER_FLOOR      = 3;
 /**
  * Cộng LDM khi hoàn thành quiz (Admin cũng nhận)
  */
-export async function awardQuizCoins(username, score) {
+export async function awardQuizCoins(username, score, info = {}) {
   if (!db || !username) return { earned: 0, balance: 0 };
 
   const sc = Number(score) || 0;
@@ -786,11 +786,44 @@ export async function awardQuizCoins(username, score) {
 
   try {
     const newBal = await addCoins(username, earned, "quiz", "Điểm " + sc + "/10");
+    if (newBal > 0) await sendMail(username, "🎁 Phần thưởng làm bài",
+      "Hello " + (info.name || username) + "!\nChúng tôi thấy bạn vừa làm bài " + (info.subject || "trắc nghiệm")
+      + " và đạt " + String(sc).replace(".", ",") + "/10 điểm.\nGửi tặng bạn " + earned + " LDM (đã cộng vào tài khoản).\nBy LuyenDeMaster!");
     return { earned, balance: newBal };
   } catch (e) {
     console.warn("[reward] awardQuizCoins:", e);
     return { earned: 0, balance: 0 };
   }
+}
+
+/* 📬 HÒM THƯ — profiles/<key>/mail/<id> = {title, body, at, read}. Giữ tối đa 30 thư mới nhất. */
+const MAIL_MAX = 30;
+
+export async function getMail(username) {
+  if (!db || !username) return [];
+  try {
+    const snap = await get(ref(db, `profiles/${keyOf(username)}/mail`));
+    const v = snap.exists() ? snap.val() : {};
+    return Object.entries(v).map(([id, m]) => ({ ...m, id })).sort((a, b) => b.at - a.at);
+  } catch (e) { return []; }
+}
+
+export async function sendMail(username, title, body) {
+  if (!db || !username) return false;
+  try {
+    const base = `profiles/${keyOf(username)}/mail`;
+    await push(ref(db, base), { title, body, at: Date.now(), read: false });
+    const old = (await getMail(username)).slice(MAIL_MAX);
+    await Promise.all(old.map((m) => set(ref(db, `${base}/${m.id}`), null)));
+    return true;
+  } catch (e) { console.warn("[mail]", e); return false; }
+}
+
+export async function markMailRead(username, ids) {
+  if (!db || !username) return;
+  try {
+    await Promise.all(ids.map((id) => set(ref(db, `profiles/${keyOf(username)}/mail/${id}/read`), true)));
+  } catch (e) {}
 }
 
 /**
