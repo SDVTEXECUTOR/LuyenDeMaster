@@ -172,4 +172,7 @@ async function run() {
   }, () => { /* lỗi đọc => không khóa */ });
 }
 
-if (!window.__LDM_NO_LOCK_AUTORUN) run();
+if (!window.__LDM_NO_LOCK_AUTORUN) {
+  run();
+  import("/js/terms.js").catch(() => {});   // bảng điều khoản mới (New Rules)
+}
