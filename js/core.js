@@ -729,17 +729,18 @@ export function nextDaily(cur, today, yesterday) {
 /* Trạng thái để vẽ bảng 7 ô: day = ô đã đạt hôm nay (0 nếu chuỗi đã đứt), nextDay = ô sẽ nhận lần điểm danh kế tiếp */
 export async function getDailyStatus(username) {
   const today = vnDay(), yesterday = vnDay(Date.now() - 86400e3);
+  const off = !(await (await import("/js/settings.js")).getSettings()).daily;
   let cur = null;
   if (db && username) { try { const snap = await get(ref(db, `profiles/${keyOf(username)}/loginStreak`)); cur = snap.exists() ? snap.val() : null; } catch (e) {} }
   const claimedToday = !!cur && cur.last === today, alive = claimedToday || (!!cur && cur.last === yesterday);
   const L = DAILY_STREAK_REWARDS.length, day = alive ? Math.min(L, Math.max(1, Number(cur.day) || 1)) : 0;
   const nextDay = claimedToday ? (day >= L ? 1 : day + 1) : (alive ? (day >= L ? 1 : day + 1) : 1);
-  return { claimedToday, alive, n: alive ? (Number(cur.n) || 0) : 0, day, nextDay, best: Math.max(Number(cur && cur.best) || 0, alive ? Number(cur.n) || 0 : 0), rewards: DAILY_STREAK_REWARDS };
+  return { off, claimedToday, alive, n: alive ? (Number(cur.n) || 0) : 0, day, nextDay, best: Math.max(Number(cur && cur.best) || 0, alive ? Number(cur.n) || 0 : 0), rewards: DAILY_STREAK_REWARDS };
 }
 
 /* Điểm danh hôm nay. Trả {claimed:false} nếu đã nhận rồi, hoặc {claimed:true, day, n, amount}. Chạy trong transaction nên mở 2 tab cũng chỉ nhận 1 lần. */
 export async function claimDailyStreak(username) {
-  if (!db || !username) return { claimed: false };
+  if (!db || !username || !(await (await import("/js/settings.js")).getSettings()).daily) return { claimed: false };
   await ensureProfile(username);
   try {
     const k = keyOf(username), today = vnDay(), yesterday = vnDay(Date.now() - 86400e3);
@@ -781,19 +782,30 @@ export async function awardQuizCoins(username, score, info = {}) {
   const sc = Number(score) || 0;
   if (sc < 0) return { earned: 0, balance: 0 };
 
-  let earned = QUIZ_BASE_REWARD;
-  if (sc === 10) earned += QUIZ_PERFECT_BONUS;
-
   try {
-    const newBal = await addCoins(username, earned, "quiz", "Điểm " + sc + "/10");
-    if (newBal > 0) await sendMail(username, "🎁 Phần thưởng làm bài",
+    const m = await import("/js/api.js");
+    if (!m.hasToken()) { rewardNote("Hãy đăng xuất rồi đăng nhập lại để nhận thưởng làm bài."); return { earned: 0, balance: 0 }; }
+    const r = await m.api("xu", { action: "quiz", score: sc });
+    if (!r.ok) { rewardNote("Chưa cộng được thưởng: " + r.err); return { earned: 0, balance: 0 }; }
+    if (!r.earned) { rewardNote(r.reason); return { earned: 0, balance: 0 }; }
+    rewardNote("+" + r.earned + " LDM · hôm nay đã nhận " + r.used + "/" + r.cap + " lần");
+    await sendMail(username, "🎁 Phần thưởng làm bài",
       "Hello " + (info.name || username) + "!\nChúng tôi thấy bạn vừa làm bài " + (info.subject || "trắc nghiệm")
-      + " và đạt " + String(sc).replace(".", ",") + "/10 điểm.\nGửi tặng bạn " + earned + " LDM (đã cộng vào tài khoản).\nBy LuyenDeMaster!");
-    return { earned, balance: newBal };
+      + " và đạt " + String(sc).replace(".", ",") + "/10 điểm.\nGửi tặng bạn " + r.earned + " LDM (đã cộng vào tài khoản).\nBy LuyenDeMaster!");
+    return { earned: r.earned, balance: r.balance };
   } catch (e) {
     console.warn("[reward] awardQuizCoins:", e);
     return { earned: 0, balance: 0 };
   }
+}
+
+function rewardNote(text) {
+  if (typeof document === "undefined" || !text) return;
+  const d = document.createElement("div");
+  d.textContent = "🪙 " + text;
+  d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));z-index:9500;max-width:90vw;padding:10px 16px;border-radius:12px;background:#1e293b;color:#fff;font:600 .9rem system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3)";
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 5000);
 }
 
 /* 📬 HÒM THƯ — profiles/<key>/mail/<id> = {title, body, at, read}. Giữ tối đa 30 thư mới nhất. */
