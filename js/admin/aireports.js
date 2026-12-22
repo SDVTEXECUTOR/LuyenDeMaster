@@ -16,7 +16,7 @@ export function initAiReports(c) {
     const r = await api("admin", { action: "reports_list" });
     if (!r.ok) { box.textContent = "Không đọc được: " + r.err; return; }
     box.innerHTML = r.reports.length ? r.reports.map((x) => `<div style="padding:12px 0;border-bottom:1px solid var(--ln)">
-      <div><b>${esc(x.name)}</b> <span class="mut">@${esc(x.username)} · ${esc(KIND[x.kind] || x.kind)} · ${Number(x.count) || 1} lần gửi · ${fmtDate(x.at)}</span></div>
+      <div><b>${esc(x.name)}</b> <span class="mut">@${esc(x.username)} · ${esc(KIND[x.kind] || x.kind)} · ${Number(x.count) || 1} lần gửi · ${fmtDate(x.at)}${x.unverified ? " · ⚠️ gửi dự phòng, chưa xác thực" : ""}</span></div>
       <details style="margin:6px 0"><summary>Xem đoạn chat</summary>${(x.messages || []).map((m) => `<p style="margin:8px 0;white-space:pre-wrap;word-break:break-word"><b>Học sinh:</b> ${esc(m.q)}<br><span class="mut"><b>Masta:</b> ${esc(m.a)}</span></p>`).join("")}</details>
       <div style="display:flex;gap:8px;flex-wrap:wrap" data-key="${esc(x.key)}" data-name="${esc(x.username)}">
         <button class="sm" data-ai="ban">🚫 Ban</button><button class="sm danger" data-ai="delete">🗑️ Xoá tài khoản</button><button class="sm g" data-ai="dismiss">Bỏ qua</button>

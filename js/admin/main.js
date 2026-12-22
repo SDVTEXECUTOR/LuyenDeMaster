@@ -3,6 +3,7 @@ import { initLedger } from "/js/admin/ledger.js";
 import { initInvites } from "/js/admin/invites.js";
 import { initTerms } from "/js/admin/terms.js";
 import { initAiReports } from "/js/admin/aireports.js";
+import { initSettings } from "/js/admin/settings.js";
 import { api } from "/js/api.js";
 
 function showFatalError(msg) {
@@ -965,7 +966,7 @@ $("slToggle").onclick = async () => {
 /* ═══ 🧭 ĐIỀU HƯỚNG ═══ */
 const _panel = $("panel");
 function goSec(n) {
-  if (!["tong","khoa","nghi","noidung","hocsinh","kinhte","giaodich"].includes(n)) n = "tong";
+  if (!["tong","khoa","nghi","noidung","hocsinh","kinhte","giaodich","caidat"].includes(n)) n = "tong";
   _panel.dataset.active = n;
   document.querySelectorAll("#admNav .nv").forEach(b => b.classList.toggle("active", b.dataset.go === n));
   try { history.replaceState(null, "", "#" + n); } catch (e) {}
@@ -1164,6 +1165,7 @@ const ledger = initLedger(_ctx);
 const invites = initInvites(Object.assign({}, _ctx));
 initTerms(_ctx);
 initAiReports(Object.assign({ reload: () => loadData() }, _ctx));
+initSettings(_ctx);
 const loadXuCodes = xuCodes.load, loadLedger = ledger.load, loadInvites = invites.load;
 
 /* ═══ REFRESH ALL ═══ */
