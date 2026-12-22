@@ -5,17 +5,11 @@
    - Giữ MAX_CHATS cuộc trò chuyện gần nhất cho mỗi tài khoản (localStorage, chỉ trên máy đang dùng); cũ nhất tự xoá.
    - "Mình muốn đến shop" → tự chuyển trang; hỏi code quà → trả lời sẵn. Hai việc này không tốn LDM.
    - Đang làm bài thì bong bóng tự ẩn (tránh hỏi đáp án khi thi lấy LDM / xếp hạng).
-   - ⚠️ KEY nằm ở phía trình duyệt nên ai xem mã nguồn cũng lấy được. Đổi key: sửa dòng API_KEY. */
+   - ⚠️ Key Gemini do admin nhập ở Admin → Cài đặt, gọi qua /api/ai. Chưa có key thì Masta tự ẩn. */
 (function () {
   "use strict";
   if (window.Lukari) return;
 
-  var API_KEY = "AQ.Ab8RN6JTMqXY0raGPnjxYShoaPDt_HlFcKRH7peGIgShoN5_Tw";
-  var MODEL = "gemini-3.5-flash-lite";
-  var SYSTEM = "Bạn là Masta AI, trợ lý học tập cho học sinh lớp 9 ở Việt Nam. Thân thiện, xưng \"mình\", gọi học sinh là \"bạn\". Trả lời tiếng Việt, đúng điều được hỏi, ngắn gọn dễ hiểu. Không dùng LaTeX, viết công thức bằng ký tự thường (x^2, √, phân số dạng a/b). Khi giải thích câu sai: chỉ ra vì sao đáp án đúng là đúng, vì sao lựa chọn của bạn ấy sai, rồi cho một mẹo nhớ. Nếu thấy đáp án trong đề có vẻ sai thì nói rõ. Không chắc thì nói là chưa chắc. Từ chối nội dung nguy hại hoặc không phù hợp với lứa tuổi. Không bao giờ đưa hay đoán mã quà tặng (giftcode) của web, bảo bạn ấy xem thông báo. Code đặt trong khối ``` ghi đúng tên ngôn ngữ."
-    + " Nếu tin mới nhất của bạn ấy đòi hoặc thúc giục nội dung khiêu dâm 18+, cá cược cờ bạc, hoặc cách lừa đảo người khác: từ chối ngắn gọn, và dòng đầu tiên chỉ ghi đúng một thẻ [[CANHBAO:18+]], [[CANHBAO:CACUOC]] hoặc [[CANHBAO:LUADAO]]."
-    + " KHÔNG gắn thẻ khi hỏi kiến thức trong bài học, sức khoẻ, giới tính, tác hại hay cách phòng tránh, hoặc khi bạn ấy đang bị lừa, bị quấy rối và cần giúp."
-    + " Nếu bạn ấy đang gặp nguy hiểm, bị quấy rối hoặc muốn tự làm đau mình: quan tâm, khuyên nói ngay với người lớn tin cậy hoặc gọi 111.";
   var PRICE = 10;
   var GREETING = "Chào bạn, mình là Masta ✨ Bạn muốn hỏi gì nào? Làm xong đề, bạn bấm vào câu sai là mình giải thích cho.";
   var MODEL_NAME = "Gemini 3.5 Flash-Lite";
@@ -405,6 +399,7 @@
 
   /* gắn nút vào mọi thẻ câu sai, kể cả thẻ được vẽ sau này */
   function decorate() {
+    if (ui.off) return;
     document.querySelectorAll(WRONG).forEach(function (card) {
       if (card.querySelector(":scope > .lk-ask")) return;
       var b = el("button", { type: "button", class: "lk-ask" }, "✨ Hỏi Masta câu này (−" + PRICE + " LDM)");
@@ -475,18 +470,10 @@
       }
     } catch (e) { err = "Chưa trừ được LDM, kiểm tra mạng rồi thử lại."; }
     if (paid) try {
-      var r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent", {
-        method: "POST", signal: ctl.signal,
-        headers: { "content-type": "application/json", "x-goog-api-key": API_KEY },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents: hist.slice(-6).concat({ role: "user", parts: [{ text: msg }] }) })
-      });
-      var j = await r.json().catch(function () { return {}; });
-      var parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
-      reply = parts.map(function (p) { return p.thought ? "" : p.text || ""; }).join("").trim();
-      if (!r.ok) {
-        console.warn("[lukari]", r.status, j.error && j.error.message);
-        err = r.status === 429 ? "Nhiều bạn đang hỏi quá, đợi một phút rồi thử lại nhé." : "Masta đang trục trặc (lỗi " + r.status + "). Bạn báo admin giúp nhé.";
-      } else if (!reply) err = "Masta chưa trả lời được, thử lại nhé.";
+      var m = await import("/js/api.js");
+      var r = await m.api("ai", { contents: hist.slice(-6).concat({ role: "user", parts: [{ text: msg }] }) });
+      if (!r.ok) err = r.err || "Masta đang trục trặc.";
+      else { reply = r.reply || ""; if (!reply) err = "Masta chưa trả lời được, thử lại nhé."; }
     } catch (e) { err = "Không kết nối được. Kiểm tra mạng rồi thử lại."; }
     clearTimeout(timer);
     if (paid && err) await (source === "turns" ? move(w, 1, w.turns) : move(w, PRICE)).catch(function (e) { console.warn("[lukari] hoàn lại lỗi", e); });
@@ -552,7 +539,7 @@
     ui.box.hidden = true;
     document.body.append(ui.fab, ui.box);
     import("/js/settings.js").then(function (m) { return m.getSettings(); }).then(function (s) {
-      if (!s.masta) { open = false; ui.fab.remove(); ui.box.remove(); fit(); }
+      if (!s.masta || !s.aiReady) { ui.off = true; open = false; document.querySelectorAll("button.lk-ask").forEach(function (b) { b.remove(); }); ui.fab.remove(); ui.box.remove(); fit(); }
     }).catch(function () {});
     ui.fab.onclick = function () { show(true); };
     close.onclick = function () { show(false); };
