@@ -444,11 +444,13 @@ const b = e.target.closest("button"); if (!b) return;
 $("rv").classList.remove("hide"); $("btnReview").textContent = "Ẩn bài xem lại";
 const t = $("rv-" + b.dataset.i); if (t) t.scrollIntoView({behavior:"smooth", block:"center"});
 };
+/* câu có "thông tin cần thiết": gửi kèm cho Lukari */
+function lkCtx(refId){ const r = refId && QUESTIONS.find(x => x.id === refId); return r ? ' data-lk-ctx="'+esc([r.q].concat(r.options).join(" | "))+'"' : ""; }
 function buildReview(){
 $("rv").innerHTML = S.order.map((qi, i) => {
 const q = QUESTIONS[qi], a = S.ans[qi], ok = a === q.answer;
 const st = ok ? "Đúng" : (a < 0 ? "Chưa làm" : "Sai");
-let h = '<div class="card rv '+(ok?'ok':'bad')+'" id="rv-'+i+'"><span style="color:var(--'+(ok?'ok':'bad')+');font-weight:700">Câu '+(i+1)+' · '+st+'</span>';
+let h = '<div class="card rv '+(ok?'ok':'bad')+'" id="rv-'+i+'"'+lkCtx(q.refId)+'><span style="color:var(--'+(ok?'ok':'bad')+');font-weight:700">Câu '+(i+1)+' · '+st+'</span>';
 if (q.refId) h += '<button class="ctx-btn" type="button" data-ref="'+q.refId+'">📌 Thông tin cần thiết</button>';
 h += '<div class="q">'+esc(q.q)+'</div>';
 S.perm[qi].forEach((oi, k) => {
@@ -728,5 +730,6 @@ R.init({ blocking: true, autoShowLock: true });
 R.track("khtn");
 addEventListener("ldm:submitted", () => { R.track(null); setTimeout(() => R.safePoint(), 1500); });
 </script>
+<script src="/js/lukari.js" defer></script>
 </body>
 </html>

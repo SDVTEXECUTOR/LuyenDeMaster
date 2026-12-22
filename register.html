@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Đăng ký · Luyện Đề Master</title>
 <link rel="stylesheet" href="/css/auth.css">
+<style>.agree{display:flex;gap:10px;align-items:center;margin:4px 0 14px;font-size:.9rem;cursor:pointer}.agree input{width:19px;height:19px;margin:0;flex:none}.agree a{color:var(--ac);font-weight:700}</style>
 </head>
 <body>
 <main class="box hide" id="box">
@@ -20,6 +21,7 @@
   <label class="f"><span>Mật khẩu (từ 6 ký tự)</span><div class="in"><i>🔒</i><input id="p" type="password" autocomplete="new-password" placeholder="Tạo mật khẩu"><button class="eye" type="button" tabindex="-1">👁</button></div><div class="meter"><b id="mt"></b></div></label>
   <label class="f"><span>Nhập lại mật khẩu</span><div class="in"><i>🔁</i><input id="p2" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu"><button class="eye" type="button" tabindex="-1">👁</button></div></label>
   <div class="err" id="err"></div>
+  <label class="agree"><input type="checkbox" id="agree"><span>Khi tick vào ô này, tức là bạn đã đồng ý và chấp thuận <a href="/dieukhoan">Điều luật LDM</a> mà web liệt kê</span></label>
   <button class="main" id="go">Đăng ký</button>
   <p class="alt">Đã có tài khoản? <a href="/login">Đăng nhập</a></p>
 </main>
@@ -43,6 +45,8 @@ import { ref, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/
 import { $, go, sha256Hex, redirectIfLoggedIn, bindEyes, busy } from "/js/auth-common.js";
 import { loginViaApi, apiPublic } from "/js/api.js";
 import { loadRef, clearRef, parseCodeInput } from "/js/invite-ref.js";
+import { markAccepted } from "/js/terms.js";
+import { get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 /* Bật = BẮT BUỘC có mã mời hoặc mã đăng ký của admin mới tạo được tài khoản (kiểm tra thật ở api/invite.js).
    Đặt false để mở lại đăng ký tự do (khi đó chỉ còn nút "Khóa đăng ký" của admin). */
@@ -122,6 +126,7 @@ async function register() {
   if (!name || !u || !p) throw new Error("Vui lòng nhập đầy đủ họ tên, tên đăng nhập và mật khẩu.");
   if (p.length < 6) throw new Error("Mật khẩu cần tối thiểu 6 ký tự.");
   if (p !== p2) throw new Error("Hai mật khẩu không khớp.");
+  if (!$("agree").checked) throw new Error("Bạn cần tick đồng ý Điều luật LDM để tạo tài khoản.");
   if (!db) throw new Error("Chưa kết nối được máy chủ.");
   if (findAdmin(u)) throw new Error("Tên đăng nhập đã tồn tại.");
   if (profanityOn && (checkProfanity(u) || checkProfanity(name)))
@@ -161,7 +166,11 @@ async function register() {
 
 async function submit() {
   $("err").textContent = ""; busy($("go"), true);
-  try { await register(); go(); }
+  try {
+    await register();
+    try { markAccepted($("u").value.trim(), ((await get(ref(db, "config/terms/v"))).val()) || 0); } catch (e) {}
+    go();
+  }
   catch (e) { $("err").textContent = e.message; busy($("go"), false, "Đăng ký"); }
 }
 $("go").onclick = submit;

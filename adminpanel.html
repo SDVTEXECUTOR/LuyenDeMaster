@@ -630,6 +630,13 @@ body{font-feature-settings:"cv11","ss01"}
   </div>
 
   <div class="card" data-sec="noidung">
+    <h2 style="margin-bottom:4px">📜 Điều khoản · New Rules</h2>
+    <div class="mut" id="tmStatus">Đang tải…</div>
+    <textarea id="tmNote" maxlength="600" rows="3" style="width:100%;margin:10px 0;padding:10px;border-radius:10px;border:1.5px solid var(--ln);background:transparent;color:inherit;font:inherit" placeholder="Có gì mới? (hiện ở đầu bảng điều khoản)"></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="tmPublish">📜 New Rules</button><button class="g" type="button" id="tmPreview">Xem trước</button></div>
+  </div>
+
+  <div class="card" data-sec="noidung">
     <div class="top" style="margin-bottom:12px">
       <div style="flex:1;min-width:0">
         <h2 style="margin-bottom:4px">📢 Tin tức & Thông báo</h2>
@@ -722,6 +729,11 @@ body{font-feature-settings:"cv11","ss01"}
     <div id="invSummary"><div class="skel"></div></div>
     <h3 style="margin:16px 0 4px;font-size:.95rem">Nhật ký (300 lượt gần nhất)</h3>
     <div class="lg-wrap"><table class="lg-tb"><thead><tr><th>Thời gian</th><th>Người mời</th><th>Người được mời</th><th>Thưởng</th><th>Trả lúc</th></tr></thead><tbody id="invBody"><tr><td colspan="5" class="mut">Đang tải…</td></tr></tbody></table></div>
+  </div>
+
+  <div class="card" data-sec="hocsinh" id="aiCard">
+    <div class="top" style="margin-bottom:8px"><h2>🤖 Masta báo cáo</h2><button class="g sm" type="button" id="aiReload">🔄</button></div>
+    <div id="aiReports" class="mut">Đang tải…</div>
   </div>
 
   <div class="card" data-sec="hocsinh" id="msgrCard">
