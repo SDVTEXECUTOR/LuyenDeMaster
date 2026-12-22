@@ -5,6 +5,7 @@
    terms_publish     {note}                            New Rules: bắt học sinh đồng ý điều khoản lại
    reports_list / report_dismiss {key}                 đoạn chat Masta gửi lên
    ban {key} · delete_account {key}                    khoá / xoá sạch 1 tài khoản */
+import crypto from "node:crypto";
 import { handler, httpErr, authenticate, val, keyOf } from "./_lib.js";
 import { purgeAccount } from "./_purge.js";
 import { ADMIN_LIST } from "../js/config.js";
@@ -48,17 +49,64 @@ export default handler(async (req, body, db) => {
       const tr = await db.ref("config/terms").transaction((c) => ({ v: (Number(c && c.v) || 0) + 1, at: Date.now(), note }));
       return { v: tr.snapshot.val().v };
     }
+    case "settings_set": {
+      if (!["requireCode", "quizReward", "daily", "masta"].includes(body.key)) throw httpErr(400, "Cài đặt không hợp lệ.");
+      await db.ref("config/settings/" + body.key).set(body.value === true);
+      return {};
+    }
+    case "plus_create": {
+      const code = "PLUS-" + crypto.randomBytes(5).toString("hex").toUpperCase();
+      const forUser = String(body.forUser || "").trim() ? keyOf(body.forUser) : null;
+      if (forUser && !(await val(db, "accounts/" + forUser))) throw httpErr(404, "Không có tài khoản này.");
+      await db.ref("plusCodes/" + code).set({ forUser, createdAt: Date.now() });
+      return { code };
+    }
+    case "plus_list": return { codes: Object.entries((await val(db, "plusCodes")) || {}).map(([code, v]) => Object.assign({ code }, v)).sort((a, b) => b.createdAt - a.createdAt) };
+    case "plus_delete": {   /* xoá code; nếu đã dùng thì thu hồi luôn Plus */
+      const code = String(body.code || "");
+      if (!/^PLUS-[A-F0-9]{10}$/.test(code)) throw httpErr(400, "Code không hợp lệ.");
+      const c = await val(db, "plusCodes/" + code);
+      if (c && c.usedBy) await db.ref("config/plus/" + c.usedBy).remove();
+      await db.ref("plusCodes/" + code).remove();
+      return {};
+    }
+    case "aikey_status": {
+      const k = await val(db, "secrets/geminiKey");
+      return { last4: k ? String(k).slice(-4) : "" };
+    }
+    case "aikey_set": {   /* để trống = xoá key, Masta tự ẩn */
+      const k = String(body.key || "").trim();
+      if (k) {
+        const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite", { headers: { "x-goog-api-key": k }, signal: AbortSignal.timeout(15000) });
+        if (!r.ok) throw httpErr(400, "Key không dùng được (Google trả lỗi " + r.status + ").");
+        await db.ref("secrets/geminiKey").set(k);
+      } else await db.ref("secrets/geminiKey").remove();
+      await db.ref("config/settings/aiReady").set(!!k);
+      return { last4: k.slice(-4) };
+    }
     case "reports_list": {
-      const all = (await val(db, "aiReports")) || {};
+      const all = Object.assign({}, (await val(db, "aiReports")) || {});
+      /* hộp thư dự phòng: học sinh tự ghi nên chưa được máy chủ xác thực */
+      for (const [key, v] of Object.entries((await val(db, "aiInbox")) || {})) {
+        if (all[key] && (all[key].at || 0) >= (v.at || 0)) continue;
+        const acc = await val(db, "accounts/" + key);
+        all[key] = { username: String((acc && acc.username) || key), name: String((acc && acc.name) || key), kind: String(v.kind || ""), at: Number(v.at) || 0, count: 1, unverified: true,
+          messages: Object.values(v.messages || {}).slice(-10).map((m) => ({ q: String((m && m.q) || "").slice(0, 500), a: String((m && m.a) || "").slice(0, 500) })) };
+      }
       return { reports: Object.entries(all).map(([key, v]) => Object.assign({ key }, v)).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 100) };
     }
-    case "report_dismiss": await db.ref("aiReports/" + target(body.key)).remove(); return {};
+    case "report_dismiss": {
+      const key = String(body.key || "");   /* bỏ qua được cả báo cáo thử của admin */
+      if (!key || key.length > 120 || /[.#$\[\]\/]/.test(key)) throw httpErr(400, "Thiếu người dùng.");
+      await db.ref("aiReports/" + key).remove(); await db.ref("aiInbox/" + key).remove();
+      return {};
+    }
     case "ban": {
       const key = target(body.key), acc = await val(db, "accounts/" + key);
       if (!acc) throw httpErr(404, "Không còn tài khoản này.");
       await db.ref("bans/" + encodeURIComponent(String(acc.username).toLowerCase()))
         .transaction((c) => ({ isBanned: true, violations: (Number(c && c.violations) || 0) + 1, timestamp: Date.now() }));
-      await db.ref("aiReports/" + key).remove();
+      await db.ref("aiReports/" + key).remove(); await db.ref("aiInbox/" + key).remove();
       return {};
     }
     case "delete_account": return purgeAccount(db, target(body.key));

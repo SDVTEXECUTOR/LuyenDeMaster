@@ -5,7 +5,7 @@
    Mọi lần cộng Xu đều chạy ở đây bằng quyền admin của Firebase; trình duyệt không còn được tự cộng. */
 /* LƯU Ý transaction Firebase: lần chạy đầu hàm cập nhật có thể nhận null (chưa có cache); trả undefined khi đó sẽ HUỶ NGAY không hỏi máy chủ,
    và hàm có thể chạy lại với dữ liệu thật → mọi cờ phải đặt lại ở đầu mỗi lần chạy, "không đổi" thì trả lại đúng `cur`. */
-import { handler, httpErr, authenticate, val, pairId, dayVN, dayStartVN, dayOffsetVN, giveXu, frozenOf, blockedGain, FROZEN_MSG } from "./_lib.js";
+import { handler, httpErr, authenticate, val, pairId, dayVN, dayStartVN, dayOffsetVN, giveXu, logTx, frozenOf, blockedGain, FROZEN_MSG } from "./_lib.js";
 
 const GIFT_COINS = 5, GIFT_MAX = 20, MAX_CODE_COINS = 500, CH_WIN = 10, CH_TIE = 3, TTL = 24 * 3600e3;
 const CH_DAY_CAP = 10;                              // tối đa 10 lần nhận thưởng thách đấu / người / ngày
@@ -111,9 +111,55 @@ async function challenge(db, m, body) {
   return { out: { res: out.res, a: out.a, b: out.b }, capped: !allowed[m.key] };
 }
 
+/* 🪙 Thưởng làm bài: từ QUIZ_MIN điểm, tối đa QUIZ_DAY_CAP lần / ngày (giờ VN). Bộ đếm ở rewardCaps/ nên trình duyệt không sửa được. */
+const QUIZ_MIN = 2, QUIZ_DAY_CAP = 35;
+const quizUsed = (c, day) => (c && c.day === day ? Number(c.n) || 0 : 0);
+async function quizStatus(db, m) {
+  return { used: quizUsed(await val(db, "rewardCaps/quiz/" + m.key), dayVN()), cap: QUIZ_DAY_CAP };
+}
+async function quiz(db, m, body) {
+  const score = Number(body.score);
+  if (!(score >= 0 && score <= 10)) throw httpErr(400, "Điểm không hợp lệ.");
+  if (score < QUIZ_MIN) return { earned: 0, reason: "Cần từ " + QUIZ_MIN + " điểm mới được thưởng LDM." };
+  if ((await frozenOf(db, m.key)).reward) return { earned: 0, reason: FROZEN_MSG };
+  if ((await val(db, "config/settings/quizReward")) === false) return { earned: 0, reason: "Thưởng làm bài đang tạm tắt." };
+  const day = dayVN(); let ok = false, used = 0;
+  await db.ref("rewardCaps/quiz/" + m.key).transaction((c) => {
+    used = quizUsed(c, day); ok = used < QUIZ_DAY_CAP;
+    if (ok) used++;
+    return { day, n: used };
+  });
+  if (!ok) return { earned: 0, used, cap: QUIZ_DAY_CAP, reason: "Hôm nay bạn đã nhận đủ " + QUIZ_DAY_CAP + " lần thưởng. Mai làm tiếp nhé!" };
+  const earned = score === 10 ? 50 : 10;
+  let before = 0;
+  const tr = await db.ref(`profiles/${m.key}/coins`).transaction((c) => { before = Number(c) || 0; return Math.min(1000000, before + earned); });
+  const balance = Number(tr.snapshot.val()) || 0;
+  await logTx(db, m.key, "ldm", balance - before, "quiz", "Điểm " + score + "/10", balance);
+  return { earned, balance, used, cap: QUIZ_DAY_CAP };
+}
+
+/* 💎 Code Plus: admin tạo riêng, dùng 1 lần. plusCodes/ chỉ máy chủ đọc được; config/plus/<key> trình duyệt chỉ đọc. */
+async function plusRedeem(db, m, body) {
+  const code = String(body.code || "").trim().toUpperCase();
+  if (!/^PLUS-[A-F0-9]{10}$/.test(code)) return { err: "Code Plus có dạng PLUS-XXXXXXXXXX." };
+  if (await val(db, "config/plus/" + m.key)) return { err: "Tài khoản của bạn đã là Plus." };
+  let ok = false;
+  await db.ref("plusCodes/" + code).transaction((c) => {
+    ok = false;
+    if (!c || c.usedBy || (c.forUser && c.forUser !== m.key)) return c;
+    ok = true; return Object.assign({}, c, { usedBy: m.key, usedAt: Date.now() });
+  });
+  if (!ok) return { err: "Code không đúng, đã dùng, hoặc không dành cho tài khoản này." };
+  await db.ref("config/plus/" + m.key).set({ at: Date.now(), code });
+  return { plus: true };
+}
+
 export default handler(async (req, body, db) => {
   const m = await authenticate(req, db);
   switch (body.action) {
+    case "quiz": return quiz(db, m, body);
+    case "quiz_status": return quizStatus(db, m);
+    case "plus_redeem": return plusRedeem(db, m, body);
     case "gift": return gift(db, m, body);
     case "code": return useCode(db, m, body);
     case "challenge": return challenge(db, m, body);

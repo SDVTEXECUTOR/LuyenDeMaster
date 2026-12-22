@@ -8,7 +8,6 @@ const cut = (s, n) => String(s == null ? "" : s).slice(0, n);
 
 export default handler(async (req, body, db) => {
   const me = await authenticate(req, db);
-  if (me.isAdmin) return {};
   const kind = KINDS.includes(body.kind) ? body.kind : null;
   const messages = (Array.isArray(body.messages) ? body.messages : []).slice(-10)
     .map((m) => ({ q: cut(m && m.q, 500), a: cut(m && m.a, 500), at: Number(m && m.at) || Date.now() }));
