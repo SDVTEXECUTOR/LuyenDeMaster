@@ -118,6 +118,27 @@ input[type=text]:focus{border-color:var(--warn);box-shadow:0 0 0 3px var(--warns
       <li>Có LDM rồi vào <a href="/shop" style="color:var(--ac);font-weight:700">Shop</a> để mua đề Toán và nền hồ sơ.</li>
     </ul>
   </div>
+<div class="card" style="text-align:center">
+  <button type="button" id="btnPlus">💎 Code Plus</button>
+  <div id="plusBox" class="hide">
+    <p class="mut">Nhập code Plus admin cấp riêng cho bạn.</p>
+    <div class="row"><input type="text" id="plusInput" maxlength="15" placeholder="PLUS-XXXXXXXXXX" autocomplete="off"><button type="button" id="plusOk">Kích hoạt</button></div>
+    <div class="msg" id="plusMsg"></div>
+  </div>
+</div>
+<script type="module">
+import { api } from "/js/api.js";
+const $ = (id) => document.getElementById(id);
+$("btnPlus").onclick = () => $("plusBox").classList.toggle("hide");
+$("plusOk").onclick = async () => {
+  const b = $("plusOk"), m = $("plusMsg"); b.disabled = true;
+  const r = await api("xu", { action: "plus_redeem", code: $("plusInput").value });
+  const ok = r.ok && r.plus;
+  m.className = "msg " + (ok ? "ok" : "err");
+  m.textContent = ok ? "💎 Tài khoản của bạn đã lên Plus!" : (r.err || "Không kích hoạt được.");
+  b.disabled = false;
+};
+</script>
 </main>
 
 <script type="module">

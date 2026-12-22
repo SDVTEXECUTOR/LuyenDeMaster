@@ -367,7 +367,7 @@ body{font-feature-settings:"cv11","ss01"}
 #panel:not(.hide){display:grid;grid-template-columns:250px minmax(0,1fr);gap:0 22px;align-items:start}
 #panel>.card,#panel>.stats-grid{grid-column:2;border-radius:var(--r);box-shadow:var(--sh2);margin-bottom:18px}
 #panel>[data-sec]:not([data-sec="head"]){display:none}
-#panel[data-active="tong"]>[data-sec="tong"],#panel[data-active="khoa"]>[data-sec="khoa"],#panel[data-active="nghi"]>[data-sec="nghi"],
+#panel[data-active="tong"]>[data-sec="tong"],#panel[data-active="khoa"]>[data-sec="khoa"],#panel[data-active="nghi"]>[data-sec="nghi"],#panel[data-active="caidat"]>[data-sec="caidat"],
 #panel[data-active="noidung"]>[data-sec="noidung"],#panel[data-active="hocsinh"]>[data-sec="hocsinh"],#panel[data-active="kinhte"]>[data-sec="kinhte"],#panel[data-active="giaodich"]>[data-sec="giaodich"]{display:block}
 #panel[data-active="giaodich"]>.stats-grid[data-sec="giaodich"]{display:grid}
 #panel[data-active="tong"]>.stats-grid[data-sec="tong"]{display:grid}
@@ -475,6 +475,7 @@ body{font-feature-settings:"cv11","ss01"}
     <button class="nv" data-go="hocsinh"><i>👥</i><span>Học sinh</span></button>
     <button class="nv" data-go="kinhte"><i>💰</i><span>Kinh tế</span></button>
     <button class="nv" data-go="giaodich"><i>🧾</i><span>Giao dịch</span><em id="nvTxDot" class="hide"></em></button>
+    <button class="nv" data-go="caidat"><i>⚙️</i><span>Cài đặt</span></button>
     <div class="nav-foot"><button class="g sm" onclick="location.href='/'">🏠 Trang chủ</button><button class="g sm" id="btnLogout2">🚪 Đăng xuất</button></div>
   </nav>
   <div class="card" data-sec="head">
@@ -579,7 +580,11 @@ body{font-feature-settings:"cv11","ss01"}
     </div>
   </div>
 
-  <div class="card" data-sec="khoa">
+  <div class="card" data-sec="caidat"><h2>💎 Code Plus</h2><input id="plusFor" placeholder="Tên đăng nhập người nhận (bỏ trống = ai cũng dùng được)"><button type="button" id="plusNew">Tạo code</button><div id="plusList"></div></div>
+
+  <div class="card" data-sec="caidat"><h2>⚙️ Bật / tắt tính năng</h2><div id="setList" class="mut">Đang tải…</div></div>
+
+  <div class="card" data-sec="caidat">
     <div class="top">
       <div style="flex:1;min-width:0">
         <h2 style="margin-bottom:4px">🔒 Khóa đăng ký</h2>
@@ -595,7 +600,7 @@ body{font-feature-settings:"cv11","ss01"}
     </div>
   </div>
 
-  <div class="card" data-sec="khoa">
+  <div class="card" data-sec="caidat">
     <div class="top">
       <div style="flex:1;min-width:0">
         <h2 style="margin-bottom:4px">🎄 Sự kiện Noel</h2>
@@ -612,7 +617,7 @@ body{font-feature-settings:"cv11","ss01"}
     </div>
   </div>
 
-  <div class="card" data-sec="khoa">
+  <div class="card" data-sec="caidat">
     <div class="top">
       <div style="flex:1;min-width:0">
         <h2 style="margin-bottom:4px">🚫 Kiểm duyệt từ ngữ</h2>

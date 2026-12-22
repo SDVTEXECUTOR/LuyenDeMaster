@@ -50,7 +50,7 @@ import { get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-databas
 
 /* Bật = BẮT BUỘC có mã mời hoặc mã đăng ký của admin mới tạo được tài khoản (kiểm tra thật ở api/invite.js).
    Đặt false để mở lại đăng ký tự do (khi đó chỉ còn nút "Khóa đăng ký" của admin). */
-const REQUIRE_CODE = true;
+const REQUIRE_CODE = (await (await import("/js/settings.js")).getSettings()).requireCode;
 
 bindEyes();
 let profanityOn = false;
@@ -62,7 +62,7 @@ if (await redirectIfLoggedIn()) {
 /* ── Mã mời: link /invite/<tên>/<mã> đã lưu (che) ở trình duyệt → hiện lời mời; không có thì hiện ô nhập mã ── */
 let useSaved = false;
 async function setupInvite() {
-  if (!REQUIRE_CODE) return;
+  if (!REQUIRE_CODE) $("invField").querySelector("span").textContent = "Mã mời (không bắt buộc, khuyến khích nhập để nhận +200 LDM)";
   const saved = loadRef();
   if (!saved) { $("invField").classList.remove("hide"); return; }
   const r = await apiPublic("invite", { action: "check", code: saved.code });
@@ -133,7 +133,9 @@ async function register() {
     throw new Error("Tên đăng nhập / tên hiển thị chứa từ không phù hợp.");
 
   let usedCode = null, locked = false;
-  if (REQUIRE_CODE) {
+  const hasCode = (useSaved && !!loadRef()) || !!$("inv").value.trim();
+  if (!REQUIRE_CODE) { try { locked = await checkRegistrationLock(); } catch (e) {} }
+  if (REQUIRE_CODE || (hasCode && !locked)) {
     /* Đăng ký qua máy chủ: mã được kiểm tra + dùng 1 lần ở đó, không thể lách bằng DevTools */
     const saved = useSaved ? loadRef() : null, typed = parseCodeInput($("inv").value);
     const code = saved ? saved.code : (typed && typed.code);
@@ -147,7 +149,6 @@ async function register() {
     if (!chk.valid) throw new Error(chk.reason);
     usedCode = chk.code;
   } else {
-    try { locked = await checkRegistrationLock(); } catch (e) {}
     if (locked) {
       usedCode = await askCode();
       if (!usedCode) throw new Error("🔒 Đăng ký đang bị khóa. Cần mã đăng ký từ admin.");
