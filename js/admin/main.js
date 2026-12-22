@@ -1,6 +1,9 @@
 import { initXuCodes } from "/js/admin/xucodes.js";
 import { initLedger } from "/js/admin/ledger.js";
 import { initInvites } from "/js/admin/invites.js";
+import { initTerms } from "/js/admin/terms.js";
+import { initAiReports } from "/js/admin/aireports.js";
+import { api } from "/js/api.js";
 
 function showFatalError(msg) {
   try {
@@ -585,27 +588,10 @@ async function deleteAccount(key, username, name) {
     async () => {
       ovOn("Đang xoá…");
       try {
-        const uNorm = String(username).trim().toLowerCase();
-        await remove(ref(db, "accounts/" + key));
-        const delResults = async (node) => {
-          const snap = await get(ref(db, node));
-          if (!snap.exists()) return 0;
-          const keys = [];
-          snap.forEach(ch => {
-            const v = ch.val();
-            if (v && String(v.username || "").trim().toLowerCase() === uNorm) keys.push(ch.key);
-          });
-          await Promise.all(keys.map(k => remove(ref(db, node + "/" + k)).catch(() => {})));
-          return keys.length;
-        };
-        const nQuiz = await delResults("results");
-        const nKhtn = await delResults("results_khtn");
-        const nMath = await delResults("results_math");
-        const nTower = await delResults("tower");
-        await remove(ref(db, "tower_active/" + keyOf(uNorm))).catch(() => {});
-        await remove(ref(db, "bans/" + encodeURIComponent(uNorm))).catch(() => {});
+        const r = await api("admin", { action: "delete_account", key });
+        if (!r.ok) throw new Error(r.err);
         ovOff();
-        showToast(`✅ Đã xoá "${name}" (${nQuiz + nKhtn + nMath} kết quả + ${nTower} tháp)`);
+        showToast(`✅ Đã xoá "${name}" và dữ liệu liên quan`);
         await loadData();
       } catch (e) { ovOff(); showToast("Lỗi: " + e.message, true); }
     }, true);
@@ -1176,6 +1162,8 @@ const _ctx = { $, esc, showToast, ovOn, ovOff, confirmBox, db, ref, get, set, re
 const xuCodes = initXuCodes(_ctx);
 const ledger = initLedger(_ctx);
 const invites = initInvites(Object.assign({}, _ctx));
+initTerms(_ctx);
+initAiReports(Object.assign({ reload: () => loadData() }, _ctx));
 const loadXuCodes = xuCodes.load, loadLedger = ledger.load, loadInvites = invites.load;
 
 /* ═══ REFRESH ALL ═══ */
