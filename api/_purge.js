@@ -13,7 +13,7 @@ export async function purgeAccount(db, key) {
 
   /* lưu thẳng theo khoá người dùng */
   ["accounts", "profiles", "usage", "friendCoins", "presence", "friendShop", "frozen", "lukariTurns", "aiReports", "aiInbox",
-    "tower_active", "friends", "freqs", "inbox", "chatBlocks", "noel_hearts", "invites", "invitedBy", "rewardCaps/user", "rewardCaps/quiz", "rewardCaps/ai", "plusReqs", "secrets/devices", "secrets/pwCodes"]
+    "tower_active", "friends", "freqs", "inbox", "chatBlocks", "noel_hearts", "invites", "invitedBy", "rewardCaps/user", "rewardCaps/quiz", "rewardCaps/ai", "plusReqs", "summons", "secrets/devices", "secrets/pwCodes"]
     .forEach((n) => drop(n + "/" + key));
   drop("bans/" + encodeURIComponent(username));
   drop("config/plus/" + key);
@@ -32,6 +32,7 @@ export async function purgeAccount(db, key) {
   await each("tower_active", (id, v) => { if (mine(v.username)) drop("tower_active/" + id); });
   await each("txlog", (id, v) => { if (v.u === key) drop("txlog/" + id); });
   await each("chatReports", (id, v) => { if (v.by === key || v.against === key) drop("chatReports/" + id); });
+  await each("summonCodes", (code, v) => { if (v.u === key) drop("summonCodes/" + code); });
   await each("inviteCodes", (code, v) => { if (v.owner === key) drop("inviteCodes/" + code); });
   await each("inviteLog", (id, v) => { if (v.o === key || v.i === key) drop("inviteLog/" + id); });
   await each("invitedBy", (who, v) => { if (who !== key && v.by === key) drop("invitedBy/" + who); });
