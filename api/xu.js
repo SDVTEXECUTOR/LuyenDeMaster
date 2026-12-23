@@ -138,20 +138,16 @@ async function quiz(db, m, body) {
   return { earned, balance, used, cap: QUIZ_DAY_CAP };
 }
 
-/* 💎 Code Plus: admin tạo riêng, dùng 1 lần. plusCodes/ chỉ máy chủ đọc được; config/plus/<key> trình duyệt chỉ đọc. */
+/* 💎 Code Plus: học sinh nhập code → vào hàng chờ, admin duyệt mới lên Plus. config/plus/<key> trình duyệt chỉ đọc. */
 async function plusRedeem(db, m, body) {
-  const code = String(body.code || "").trim().toUpperCase();
-  if (!/^PLUS-[A-F0-9]{10}$/.test(code)) return { err: "Code Plus có dạng PLUS-XXXXXXXXXX." };
+  let code = String(body.code || "").trim().toUpperCase();
+  if (!code.startsWith("PLUS-")) code = "PLUS-" + code;
+  if (!/^PLUS-[A-Z0-9_-]{3,20}$/.test(code)) return { err: "Code không hợp lệ." };
   if (await val(db, "config/plus/" + m.key)) return { err: "Tài khoản của bạn đã là Plus." };
-  let ok = false;
-  await db.ref("plusCodes/" + code).transaction((c) => {
-    ok = false;
-    if (!c || c.usedBy || (c.forUser && c.forUser !== m.key)) return c;
-    ok = true; return Object.assign({}, c, { usedBy: m.key, usedAt: Date.now() });
-  });
-  if (!ok) return { err: "Code không đúng, đã dùng, hoặc không dành cho tài khoản này." };
-  await db.ref("config/plus/" + m.key).set({ at: Date.now(), code });
-  return { plus: true };
+  if (await val(db, "plusReqs/" + m.key)) return { err: "Bạn đã gửi rồi, đang chờ admin duyệt." };
+  if (!(await val(db, "plusCodes/" + code))) return { err: "Code không tồn tại." };
+  await db.ref("plusReqs/" + m.key).set({ code, at: Date.now(), username: m.username, name: m.name });
+  return { pending: true };
 }
 
 export default handler(async (req, body, db) => {

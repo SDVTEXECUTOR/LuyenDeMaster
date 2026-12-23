@@ -54,35 +54,52 @@ export default handler(async (req, body, db) => {
       await db.ref("config/settings/" + body.key).set(body.value === true);
       return {};
     }
-    case "plus_create": {
-      const code = "PLUS-" + crypto.randomBytes(5).toString("hex").toUpperCase();
-      const forUser = String(body.forUser || "").trim() ? keyOf(body.forUser) : null;
-      if (forUser && !(await val(db, "accounts/" + forUser))) throw httpErr(404, "Không có tài khoản này.");
-      await db.ref("plusCodes/" + code).set({ forUser, createdAt: Date.now() });
+    case "plus_create": {   /* admin tự đặt tên (tự thêm PLUS-), để trống thì tạo ngẫu nhiên */
+      const name = String(body.name || "").trim().toUpperCase().replace(/^PLUS-/, "") || crypto.randomBytes(5).toString("hex").toUpperCase();
+      if (!/^[A-Z0-9_-]{3,20}$/.test(name)) throw httpErr(400, "Tên code từ 3 đến 20 ký tự: chữ không dấu, số, - hoặc _.");
+      const code = "PLUS-" + name;
+      if (await val(db, "plusCodes/" + code)) throw httpErr(409, "Code này đã có.");
+      await db.ref("plusCodes/" + code).set({ createdAt: Date.now() });
       return { code };
     }
-    case "plus_list": return { codes: Object.entries((await val(db, "plusCodes")) || {}).map(([code, v]) => Object.assign({ code }, v)).sort((a, b) => b.createdAt - a.createdAt) };
-    case "plus_delete": {   /* xoá code; nếu đã dùng thì thu hồi luôn Plus */
+    case "plus_list": {
+      const list = async (p) => Object.entries((await val(db, p)) || {}).map(([id, v]) => Object.assign({ id }, v));
+      return { codes: await list("plusCodes"), reqs: await list("plusReqs"), users: await list("config/plus") };
+    }
+    case "plus_delete": {   /* xoá code + các yêu cầu đang chờ của code đó; ai đã được duyệt vẫn giữ Plus */
       const code = String(body.code || "");
-      if (!/^PLUS-[A-F0-9]{10}$/.test(code)) throw httpErr(400, "Code không hợp lệ.");
-      const c = await val(db, "plusCodes/" + code);
-      if (c && c.usedBy) await db.ref("config/plus/" + c.usedBy).remove();
+      if (!/^PLUS-[A-Z0-9_-]{3,20}$/.test(code)) throw httpErr(400, "Code không hợp lệ.");
+      for (const [k, v] of Object.entries((await val(db, "plusReqs")) || {})) if (v.code === code) await db.ref("plusReqs/" + k).remove();
       await db.ref("plusCodes/" + code).remove();
       return {};
     }
-    case "aikey_status": {
-      const k = await val(db, "secrets/geminiKey");
-      return { last4: k ? String(k).slice(-4) : "" };
+    case "plus_approve": {
+      const key = target(body.key), req = await val(db, "plusReqs/" + key);
+      if (!req) throw httpErr(404, "Không còn yêu cầu này.");
+      await db.ref("config/plus/" + key).set({ at: Date.now(), code: req.code });
+      await db.ref("plusReqs/" + key).remove();
+      return {};
     }
-    case "aikey_set": {   /* để trống = xoá key, Masta tự ẩn */
-      const k = String(body.key || "").trim();
+    case "plus_reject": await db.ref("plusReqs/" + target(body.key)).remove(); return {};
+    case "plus_revoke": await db.ref("config/plus/" + target(body.key)).remove(); return {};
+    case "aikey_status": {
+      const all = (await val(db, "secrets/geminiKeys")) || {}, bad = (await val(db, "secrets/aiKeyStatus")) || {};
+      const old = await val(db, "secrets/geminiKey"); if (!Object.keys(all).length && old) all.k1 = old;
+      return { slots: Array.from({ length: 10 }, (_, i) => { const id = "k" + (i + 1); return { n: i + 1, last4: all[id] ? String(all[id]).slice(-4) : "", error: all[id] && bad[id] ? bad[id] : null }; }) };
+    }
+    case "aikey_set": {   /* slot 1..10; key trống = xoá ô đó */
+      const n = Number(body.slot), k = String(body.key || "").trim();
+      if (!Number.isInteger(n) || n < 1 || n > 10) throw httpErr(400, "Ô key không hợp lệ.");
       if (k) {
         const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite", { headers: { "x-goog-api-key": k }, signal: AbortSignal.timeout(15000) });
         if (!r.ok) throw httpErr(400, "Key không dùng được (Google trả lỗi " + r.status + ").");
-        await db.ref("secrets/geminiKey").set(k);
-      } else await db.ref("secrets/geminiKey").remove();
-      await db.ref("config/settings/aiReady").set(!!k);
-      return { last4: k.slice(-4) };
+      }
+      const old = await val(db, "secrets/geminiKey");   /* chuyển key bản trước sang ô 1 */
+      if (old) { if (!(await val(db, "secrets/geminiKeys/k1"))) await db.ref("secrets/geminiKeys/k1").set(old); await db.ref("secrets/geminiKey").remove(); }
+      if (k) await db.ref("secrets/geminiKeys/k" + n).set(k); else await db.ref("secrets/geminiKeys/k" + n).remove();
+      await db.ref("secrets/aiKeyStatus/k" + n).remove();
+      await db.ref("config/settings/aiReady").set(Object.values((await val(db, "secrets/geminiKeys")) || {}).some(Boolean));
+      return {};
     }
     case "reports_list": {
       const all = Object.assign({}, (await val(db, "aiReports")) || {});

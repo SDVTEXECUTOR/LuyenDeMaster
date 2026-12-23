@@ -13,7 +13,7 @@ export async function purgeAccount(db, key) {
 
   /* lưu thẳng theo khoá người dùng */
   ["accounts", "profiles", "usage", "friendCoins", "presence", "friendShop", "frozen", "lukariTurns", "aiReports", "aiInbox",
-    "tower_active", "friends", "freqs", "inbox", "chatBlocks", "noel_hearts", "invites", "invitedBy", "rewardCaps/user", "rewardCaps/quiz", "rewardCaps/ai"]
+    "tower_active", "friends", "freqs", "inbox", "chatBlocks", "noel_hearts", "invites", "invitedBy", "rewardCaps/user", "rewardCaps/quiz", "rewardCaps/ai", "plusReqs", "secrets/devices", "secrets/pwCodes"]
     .forEach((n) => drop(n + "/" + key));
   drop("bans/" + encodeURIComponent(username));
   drop("config/plus/" + key);
