@@ -165,6 +165,7 @@ if (sc < TRIAN_LOW_SCORE_THRESHOLD && !isAdminSession() && !trianAutoTriggered) 
   setTimeout(() => {
     if ($("result").classList.contains("hide")) return;
     if (!$("shake-overlay").classList.contains("hide")) return;
+    if (document.getElementById("topFx")) return;
     if (Date.now() - lastTrianOpen < 5000) return;
     lastTrianOpen = Date.now();
     openShakeVideo();
@@ -192,7 +193,20 @@ return;
 }
 
 if (window.__lbCache) delete window.__lbCache.results;
-renderLeaderboard("lbResult", res.subject);
+const list = await renderLeaderboard("lbResult", res.subject);
+celebrateIfTop(list, res);
+}
+
+/* 🏆 Lượt vừa nộp đưa mình vào Top 3 (chỉ tính khi bật xáo trộn, điểm ≥ 5) → màn ăn mừng */
+async function celebrateIfTop(list, res) {
+  if (!list || !res.isShuffled || res.score < 5) return;
+  const me = String(res.username || "").toLowerCase();
+  const i = list.findIndex(v => String(v.username || "").toLowerCase() === me);
+  if (i < 0 || i > 2 || !list[i].isShuffled || list[i].score !== res.score || list[i].duration !== res.duration) return;
+  try {
+    const { celebrateTop } = await import("/js/topfx.js");
+    celebrateTop({ rank: i + 1, name: res.name, score: fmtScore(res.score), time: fmtMs(res.duration), stillHere: () => !$("result").classList.contains("hide") });
+  } catch (e) { console.warn("[topfx]", e); }
 }
 
 $("again").onclick = () => startQuiz(currentSubject, currentMode, currentExam ? currentExam.id : null);

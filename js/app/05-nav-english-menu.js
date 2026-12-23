@@ -3,7 +3,7 @@
 "use strict";
 /* ===== NAV MỚI (☰ drawer + bottom bar) — không đụng logic tab cũ ===== */
 const _drawer = $("drawer"), _mask = $("drawerMask");
-function openDrawer() { _drawer.classList.add("open"); _mask.classList.add("open"); document.body.style.overflow = "hidden"; }
+function openDrawer() { if (session) refreshDrawerAccount(); _drawer.classList.add("open"); _mask.classList.add("open"); document.body.style.overflow = "hidden"; }
 function closeDrawer() { _drawer.classList.remove("open"); _mask.classList.remove("open"); document.body.style.overflow = ""; }
 function fillDrawer() {
   if (!session) return;
@@ -12,7 +12,24 @@ function fillDrawer() {
   $("drAva").textContent = String(session.name || session.username || "?").trim().charAt(0).toUpperCase();
   $("drAdmin").hidden = !isAdminSession();
   refreshNoelNav();
+  refreshDrawerAccount();
   import("/js/mailbox.js").then(m => m.refreshMail(session.username)).catch(() => {});
+}
+/* Ảnh đại diện + loại tài khoản (Plus / Thường) trên menu ☰ */
+async function refreshDrawerAccount() {
+  const k = keyOf(session.username), sub = "@" + session.username + (session.cls ? " · Lớp " + session.cls : "");
+  try {
+    const [p, plus] = await Promise.all([get(ref(db, "profiles/" + k)), get(ref(db, "config/plus/" + k))]);
+    const v = p.val() || {}, box = $("drAva");
+    if (/^(data:image\/|https:\/\/)/.test(v.avatarImg || "")) {
+      const img = new Image(); img.src = v.avatarImg; img.alt = "";
+      img.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:inherit";
+      box.textContent = ""; box.appendChild(img);
+    } else if (v.avatar) box.textContent = v.avatar;
+    $("drawer").classList.toggle("plus", plus.exists());
+    if (plus.exists()) import("/js/plusfx.js").then((m) => m.celebratePlus(k, plus.val().at)).catch(() => {});
+    $("drSub").textContent = sub + (plus.exists() ? " · 💎 Plus" : " · Thường");
+  } catch (e) { console.warn("[drawer]", e); }
 }
 /* Tab Noel: hiện khi config/noelEnabled không bị tắt (admin luôn thấy). Mặc định BẬT. */
 async function refreshNoelNav() {
@@ -211,6 +228,7 @@ return '<div class="lbrow' + clsTop + '">'
 + '</span>'
 + '<span class="dur">⏱ ' + (isBanned ? '-' : fmtMsShort(v.duration || 0)) + '</span></div>';
 }).join("");
+return list;
 } catch (e) {
 el.innerHTML = '<div class="mut">Không tải được bảng xếp hạng.</div>';
 }

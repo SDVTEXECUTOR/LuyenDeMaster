@@ -121,16 +121,19 @@ fillDrawer();
 $("auUser").value = ""; $("auPass").value = "";
 show("app"); switchTab(location.pathname === "/english" ? "english" : "practice"); refreshMathCard(); startLocks(); startRest(); startMessengerDot(); openExamFromUrl();
 
-// 🪙 Điểm danh theo chuỗi (ngày 1→7 thưởng tăng dần) + hiệu ứng — Mọi người (kể cả admin) đều được
-claimDailyStreak(session.username).then(async (r) => {
+// 🪙 Điểm danh: chưa nhận hôm nay thì mở bảng, bấm "Nhận" mới cộng LDM + chạy hiệu ứng
+getDailyStatus(session.username).then((st) => { if (st && !st.claimedToday && !st.off) openDailyModal(); }).catch(e => console.warn("[daily]", e));
+
+$("dailyClaim").onclick = async () => {
+  const btn = $("dailyClaim"); btn.disabled = true; btn.textContent = "Đang nhận…";
+  const r = await claimDailyStreak(session.username).catch(() => null);
   if (r && r.claimed) {
+    $("dailyMask").classList.remove("on");
     const bal = await getUserCoins(session.username).catch(() => 0);
-    setTimeout(async () => {
-      await showCollectAnim(r.amount, "daily", bal, { label: "Điểm danh · Ngày " + r.day + "/7", sub: "🔥 Chuỗi " + r.n + " ngày liên tiếp" + (r.day === 7 ? " — Quà lớn!" : "") });
-      openDailyModal();
-    }, 1500);
+    await showCollectAnim(r.amount, "daily", bal, { label: "Điểm danh · Ngày " + r.day + "/7", sub: "🔥 Chuỗi " + r.n + " ngày liên tiếp" + (r.day === 7 ? " — Quà lớn!" : "") });
   }
-}).catch(e => console.warn("[daily]", e));
+  await openDailyModal();
+};
 
 // 📅 Bảng điểm danh 7 ngày (nút "📅 Điểm danh" ở đầu trang)
 async function openDailyModal() {
@@ -150,6 +153,9 @@ async function openDailyModal() {
     ? "Hôm nay bạn đã điểm danh. Mai quay lại nhận +" + st.rewards[st.nextDay - 1] + " LDM nhé!"
     : (st.alive ? "Mở web hôm nay để giữ chuỗi — nhận +" + st.rewards[st.nextDay - 1] + " LDM." : "Chuỗi đã đứt — điểm danh hôm nay để bắt đầu lại từ ngày 1.");
   $("dailyBest").textContent = st.best ? "Kỷ lục: " + st.best + " ngày liên tiếp" : "";
+  const claim = $("dailyClaim");
+  claim.hidden = st.claimedToday || st.off; claim.disabled = false;
+  claim.textContent = "🎁 Nhận +" + st.rewards[st.nextDay - 1] + " LDM";
   $("dailyMask").classList.add("on");
 }
 $("btnDaily").onclick = openDailyModal;
