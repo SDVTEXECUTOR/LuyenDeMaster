@@ -587,6 +587,35 @@ width: 18px; height: 18px; accent-color: var(--ac); cursor: pointer; flex: none;
 @media (prefers-reduced-motion:reduce){.dcell.today{animation:none}}
 @media (max-width:420px){.dcell small{font-size:.54rem}.dcell b{font-size:.72rem}}
 </style>
+<style id="drawerFx">
+/* menu ☰: các mục trượt vào lần lượt, bấm thì nhún */
+#drawer .dr-item{transition:transform .18s,background-color .18s,box-shadow .18s}
+#drawer .dr-item:hover{transform:translateX(4px)}
+#drawer .dr-item:active{transform:scale(.96)}
+#drawer.open .dr-item{animation:drIn .36s cubic-bezier(.2,.8,.2,1) backwards}
+#drawer.open .dr-item:nth-of-type(2){animation-delay:.03s}#drawer.open .dr-item:nth-of-type(3){animation-delay:.06s}
+#drawer.open .dr-item:nth-of-type(4){animation-delay:.09s}#drawer.open .dr-item:nth-of-type(5){animation-delay:.12s}
+#drawer.open .dr-item:nth-of-type(n+6){animation-delay:.15s}
+@keyframes drIn{from{opacity:0;transform:translateX(-18px)}}
+/* 💎 Plus: nền tím chuyển động, viền ảnh vàng, tab đang chọn tím phát sáng */
+#drawer.plus .dr-head{background:linear-gradient(120deg,#4c1d95,#7c3aed,#c026d3,#7c3aed,#4c1d95);background-size:300% 100%;animation:plusFlow 7s linear infinite}
+#drawer.plus .dr-ava{box-shadow:0 0 0 3px #fcd34d,0 0 18px #e879f9}
+#drawer.plus .dr-sub{color:#fff;font-weight:700}
+#drawer.plus .dr-item.active{color:#fff;background:linear-gradient(90deg,#7c3aed,#c026d3);box-shadow:0 6px 18px rgba(147,51,234,.45)}
+#drawer.plus .dr-item.active svg{color:#fff;stroke:currentColor}
+#drawer.plus .dr-item:not(.active):hover{background:rgba(147,51,234,.14)}
+/* tab đang chọn (mọi tài khoản): nền chuyển màu + vạch sáng; Plus giữ tông tím ở trên */
+#drawer:not(.plus) .dr-item.active{color:#fff;background:linear-gradient(90deg,#2563eb,#6366f1);box-shadow:0 6px 16px rgba(37,99,235,.35)}
+#drawer:not(.plus) .dr-item.active svg{color:#fff}
+#drawer .dr-item{position:relative;border-radius:14px}
+#drawer .dr-item.active::after{content:"";position:absolute;right:12px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px rgba(255,255,255,.8)}
+#bottomBar .bb-item{position:relative;transition:color .2s,background-color .2s}
+#bottomBar .bb-item.active{background:linear-gradient(180deg,rgba(99,102,241,.2),rgba(99,102,241,.04))}
+#bottomBar .bb-item.active::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 6px 6px;background:linear-gradient(90deg,#2563eb,#c026d3);box-shadow:0 2px 10px #8b5cf6;animation:bbIn .3s ease-out}
+@keyframes bbIn{from{transform:scaleX(0)}}
+@keyframes plusFlow{to{background-position:300% 0}}
+@media (prefers-reduced-motion:reduce){#drawer .dr-item,#drawer .dr-head{animation:none!important;transition:none}}
+</style>
 </head>
 <body>
 
@@ -780,6 +809,7 @@ window.__showFatalError(msg);
 <span id="currentSongLabel" class="mut" style="font-weight: 500; font-size: 0.9rem;">🎵 Đang phát: <b>Ngẫu nhiên</b></span>
 <button class="g sm" id="btnChangeMusic" style="padding: 6px 12px; font-size: 0.8rem;">Thay đổi</button>
 </div>
+<button type="button" class="g sm" id="btnLinkMusic" style="margin:0 0 12px 32px">🔗 Nghe nhạc từ link YouTube / TikTok</button>
 <div style="background:var(--bads); color:var(--bad); padding:10px 14px; border-radius:8px; font-size:0.85rem; font-weight:600; margin-top:12px; border-left:3px solid var(--bad);">
  <b>Lưu ý:</b> Chỉ những ai bật <b>CẢ 2</b> tùy chọn xáo trộn mới được tính vào thứ hạng Top 1, 2, 3 trên Bảng Xếp Hạng!
 </div>
@@ -1050,6 +1080,7 @@ Vui lòng nhập <b>mã đăng ký</b> do quản trị viên cấp để tiếp 
 <script type="module" src="/js/app/00-intro.js"></script>
 
 <script type="module" src="/js/app/boot.js"></script>
+<script type="module" src="/js/linkmusic.js"></script>
 <script src="/js/lukari.js" defer></script>
 </body>
 </html>

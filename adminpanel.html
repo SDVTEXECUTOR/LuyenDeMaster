@@ -580,9 +580,22 @@ body{font-feature-settings:"cv11","ss01"}
     </div>
   </div>
 
-  <div class="card" data-sec="caidat"><h2>💎 Code Plus</h2><input id="plusFor" placeholder="Tên đăng nhập người nhận (bỏ trống = ai cũng dùng được)"><button type="button" id="plusNew">Tạo code</button><div id="plusList"></div></div>
+  <style>
+.set-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.set-form input{flex:1;min-width:200px;margin:0;padding:10px 14px;border-radius:10px;border:1.5px solid var(--ln);background:var(--card);color:var(--fg);font:inherit}
+.set-form input:focus{outline:2px solid var(--ac);border-color:transparent}
+.set-form button{width:auto;margin:0}
+.set-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;margin-top:8px;border:1px solid var(--ln);border-radius:10px;overflow-wrap:anywhere}
+.set-row div{display:flex;gap:6px}
+.set-row button{width:auto;margin:0}
+#plusList h3{margin:18px 0 0;font-size:.95rem}
+</style>
+<div class="card" data-sec="caidat"><div class="top"><h2>💎 Code Plus</h2><button type="button" class="g sm" id="plusReload">🔄</button></div>
+<div class="mut">Học sinh nhập code xong phải chờ bạn duyệt.</div>
+<div class="set-form"><input id="plusName" maxlength="25" placeholder="Tên code, ví dụ 012HELOO (trống = ngẫu nhiên)" autocomplete="off"><button type="button" id="plusNew">Tạo code</button></div>
+<div id="plusList"></div></div>
 
-  <div class="card" data-sec="caidat"><h2>🔑 API key của Masta (Gemini)</h2><div class="mut" id="aiKeyState">Đang tải…</div><input type="password" id="aiKey" placeholder="Dán key mới" autocomplete="off"><button type="button" id="aiKeySave">Lưu key</button><button type="button" class="g" id="aiKeyDel">Xoá key</button></div>
+  <div class="card" data-sec="caidat"><h2>🔑 API key của Masta (Gemini) · tối đa 10</h2><div class="mut">Key số 1 dùng trước. Key nào lỗi thì tự chuyển sang key khác và gửi thư cho admin.</div><div id="aiKeys">Đang tải…</div></div>
 
   <div class="card" data-sec="caidat"><h2>⚙️ Bật / tắt tính năng</h2><div id="setList" class="mut">Đang tải…</div></div>
 

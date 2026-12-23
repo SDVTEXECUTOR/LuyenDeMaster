@@ -10,16 +10,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/noel.css">
-<style>#stage{max-width:380px;margin:0 auto;background:linear-gradient(#0b1a3a,#10274f);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.pal{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}.pal button{width:48px;height:48px;padding:0;display:grid;place-items:center;background:rgba(160,180,230,.14);box-shadow:none;border:1px solid var(--ln);font-size:1.4rem}.dot{width:22px;height:22px;border-radius:50%}</style>
+<style>#stage{max-width:380px;margin:0 auto;background:linear-gradient(#0b1a3a,#10274f);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.pal{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}.pal button{width:48px;height:48px;padding:0;display:grid;place-items:center;background:rgba(160,180,230,.14);box-shadow:none;border:1px solid var(--ln);font-size:1.4rem}.dot{width:22px;height:22px;border-radius:50%}.pal button.on,.modes button.on{outline:3px solid #fbbf24}.modes{display:flex;gap:8px;justify-content:center;margin:12px 0 0}#stage.pen{cursor:crosshair}#ink{text-align:center;font-size:.8rem}</style>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="wrap">
-<div class="top"><a class="btn g sm" href="/noel#trees">← Noel</a><h1>🎄 Trang trí cây thông</h1><span class="pill" id="hc" style="background:rgba(239,68,68,.2);padding:6px 12px;border-radius:99px;font-weight:700">❤️ 0</span></div>
+<div class="top"><a class="btn g sm" href="/noel#trees">← Noel</a><h1>🎄 Tự vẽ cây thông</h1><span class="pill" id="hc" style="background:rgba(239,68,68,.2);padding:6px 12px;border-radius:99px;font-weight:700">❤️ 0</span></div>
 <div class="card"><div class="gamebox" id="stage"></div>
-<p class="mut" style="text-align:center;font-size:.85rem;margin:10px 0 0">Chạm món đồ bên dưới để thêm lên cây, rồi kéo để di chuyển. Không thắng thua, cứ sáng tạo thôi!</p>
+<div class="modes" id="modes"><button class="g sm" data-m="draw" type="button">✏️ Vẽ</button><button class="g sm" data-m="move" type="button">🎁 Trang trí</button><button class="g sm" data-m="erase" type="button">🧽 Tẩy</button></div>
+<p class="mut" id="hint" style="text-align:center;font-size:.85rem;margin:10px 0 0"></p>
+<div id="penBox" class="hide"><div class="pal" id="colors"></div><div class="pal" id="sizes"></div><div style="display:flex;gap:8px;justify-content:center;margin-bottom:6px"><button class="g sm" id="undo" type="button">↩️ Hoàn tác</button><button class="g sm" id="wipe" type="button">Xoá nét vẽ</button></div><div class="mut" id="ink"></div></div>
 <div class="pal" id="pal"></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="g sm" id="del" type="button">🗑 Xoá món chọn</button><button class="g sm" id="clr" type="button">Xoá hết</button><button class="ok" id="save" type="button">💾 Lưu cây</button></div></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="g sm" id="del" type="button">🗑 Xoá món chọn</button><button class="g sm" id="clr" type="button">Xoá hết đồ</button><button class="ok" id="save" type="button">💾 Lưu cây</button></div></div></div>
 <script type="module">
 import * as N from "/js/noel.js";
 const $ = (id) => document.getElementById(id);
@@ -28,23 +30,52 @@ await N.gate(S);
 N.startSnow($("snow"), 40);
 
 const stage=$("stage");let items=[],sel=-1,drag=null,dirty=false;
-const tr=await N.loadTree(S.username);if(tr)items=tr.items;
+let d=[],mode="draw",color=3,size=2,pen=null;
+const tr=await N.loadTree(S.username);if(tr){items=tr.items;d=tr.d;}
 try{const h=await N.loadHearts();$("hc").textContent="❤️ "+Object.keys(h[N.keyOf(S.username)]||{}).length;}catch(e){}
-function draw(){stage.innerHTML=N.treeSVG(items,{sel,id:"e"});}
-draw();
+const used=()=>N.treeJSON({items,d}).length;
+function draw(){stage.innerHTML=N.treeSVG(items,{sel,id:"e",d});
+  if(!d.length&&!items.length)stage.querySelector("svg").insertAdjacentHTML("beforeend",'<text x="150" y="200" fill="#9fb0d6" font-size="15" text-anchor="middle" pointer-events="none">✏️ Vẽ cây thông của bạn ở đây</text>');$("ink").textContent="Mực còn "+Math.max(0,Math.floor((1-used()/N.TREE_MAX_CHARS)*100))+"%";}
+const HINTS={move:"Chạm món đồ bên dưới để thêm lên cây, rồi kéo để di chuyển.",draw:"Tự vẽ cây của bạn: chọn màu, cỡ cọ rồi vẽ. Cọ to để tô tán lá.",erase:"Chạm vào nét vẽ để xoá."};
+function setMode(m){mode=m;sel=-1;stage.classList.toggle("pen",m!=="move");$("hint").textContent=HINTS[m];
+  $("penBox").classList.toggle("hide",m==="move");$("pal").classList.toggle("hide",m!=="move");$("del").classList.toggle("hide",m!=="move");
+  $("modes").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));draw();}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b)setMode(b.dataset.m);};
+function picks(el,list,cur,html,pick){const paint=()=>{el.innerHTML=list.map((v,i)=>`<button type="button" data-i="${i}" class="${i===cur?"on":""}" aria-label="${el.id} ${i+1}">${html(v)}</button>`).join("");};
+  el.onclick=e=>{const b=e.target.closest("button");if(!b)return;cur=+b.dataset.i;pick(cur);paint();if(mode!=="draw")setMode("draw");};paint();}
+picks($("colors"),N.PEN_COLORS,color,c=>`<span class="dot" style="background:${c==="rainbow"?"conic-gradient(red,yellow,lime,cyan,magenta,red)":c}"></span>`,i=>color=i);
+picks($("sizes"),N.PEN_SIZES,size,w=>`<span class="dot" style="background:#fff;width:${Math.min(30,w+4)}px;height:${Math.min(30,w+4)}px"></span>`,i=>size=i);
+$("undo").onclick=()=>{if(d.length){d.pop();dirty=true;draw();}};
+$("wipe").onclick=()=>{if(d.length&&confirm("Xoá hết nét vẽ?")){d=[];dirty=true;draw();}};
 const kinds=Object.keys(N.TREE_KINDS);
-$("pal").innerHTML=kinds.map(k=>{const v=N.TREE_KINDS[k];return `<button data-k="${k}" type="button" title="${k}">${k[0]==="b"?`<span class="dot" style="background:${v}"></span>`:v}</button>`;}).join("");
+$("pal").innerHTML=kinds.map(k=>{const v=N.TREE_KINDS[k];return `<button data-k="${k}" type="button" title="${k}">${/^b\d$/.test(k)?`<span class="dot" style="background:${v}"></span>`:v}</button>`;}).join("");
 $("pal").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(items.length>=60)return N.toast("Cây đầy rồi! Xoá bớt món nhé.");
   const k=b.dataset.k;let x=150+(Math.random()-.5)*100,y=130+Math.random()*180;if(k==="s"){x=150;y=40;}
-  items.push([k,Math.round(x),Math.round(y)]);sel=items.length-1;dirty=true;draw();};
+  items.push([k,Math.round(x),Math.round(y)]);if(used()>N.TREE_MAX_CHARS){items.pop();return N.toast("Cây đầy rồi! Xoá bớt nét vẽ nhé.");}sel=items.length-1;dirty=true;draw();};
 function pt(e){const r=stage.querySelector("svg").getBoundingClientRect();return [(e.clientX-r.left)/r.width*300,(e.clientY-r.top)/r.height*400];}
-stage.addEventListener("pointerdown",e=>{const g=e.target.closest("g[data-i]");if(!g){sel=-1;draw();return;}
+function addPoint(e){const [x,y]=pt(e),px=Math.round(Math.max(0,Math.min(300,x))),py=Math.round(Math.max(0,Math.min(400,y)));
+  if(!pen.last){d[d.length-1]+=N.encodePoint(px,py);pen.last=[px,py];}
+  else{if(Math.hypot(px-pen.last[0],py-pen.last[1])<7)return;
+    while(pen.last[0]!==px||pen.last[1]!==py){                 // chuột đi nhanh → chia thành nhiều bước ngắn
+      const dx=px-pen.last[0],dy=py-pen.last[1],k=Math.min(1,N.MAX_STEP/Math.max(Math.abs(dx),Math.abs(dy))),sx=Math.round(dx*k),sy=Math.round(dy*k);
+      d[d.length-1]+=N.encodeStep(sx,sy);pen.last=[pen.last[0]+sx,pen.last[1]+sy];}}
+  if(used()>N.TREE_MAX_CHARS){while(used()>N.TREE_MAX_CHARS&&d[d.length-1].length>6)d[d.length-1]=d[d.length-1].slice(0,-2);
+    if(used()>N.TREE_MAX_CHARS)d.pop();pen=null;N.toast("Hết mực rồi! Tẩy bớt nét để vẽ tiếp.");}
+  draw();}
+function erase(e){const el=document.elementFromPoint(e.clientX,e.clientY),g=el&&el.closest("#stage g[data-s]");if(g){d.splice(+g.dataset.s,1);dirty=true;draw();}}
+stage.addEventListener("pointerdown",e=>{
+  if(mode!=="move"){if(!e.isPrimary)return;e.preventDefault();stage.setPointerCapture(e.pointerId);
+    if(mode==="erase"){pen={erase:true};erase(e);return;}
+    pen={last:null};d.push(String(color)+size);dirty=true;addPoint(e);return;}
+  const g=e.target.closest("g[data-i]");if(!g){sel=-1;draw();return;}
   sel=+g.dataset.i;const [x,y]=pt(e);drag={dx:items[sel][1]-x,dy:items[sel][2]-y};stage.setPointerCapture(e.pointerId);draw();});
-stage.addEventListener("pointermove",e=>{if(!drag||sel<0)return;const [x,y]=pt(e);items[sel][1]=Math.round(Math.max(10,Math.min(290,x+drag.dx)));items[sel][2]=Math.round(Math.max(20,Math.min(380,y+drag.dy)));dirty=true;draw();});
-stage.addEventListener("pointerup",()=>{drag=null;});
+stage.addEventListener("pointermove",e=>{if(pen){if(!e.isPrimary)return;pen.erase?erase(e):addPoint(e);return;}if(!drag||sel<0)return;const [x,y]=pt(e);items[sel][1]=Math.round(Math.max(10,Math.min(290,x+drag.dx)));items[sel][2]=Math.round(Math.max(20,Math.min(380,y+drag.dy)));dirty=true;draw();});
+stage.addEventListener("pointerup",()=>{drag=null;pen=null;});
+stage.addEventListener("pointercancel",()=>{drag=null;pen=null;});
+setMode(d.length?"move":"draw");
 $("del").onclick=()=>{if(sel<0)return N.toast("Chạm vào một món trên cây trước");items.splice(sel,1);sel=-1;dirty=true;draw();};
 $("clr").onclick=()=>{if(items.length&&confirm("Xoá hết đồ trên cây?")){items=[];sel=-1;dirty=true;draw();}};
-$("save").onclick=async()=>{$("save").disabled=true;try{await N.saveTree(S.username,{items});dirty=false;N.toast("🎄 Đã lưu! Bạn bè sẽ thấy cây của bạn ở mục Cây thông.");}catch(e){N.toast("Lưu thất bại, thử lại nhé");}$("save").disabled=false;};
+$("save").onclick=async()=>{$("save").disabled=true;try{await N.saveTree(S.username,{items,d});dirty=false;N.toast("🎄 Đã lưu! Bạn bè sẽ thấy cây của bạn ở mục Cây thông.");}catch(e){N.toast("Lưu thất bại, thử lại nhé");}$("save").disabled=false;};
 addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
 
 </script>

@@ -122,7 +122,7 @@ input[type=text]:focus{border-color:var(--warn);box-shadow:0 0 0 3px var(--warns
   <button type="button" id="btnPlus">💎 Code Plus</button>
   <div id="plusBox" class="hide">
     <p class="mut">Nhập code Plus admin cấp riêng cho bạn.</p>
-    <div class="row"><input type="text" id="plusInput" maxlength="15" placeholder="PLUS-XXXXXXXXXX" autocomplete="off"><button type="button" id="plusOk">Kích hoạt</button></div>
+    <div class="row"><input type="text" id="plusInput" maxlength="25" placeholder="PLUS-..." autocomplete="off"><button type="button" id="plusOk">Kích hoạt</button></div>
     <div class="msg" id="plusMsg"></div>
   </div>
 </div>
@@ -133,9 +133,9 @@ $("btnPlus").onclick = () => $("plusBox").classList.toggle("hide");
 $("plusOk").onclick = async () => {
   const b = $("plusOk"), m = $("plusMsg"); b.disabled = true;
   const r = await api("xu", { action: "plus_redeem", code: $("plusInput").value });
-  const ok = r.ok && r.plus;
+  const ok = r.ok && r.pending;
   m.className = "msg " + (ok ? "ok" : "err");
-  m.textContent = ok ? "💎 Tài khoản của bạn đã lên Plus!" : (r.err || "Không kích hoạt được.");
+  m.textContent = ok ? "⏳ Đã gửi! Chờ admin duyệt là bạn lên Plus." : (r.err || "Không kích hoạt được.");
   b.disabled = false;
 };
 </script>

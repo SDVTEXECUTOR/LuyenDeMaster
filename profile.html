@@ -421,6 +421,7 @@ body.fire-theme .fire-fx-layer { display: block; }
     <div class="btn-group" id="btnGroup">
       <button class="g" id="btnEditProfile">✏️ Sửa profile</button>
       <button class="g" id="btnChangePassword">🔑 Đổi mật khẩu</button>
+      <button class="g" type="button" onclick="import('/js/device.js').then(m=>m.openDevices())">📱 Thiết bị</button>
       <button class="g" id="btnShare">🔗 Chia sẻ</button>
       <button class="g" id="btnGiftCode" style="border-color:var(--warn);color:var(--warn)">🎁 Nhập mã</button>
       <button class="g" onclick="location.href='/shop'" style="border-color:var(--warn);color:var(--warn)">🛒 Shop</button>
@@ -526,6 +527,7 @@ body.fire-theme .fire-fx-layer { display: block; }
     <input type="password" id="newPassword" placeholder="Tối thiểu 4 ký tự" autocomplete="new-password">
     <label class="mut" style="font-size: 0.85rem; font-weight: 600; display:block; margin-bottom: 8px;">Xác nhận mật khẩu mới</label>
     <input type="password" id="confirmPassword" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password">
+    <div style="display:flex;gap:8px;margin-bottom:8px"><input type="text" id="pwCode" inputmode="numeric" maxlength="6" placeholder="Mã xác thực" autocomplete="one-time-code" style="margin:0"><button type="button" class="g" id="pwSend" style="width:auto;white-space:nowrap">Gửi mã</button></div>
     <div id="passwordErr" style="color: var(--bad); font-size: 0.85rem; min-height: 1.3em; margin-bottom: 8px; font-weight: 600;"></div>
     <div class="row">
       <button class="g" id="cancelPassword">Hủy</button>
@@ -1439,6 +1441,12 @@ if ($("btnChangePassword")) $("btnChangePassword").onclick = () => {
 };
 $("cancelPassword").onclick = () => $("passwordMask").classList.remove("on");
 
+$("pwSend").onclick = async () => {
+  const { api } = await import("/js/api.js");
+  const r = await api("account", { action: "pw_code" });
+  $("passwordErr").textContent = r.ok ? "Đã gửi. Mở 📬 Hòm thư ở trang chủ (tab khác) để xem mã." : r.err;
+};
+
 $("savePassword").onclick = async () => {
   if (!canEdit) return;
   const oldPass = $("oldPassword").value;
@@ -1456,13 +1464,10 @@ $("savePassword").onclick = async () => {
   $("savePassword").disabled = true;
   $("savePassword").textContent = "Đang kiểm tra...";
   try {
-    const accSnap = await get(ref(db, `accounts/${viewedKey}`));
-    if (!accSnap.exists()) { $("passwordErr").textContent = "Không tìm thấy tài khoản!"; return; }
-    const acc = accSnap.val();
-    const oldHash = await sha256Hex(oldPass);
-    if (acc.passHash !== oldHash) { $("passwordErr").textContent = "Mật khẩu hiện tại không đúng!"; return; }
-    const newHash = await sha256Hex(newPass);
-    await update(ref(db, `accounts/${viewedKey}`), { passHash: newHash });
+    const { api } = await import("/js/api.js");
+    const r = await api("account", { action: "pw_change", old: oldPass, next: newPass, code: $("pwCode").value });
+    if (!r.ok) { $("passwordErr").textContent = r.err; return; }
+    session.token = r.token; saveSession(session);
     showToast("✅ Đã đổi mật khẩu thành công!");
     $("passwordMask").classList.remove("on");
   } catch (e) {

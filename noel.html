@@ -128,10 +128,10 @@ async function loadTrees() {
     const [ps, as, hearts] = await Promise.all([get(ref(N.db, "profiles")), get(ref(N.db, "accounts")), N.loadHearts()]);
     const names = {}; if (as.exists()) as.forEach(c => { const v = c.val() || {}; names[c.key] = v.name || v.username; });
     const mk = N.keyOf(S.username), list = [];
-    if (ps.exists()) ps.forEach(c => { const v = c.val(); const t = v && v.noelTree && N.parseTree(v.noelTree); if (t && t.items.length && names[c.key]) list.push({ k: c.key, name: names[c.key], t, h: Object.keys(hearts[c.key] || {}) }); });
+    if (ps.exists()) ps.forEach(c => { const v = c.val(); const t = v && v.noelTree && N.parseTree(v.noelTree); if (t && (t.items.length || t.d.length) && names[c.key]) list.push({ k: c.key, name: names[c.key], t, h: Object.keys(hearts[c.key] || {}) }); });
     list.sort((a, b) => b.h.length - a.h.length);
     $("trees").classList.remove("mut");
-    $("trees").innerHTML = list.length ? list.slice(0, 40).map((x, i) => `<div class="tr">${N.treeSVG(x.t.items, { id: i })}<div style="font-weight:700;margin:6px 0">${N.esc(x.name)}</div><button class="hbtn ${x.h.includes(mk) ? "on" : ""}" data-k="${x.k}" ${x.k === mk ? "disabled" : ""} type="button">❤️ <span>${x.h.length}</span></button></div>`).join("") : "<span class='mut'>Chưa có cây nào. Hãy trang trí cây đầu tiên!</span>";
+    $("trees").innerHTML = list.length ? list.slice(0, 40).map((x, i) => `<div class="tr">${N.treeSVG(x.t.items, { id: "g" + i, d: x.t.d, base: x.t.old })}<div style="font-weight:700;margin:6px 0">${N.esc(x.name)}</div><button class="hbtn ${x.h.includes(mk) ? "on" : ""}" data-k="${x.k}" ${x.k === mk ? "disabled" : ""} type="button">❤️ <span>${x.h.length}</span></button></div>`).join("") : "<span class='mut'>Chưa có cây nào. Hãy trang trí cây đầu tiên!</span>";
     $("trees").querySelectorAll(".hbtn").forEach(b => b.onclick = async () => {
       const on = !b.classList.contains("on"); b.disabled = true;
       try { await N.toggleHeart(b.dataset.k, mk, on); b.classList.toggle("on", on); const sp = b.querySelector("span"); sp.textContent = Math.max(0, +sp.textContent + (on ? 1 : -1)); } catch (e) { N.toast("Không thả tim được"); }
