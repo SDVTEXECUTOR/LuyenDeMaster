@@ -146,14 +146,20 @@ async function loadNews() {
   const el = $("newsList");
   if (!el) return;
   el.innerHTML = '<div class="skel"></div><div class="skel"></div>';
+  const summonCard = `
+    <div class="news-item news-summon">
+      <h3>🌌 Sự kiện Summon UCI-01</h3>
+      <div class="news-content">Bản demo, chưa mở quay. Vào xem cổng triệu hồi và nhận mã riêng của bạn.</div>
+      <a class="summon-btn" href="/summonuclchap1">✦ Summon UCI-01</a>
+    </div>`;
   try {
     const items = await safeGetAnnouncements();
     if (!items.length) {
-      el.innerHTML = '<div class="mut" style="padding:30px;text-align:center">Chưa có thông báo nào.</div>';
+      el.innerHTML = summonCard + '<div class="mut" style="padding:30px;text-align:center">Chưa có thông báo nào.</div>';
       return;
     }
     const lastSeen = Number(localStorage.getItem(NEWS_LAST_SEEN) || 0);
-    el.innerHTML = items.map(n => {
+    el.innerHTML = summonCard + items.map(n => {
       const isNew = Number(n.createdAt || 0) > lastSeen;
       return `
         <div class="news-item ${isNew ? 'unread' : ''}">
@@ -169,7 +175,7 @@ async function loadNews() {
       updateNewsBadge();
     }
   } catch(e) {
-    el.innerHTML = '<div class="mut" style="padding:20px;color:var(--bad)">Lỗi tải tin: ' + esc(e.message) + '</div>';
+    el.innerHTML = summonCard + '<div class="mut" style="padding:20px;color:var(--bad)">Lỗi tải tin: ' + esc(e.message) + '</div>';
   }
 }
 
