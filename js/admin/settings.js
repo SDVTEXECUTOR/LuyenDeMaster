@@ -6,32 +6,63 @@ export async function initSettings({ $, showToast }) {
   const box = $("setList"), s = await getSettings();
   box.innerHTML = ITEMS.map(([k, label]) => `<div class="top" style="padding:10px 0"><b>${label}</b><label class="switch green"><input type="checkbox" data-set="${k}" ${s[k] ? "checked" : ""}><span class="slider"></span></label></div>`).join("");
   const list = $("plusList");
+  const act = async (body) => { const r = await api("admin", body); if (!r.ok) showToast(r.err || "Lỗi", true); load(); };
+  function section(title, items, empty, render) {
+    const h = document.createElement("h3"); h.textContent = title + " (" + items.length + ")"; list.append(h);
+    if (!items.length) { const p = document.createElement("div"); p.className = "mut"; p.textContent = empty; list.append(p); }
+    items.forEach((x) => {
+      const [text, buttons] = render(x), row = document.createElement("div"), label = document.createElement("span"), group = document.createElement("div");
+      row.className = "set-row"; label.textContent = text;
+      buttons.forEach(([name, cls, body, ask]) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "sm " + cls; b.textContent = name;
+        b.onclick = () => {
+          if (body.copy) { navigator.clipboard.writeText(body.copy).then(() => showToast("Đã chép " + body.copy), () => showToast("Không chép được", true)); return; }
+          if (!ask || confirm(ask)) act(body);
+        };
+        group.append(b);
+      });
+      row.append(label, group); list.append(row);
+    });
+  }
   async function load() {
     const r = await api("admin", { action: "plus_list" });
     list.textContent = r.ok ? "" : r.err;
-    for (const c of r.codes || []) {
-      const row = document.createElement("div"), del = document.createElement("button");
-      row.className = "top"; row.style.padding = "8px 0";
-      row.append(c.code + (c.forUser ? " · cho @" + c.forUser : "") + (c.usedBy ? " · đã dùng: @" + c.usedBy : " · chưa dùng"), del);
-      del.className = "sm g"; del.type = "button"; del.textContent = c.usedBy ? "Thu hồi Plus" : "Xoá";
-      del.onclick = async () => { if (confirm(del.textContent + " " + c.code + "?")) { await api("admin", { action: "plus_delete", code: c.code }); load(); } };
-      list.append(row);
-    }
+    if (!r.ok) return;
+    section("⏳ Chờ duyệt", r.reqs, "Chưa có ai chờ.", (x) => [x.name + " (@" + x.username + ") · " + x.code, [
+      ["Duyệt", "", { action: "plus_approve", key: x.id }], ["Từ chối", "g", { action: "plus_reject", key: x.id }]]]);
+    section("🎟️ Code", r.codes, "Chưa có code.", (x) => [x.id, [["📋 Sao chép", "", { copy: x.id }], ["Xoá", "g", { action: "plus_delete", code: x.id }, "Xoá code " + x.id + "?"]]]);
+    section("💎 Tài khoản Plus", r.users, "Chưa có.", (x) => ["@" + decodeURIComponent(x.id) + " · " + x.code, [
+      ["Thu hồi", "g", { action: "plus_revoke", key: x.id }, "Thu hồi Plus của @" + decodeURIComponent(x.id) + "?"]]]);
   }
   $("plusNew").onclick = async () => {
-    const r = await api("admin", { action: "plus_create", forUser: $("plusFor").value });
-    if (r.ok) { showToast("Đã tạo " + r.code); load(); } else showToast(r.err || "Lỗi", true);
+    const r = await api("admin", { action: "plus_create", name: $("plusName").value });
+    if (r.ok) { $("plusName").value = ""; showToast("Đã tạo " + r.code); load(); } else showToast(r.err || "Lỗi", true);
   };
+  $("plusReload").onclick = load;
   load();
-  const show = (r) => { $("aiKeyState").textContent = !r.ok ? r.err : r.last4 ? "✅ Đang dùng key ••••" + r.last4 : "⛔ Chưa có key, Masta đang ẩn."; };
-  const saveKey = async (key) => {
-    const r = await api("admin", { action: "aikey_set", key });
-    if (!r.ok) { showToast(r.err || "Lỗi", true); return; }
-    $("aiKey").value = ""; show(r); showToast(key ? "Đã lưu key" : "Đã xoá key");
-  };
-  $("aiKeySave").onclick = () => { const k = $("aiKey").value.trim(); if (k) saveKey(k); else showToast("Chưa dán key", true); };
-  $("aiKeyDel").onclick = () => { if (confirm("Xoá key? Masta sẽ ẩn với mọi người.")) saveKey(""); };
-  api("admin", { action: "aikey_status" }).then(show);
+  async function keys() {
+    const r = await api("admin", { action: "aikey_status" }), wrap = $("aiKeys");
+    if (!r.ok) { wrap.textContent = r.err; return; }
+    wrap.textContent = "";
+    r.slots.forEach((s) => {
+      const el = (tag, props) => Object.assign(document.createElement(tag), props);
+      const row = el("div", { className: "set-form" });
+      const state = el("b", { textContent: "Key " + s.n + " · " + (s.error ? "⚠️ lỗi " + s.error.status + " lúc " + new Date(s.error.at).toLocaleString("vi-VN") : s.last4 ? "✅ ••••" + s.last4 : "trống") });
+      state.style.cssText = "flex:1 1 100%;font-size:.85rem";
+      const input = el("input", { type: "text", autocomplete: "off", spellcheck: false, placeholder: s.last4 ? "Dán key mới để thay" : "Dán API key" });
+      input.style.webkitTextSecurity = "disc";
+      const save = async (key) => {
+        const x = await api("admin", { action: "aikey_set", slot: s.n, key });
+        if (!x.ok) { showToast(x.err || "Lỗi", true); return; }
+        showToast(key ? "Đã lưu key " + s.n : "Đã xoá key " + s.n); keys();
+      };
+      const ok = el("button", { type: "button", textContent: "Lưu", onclick: () => { const k = input.value.trim(); if (k) save(k); else showToast("Chưa dán key", true); } });
+      row.append(state, input, ok);
+      if (s.last4) row.append(el("button", { type: "button", className: "g", textContent: "Xoá", onclick: () => { if (confirm("Xoá key " + s.n + "?")) save(""); } }));
+      wrap.append(row);
+    });
+  }
+  keys();
   box.onchange = async (e) => {
     const c = e.target, r = await api("admin", { action: "settings_set", key: c.dataset.set, value: c.checked });
     if (r.ok) showToast(c.checked ? "Đã bật" : "Đã tắt");
