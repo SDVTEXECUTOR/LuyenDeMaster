@@ -52,6 +52,33 @@
     "#lkForm{padding-left:max(12px,calc((100% - 820px)/2));padding-right:max(12px,calc((100% - 820px)/2))}",
     "#lkTerms{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}",
     "#lkHead button[aria-label='Đóng']{min-width:40px;min-height:36px;font-size:1rem}",
+    /* V11: mở khung mượt, đầu khung chuyển màu, tin nhắn trượt lên, chấm đang gõ */
+    "#lkBox:not([hidden]){animation:lkOpen .28s cubic-bezier(.2,.9,.3,1)}@keyframes lkOpen{from{opacity:0;transform:translateY(24px) scale(.97)}}",
+    "#lkHead{background:linear-gradient(120deg,#4f46e5,#7c3aed,#c026d3,#2563eb,#4f46e5);background-size:300% 100%;animation:lkFlow 10s linear infinite;box-shadow:0 4px 18px rgba(124,58,237,.35)}@keyframes lkFlow{to{background-position:300% 0}}",
+    ".lk-m{animation:lkUp .25s ease-out}@keyframes lkUp{from{opacity:0;transform:translateY(10px)}}",
+    ".lk-m.u{background:linear-gradient(135deg,#2563eb,#7c3aed);box-shadow:0 4px 12px rgba(79,70,229,.3)}",
+    ".lk-m.a{background:linear-gradient(135deg,rgba(124,58,237,.09),rgba(37,99,235,.09));border:1px solid rgba(124,58,237,.22)}",
+    ".lk-m .lk-copy{display:block;width:auto;margin:6px 0 0 auto;padding:3px 9px;border:0;border-radius:99px;background:rgba(124,58,237,.14);color:inherit;font:600 .72rem system-ui,sans-serif;cursor:pointer;box-shadow:none}",
+    ".lk-dots i{display:inline-block;width:6px;height:6px;margin-left:4px;border-radius:50%;background:#7c3aed;animation:lkDot 1s infinite}.lk-dots i:nth-child(2){animation-delay:.15s}.lk-dots i:nth-child(3){animation-delay:.3s}@keyframes lkDot{40%{transform:translateY(-5px)}}",
+    "#lkFab:not([hidden]){animation:lkPulse 2.6s ease-out infinite}@keyframes lkPulse{0%{box-shadow:0 0 0 0 rgba(124,58,237,.6)}70%,100%{box-shadow:0 0 0 14px rgba(124,58,237,0)}}",
+    "@media (prefers-reduced-motion:reduce){#lkBox,#lkHead,.lk-m,#lkFab,.lk-dots i{animation:none!important}}",
+    /* giao diện gọn: đầu khung phẳng, trả lời không khung có ảnh Masta, ô nhập bo tròn, gợi ý vuốt ngang */
+    "#lkHead{background:var(--bg,#fff);color:var(--fg,#0f172a);animation:none;box-shadow:none;border-bottom:1px solid rgba(148,163,184,.25)}",
+    "#lkHead>svg{padding:4px;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#2563eb);width:36px;height:36px}",
+    "#lkHead button{background:rgba(148,163,184,.18);color:inherit}",
+    "#lkMsgs{gap:18px;padding-top:18px;padding-bottom:18px}",
+    ".lk-m{font-size:.95rem;line-height:1.65}",
+    ".lk-m.u{border-radius:22px 22px 6px 22px;padding:10px 16px}",
+    ".lk-m.a{position:relative;max-width:100%;background:none;border:0;padding:3px 0 0 42px}",
+    ".lk-m.a::before{content:'✦';position:absolute;left:0;top:0;width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;background:linear-gradient(135deg,#7c3aed,#c026d3)}",
+    ".lk-m .lk-copy{margin:8px 0 0;background:transparent;border:1px solid rgba(148,163,184,.4);opacity:.8}",
+    "#lkChips{flex-wrap:nowrap;overflow-x:auto;flex-shrink:0;scrollbar-width:none;padding-top:4px}",
+    "#lkChips button{flex:0 0 auto;border:1px solid rgba(148,163,184,.45);background:transparent;color:inherit;font-weight:600;padding:8px 14px}",
+    "#lkForm{border:0;background:transparent;gap:8px;align-items:center}",
+    "#lkForm input,#lkForm textarea{border-radius:99px;padding:13px 18px;margin:0;border:1.5px solid rgba(148,163,184,.4);background:rgba(148,163,184,.1);color:inherit}",
+    "#lkForm input:focus,#lkForm textarea:focus{outline:0;border-color:#7c3aed;box-shadow:0 0 0 4px rgba(124,58,237,.18)}",
+    "#lkForm button{flex:0 0 46px;width:46px;height:46px;margin:0;padding:0;border-radius:50%;font-size:0;background:linear-gradient(135deg,#7c3aed,#2563eb)}",
+    "#lkForm button::after{content:'↑';font:700 1.35rem system-ui,sans-serif;color:#fff}",
     "@media print{#lkFab,#lkBox,.lk-ask{display:none!important}}"
   ].join("\n");
 
@@ -450,7 +477,9 @@
     ui.send.disabled = true; ui.chips.textContent = "";
     if (!label) ui.input.value = "";
     add("u", label || msg);
-    var typing = add("a t", "Masta đang suy nghĩ…");
+    var typing = add("a t", "Masta đang suy nghĩ");
+    typing.append(el("span", { class: "lk-dots" }));
+    typing.lastChild.innerHTML = "<i></i><i></i><i></i>";
     var reply = "", err = "", ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 45000);
     var w = null, paid = false, source = null, empty = false;
     try {
@@ -492,6 +521,12 @@
       var tag = reply.match(/\[\[CANHBAO:(18\+|CACUOC|LUADAO)\]\]/);
       reply = reply.replace(/\[\[CANHBAO:[^\]]*\]\]/g, "").trim() || "Mình không giúp được nội dung này.";
       var a = add("a", ""); rich(reply, a);
+      var copy = el("button", { type: "button", class: "lk-copy" }, "📋 Sao chép"), full = reply;
+      copy.onclick = function () {
+        navigator.clipboard.writeText(full).then(function () { copy.textContent = "✅ Đã chép"; }, function () { copy.textContent = "Không chép được"; })
+          .then(function () { setTimeout(function () { copy.textContent = "📋 Sao chép"; }, 1500); });
+      };
+      a.append(copy);
       ui.msgs.scrollTop = a.offsetTop - ui.msgs.offsetTop - 8;   /* câu dài: hiện từ đầu */
       remember(w.key, msg, label, reply);
       hist.push({ role: "user", parts: [{ text: msg }] }, { role: "model", parts: [{ text: reply }] });

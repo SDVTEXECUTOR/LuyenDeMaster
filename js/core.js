@@ -1016,3 +1016,6 @@ export async function redeemGiftCode(code, username) {
     }
   } catch (e) {}
 })();
+
+/* báo danh thiết bị (và thoát nếu bị đăng xuất từ xa) */
+if (typeof document !== "undefined") import("/js/device.js").catch(() => {});

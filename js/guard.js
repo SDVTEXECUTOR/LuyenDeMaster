@@ -39,7 +39,8 @@
   }, true);
 
   /* 5. Chuột phải, kéo thả, copy/cắt ngoài ô nhập */
-  function editable(t) { return t && (t.isContentEditable || /^(INPUT|TEXTAREA)$/.test(t.tagName)); }
+  var isAdminPage = /^\/adminpanel(\.html)?\/?$/.test(location.pathname);   /* admin: chuột phải, chép, dán thoải mái; vẫn chặn F12 */
+  function editable(t) { return isAdminPage || (t && (t.isContentEditable || /^(INPUT|TEXTAREA)$/.test(t.tagName))); }
   document.addEventListener("contextmenu", function (e) { if (!editable(e.target)) e.preventDefault(); }, true);
   document.addEventListener("dragstart", function (e) { e.preventDefault(); }, true);
   ["copy", "cut"].forEach(function (ev) {
