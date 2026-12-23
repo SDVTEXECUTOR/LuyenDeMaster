@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<script src="/js/guard.js"></script>
+<script type="module" src="/js/sitelock.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05030f">
+<title>Summon UCI-01 · Luyện Đề Master</title>
+<link rel="stylesheet" href="/css/summon.css">
+</head>
+<body>
+<canvas id="out"></canvas>
+<div class="bar" id="barT"></div><div class="bar" id="barB"></div>
+
+<div class="ui" id="gate">
+  <div><small>SỰ KIỆN TRIỆU HỒI</small><h1>UCI-01</h1><span class="demo">BẢN DEMO</span></div>
+  <div><div id="tap" class="locked">Đang mở cổng…</div><a id="login" class="chip hide" href="/login">Đăng nhập</a></div>
+</div>
+<div class="ui" id="slam"></div>
+<div class="ui hide" id="result">
+  <div id="stars"></div>
+  <div id="tilt"><div id="card"><div id="face">
+    <canvas id="sigil" width="400" height="400"></canvas><div id="ava">🧑‍🎓</div>
+    <div id="rank"></div><div id="theme"></div><div id="who"></div><div id="rate"></div>
+  </div></div></div>
+  <button id="again">↻ Triệu hồi lại</button>
+</div>
+
+<div class="ui" id="top">
+  <a class="chip" href="/">← Trang chủ</a>
+  <span id="codeChip" class="chip hide"></span>
+  <button id="gear" aria-label="Cài đặt đồ hoạ">⚙️ Cài đặt</button>
+  <div id="admin" class="hide">
+    <select id="pick" aria-label="Chọn hạng để thử"></select>
+  </div>
+</div>
+<div class="ui hide" id="panel" role="dialog" aria-label="Cài đặt">
+  <div class="phead"><b>⚙️ Cài đặt</b><button id="close" aria-label="Đóng">✕</button></div>
+  <label for="lv">Đồ hoạ <output id="lvName"></output></label>
+  <input id="lv" type="range" min="1" max="10" step="1">
+  <div class="ends"><span>Low</span><span>Ultra VFX</span></div>
+  <label class="check"><input id="auto" type="checkbox"> Tự hạ cấp khi máy lag</label>
+  <div class="ptoggles"><button id="snd"></button><button id="soft"></button></div>
+</div>
+<button class="ui hide" id="skip">Bỏ qua ⏭</button>
+
+<script type="module" src="/js/summon.js"></script>
+</body>
+</html>

@@ -59,6 +59,14 @@
       "destination": "/pack/firepack.html"
     },
     {
+      "source": "/summonuclchap1",
+      "destination": "/summon.html"
+    },
+    {
+      "source": "/summonuclchap1-:code",
+      "destination": "/summon.html"
+    },
+    {
       "source": "/khoahoctunhien9",
       "destination": "/khoahoctunhien.html"
     },

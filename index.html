@@ -492,6 +492,10 @@ width: 18px; height: 18px; accent-color: var(--ac); cursor: pointer; flex: none;
   padding: 14px; border: 1px solid var(--ln); border-radius: 10px;
   margin-bottom: 10px; background: rgba(255,255,255,0.4);
 }
+.news-item.news-summon { border: 1px solid #7c5cff; background: linear-gradient(135deg, #100b2e, #2a1157 55%, #0b2a4a); }
+.news-item.news-summon h3, .news-item.news-summon .news-content { color: #f4f1ff; }
+.summon-btn { display: block; margin-top: 12px; padding: 12px; border-radius: 12px; text-align: center; text-decoration: none; font-weight: 800; color: #1a0f00; background: linear-gradient(100deg, #ffe27a, #ff9ad5, #8fd8ff, #ffe27a); background-size: 300% 100%; animation: summonShine 4s linear infinite; }
+@keyframes summonShine { to { background-position: -300% 0; } }
 .news-item.unread { border-color: var(--ac); background: var(--acs); }
 .news-item h3 { margin: 0 0 6px; font-size: 1rem; color: var(--fg); line-height: 1.4; }
 .news-item .news-meta { font-size: 0.75rem; color: var(--mut); margin-bottom: 8px; }
