@@ -130,7 +130,9 @@ const filters = [
 { id: "all", label: "Tất cả" },
 { id: "english", label: "🇬🇧 Tiếng Anh 9" },
 { id: "diali", label: "🌍 Địa lí 9" },
-{ id: "gdcd", label: "⚖️ GDCD 9" }
+{ id: "gdcd", label: "⚖️ GDCD 9" },
+{ id: "tinhoc", label: "💻 Tin học 9" },
+{ id: "congnghe", label: "⚙️ Công nghệ 9" }
 ];
 const isEn = (x) => x === "english" || String(x).startsWith("english_");
 if (String(initial).startsWith("diali")) initial = "diali";
@@ -185,8 +187,8 @@ toDelete.push(ch.key);
 return;
 }
 const _sj = String(v.subject || "");
-const _isDiali = _sj.startsWith("diali"), _isEn = _sj.startsWith("english_"), _isGdcd = _sj === "gdcd";
-if (!_isDiali && !_isEn && !_isGdcd) return; /* bảng Tiếng Anh + Địa lí + GDCD */
+const _isDiali = _sj.startsWith("diali"), _isEn = _sj.startsWith("english_"), _isGdcd = _sj === "gdcd", _isTin = _sj === "tinhoc", _isCn = _sj === "congnghe";
+if (!_isDiali && !_isEn && !_isGdcd && !_isTin && !_isCn) return; /* bảng Tiếng Anh + Địa lí + GDCD + Tin học + Công nghệ */
 if (filter === "diali") { if (!_isDiali) return; }
 else if (filter !== "all" && _sj !== filter) return;
 const key = (_isDiali ? "diali" : _sj) + "|" + String(v.username || v.name || "").toLowerCase();

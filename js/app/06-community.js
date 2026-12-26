@@ -127,12 +127,19 @@ isShuffled = $("sq").checked && $("sa").checked;
 order = Q.map((_, i) => i);
 if ($("sq").checked && !allAtOnce) shuffle(order);
 opt = Q.map(q => {
+if (q[2] === "match") { /* nối cột: xáo thứ tự cột B */
+const r = q[3].right.map((_, i) => i);
+if ($("sa").checked) shuffle(r);
+return r;
+}
 if (typeof q[2] === "string") return [];
 const o = q[1].map((_, i) => i);
 if ($("sa").checked) shuffle(o);
 return o;
 });
 ans = Q.map(() => []);
+picks = Q.map(q => q[2] === "match" ? q[1].map(() => -1) : null);
+matchSel = null;
 cur = 0;
 t0 = Date.now();
 autoSubmitTriggered = false;
@@ -160,12 +167,14 @@ function draw() {
 const qi = order[cur], q = Q[qi], multi = q[2].length > 1;
 let h = "";
 const headerNext = $("headerNext");
-if (currentSubject === 'gdcd' && cur < Q.length - 1) {
+if ((currentSubject === 'gdcd' || currentSubject === 'tinhoc' || currentSubject === 'congnghe') && cur < Q.length - 1) {
 headerNext.style.display = "block";
 headerNext.onclick = () => { cur++; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 } else {
 headerNext.style.display = "none";
 }
+
+if (q[2] === "match") { drawMatch(qi); return; }
 
 if (currentMode === 'memory') {
 h += '<span class="tag">Câu ' + (cur+1) + '/' + Q.length + ' · 🧠 Ghi nhớ</span>';

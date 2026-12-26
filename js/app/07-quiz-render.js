@@ -102,6 +102,86 @@ checkAutoSubmit();
 });
 }
 
+/* 🔗 NỐI HAI CỘT (không vẽ dây cho đỡ rối): mỗi ý cột A có một ô trống, chạm đáp án cột B để điền vào ô đang chọn.
+   picks[qi][i] = chỉ số gốc ở cột B đã nối với ý i cột A (-1 = chưa nối).
+   ans[qi] chỉ có giá trị khi nối ĐỦ, để thanh tiến độ / tự nộp bài tính đúng. */
+let picks = [], matchSel = null; /* matchSel = ô cột A đang chọn */
+const MATCH_LETTERS = "ABCDEFGH";
+
+function drawMatch(qi) {
+const q = Q[qi], right = q[3].right, p = picks[qi];
+if (matchSel === null) { const first = p.indexOf(-1); matchSel = first > -1 ? first : null; }
+const letter = (b) => MATCH_LETTERS[opt[qi].indexOf(b)];
+let h = '<span class="tag">Câu ' + (cur+1) + '/' + Q.length + ' · 🔗 Nối cột</span><div class="q">' + q[0] + '</div>';
+h += '<div class="mut mt-help">Chạm đáp án bên dưới để điền vào ô đang sáng. Muốn sửa thì chạm vào ô đó.</div>';
+h += q[1].map((t, i) => '<button type="button" class="mt-row' + (matchSel === i ? ' pick' : '') + '" data-a="' + i + '">'
++ '<span class="mt-q"><b>' + (i + 1) + '</b><span>' + t + '</span></span>'
++ (p[i] > -1 ? '<span class="mt-slot full"><b>' + letter(p[i]) + '</b><span>' + right[p[i]] + '</span></span>'
+: '<span class="mt-slot">' + (matchSel === i ? 'Chọn đáp án…' : 'Chưa nối') + '</span>')
++ '</button>').join("");
+h += '<div class="mt-bank">' + opt[qi].map((oi, k) => {
+const at = p.indexOf(oi);
+return '<button type="button" class="mt-chip' + (at > -1 ? ' used' : '') + '" data-b="' + oi + '"><b>' + MATCH_LETTERS[k] + '</b><span>' + right[oi] + '</span>' + (at > -1 ? '<small>ô ' + (at + 1) + '</small>' : '') + '</button>';
+}).join("") + '</div>';
+h += '<div class="mt-bar"><span class="mut">Đã nối ' + p.filter(x => x > -1).length + '/' + p.length + '</span><button type="button" class="g sm" id="mtReset">↺ Làm lại câu này</button></div>';
+h += '<div class="row"><button class="g" id="pv"' + (cur ? '' : ' disabled') + '>← Trước</button><button class="p" id="nx"' + (cur < Q.length-1 ? '' : ' disabled') + '>Sau →</button></div>';
+$("qc").innerHTML = h;
+
+const save = () => {
+ans[qi] = p.every(x => x > -1) ? p.slice() : [];
+drawMatch(qi);
+updateNavAndCount();
+checkAutoSubmit();
+};
+const trusted = (e) => {
+if (e.isTrusted) return true;
+showToast("⚠️ Phát hiện công cụ tự động chọn!", true); recordViolation(session.name, session.username);
+return false;
+};
+$("qc").querySelectorAll(".mt-row").forEach(el => {
+el.onclick = (e) => {
+if (!trusted(e)) return;
+const a = +el.dataset.a;
+p[a] = -1; matchSel = a; save();
+};
+});
+$("qc").querySelectorAll(".mt-chip").forEach(el => {
+el.onclick = (e) => {
+if (!trusted(e) || matchSel === null) { if (e.isTrusted) showToast("Chạm vào ô muốn đổi trước nhé."); return; }
+const b = +el.dataset.b, old = p.indexOf(b);
+if (old > -1) p[old] = -1; /* mỗi ý cột B chỉ dùng một lần */
+p[matchSel] = b;
+matchSel = null; /* tự nhảy sang ô trống tiếp theo */
+save();
+};
+});
+$("mtReset").onclick = () => { p.fill(-1); matchSel = null; save(); };
+$("pv").onclick = () => { matchSel = null; cur--; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+$("nx").onclick = () => { matchSel = null; cur++; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+updateNavAndCount();
+}
+
+/* Kết quả câu nối: mỗi cặp đúng được tính một phần điểm */
+function matchReview(qi, num) {
+const q = Q[qi], p = picks[qi], right = q[3].right, key = q[3].key;
+const letter = (b) => MATCH_LETTERS[opt[qi].indexOf(b)];
+const good = key.filter((b, a) => p[a] === b).length, ok = good === key.length;
+const status = ok ? 'Đúng' : (p.every(x => x < 0) ? 'Chưa làm' : 'Đúng ' + good + '/' + key.length + ' cặp');
+let h = '<div class="card rv ' + (ok ? 'ok' : 'bad') + '">'
++ '<span class="res" style="color:var(--' + (ok ? 'ok' : 'bad') + ');font-weight:700">Câu ' + num + ' · ' + status + '</span>'
++ '<div class="q">' + q[0] + '</div>';
+q[1].forEach((t, a) => {
+const right1 = p[a] === key[a];
+h += '<div class="ans-box ' + (right1 ? 'ok' : 'bad') + '"><span class="lbl">' + (right1 ? '✓ ' : '✗ ') + (a + 1) + '. ' + t + '</span>'
++ 'Bạn nối: ' + (p[a] > -1 ? letter(p[a]) + '. ' + right[p[a]] : '<em class="mut">(chưa nối)</em>')
++ (right1 ? '' : '<br>Đáp án đúng: <span class="correct-ans">' + letter(key[a]) + '. ' + right[key[a]] + '</span>')
++ '</div>';
+});
+if (!ok && q[3].explain) h += '<button type="button" class="bulb-btn" data-bulb="1" aria-expanded="false"><span class="ic">💡</span><span class="tx">Giải thích</span></button>'
++ '<div class="exp-box hide"><span class="exp-h">💡 Vì sao câu này chưa đúng?</span>' + q[3].explain + '</div>';
+return { html: h + '</div>', score: good / key.length, ok };
+}
+
 function updateNavAndCount() {
 let done = 0, n = "";
 order.forEach((x, i) => {

@@ -13,7 +13,12 @@ const block = ENGLISH_SECTIONS[ENGLISH_QMETA[qi].blockIdx];
 if (block.title) h += '<div class="sec-title">' + block.title + '</div>';
 if (block.passage) h += '<div class="passage">' + block.passage + '</div>';
 }
-if (isText) {
+if (q[2] === "match") {
+const m = matchReview(qi, i + 1);
+pts += m.score;
+if (m.ok) full++;
+h += m.html;
+} else if (isText) {
 const userAns = (ans[qi][0] || "").trim();
 let ok = false, modelAns = "";
 if (q[2] === "keys") { modelAns = q[3] || ""; ok = checkTextAnswer(userAns, null, q[1]); }
@@ -76,7 +81,7 @@ recordViolation(session.name, session.username);
 
 // 🪙 NHẬN LDM TRƯỚC — Mọi người (kể cả admin) đều được nhận
 try {
-  const subjName = currentSubject === "english" ? "Tiếng Anh" : currentSubject === "diali" ? "Địa lí" : currentSubject === "gdcd" ? "GDCD" : "trắc nghiệm";
+  const subjName = currentSubject === "english" ? "Tiếng Anh" : currentSubject === "diali" ? "Địa lí" : currentSubject === "gdcd" ? "GDCD" : currentSubject === "tinhoc" ? "Tin học" : currentSubject === "congnghe" ? "Công nghệ" : "trắc nghiệm";
   await awardQuizCoins(session.username, sc, { name: session.name, subject: subjName });
 } catch(e) { console.warn("[reward]", e); }
 
