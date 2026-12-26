@@ -122,14 +122,16 @@ export const SUBJECTS_META = {
   congnghe: { label: "Công nghệ 9", icon: "⚙️", allAtOnce: false }
 };
 
-/* Bảng xếp hạng: Tiếng Anh 9, Địa lí 9 (mọi chế độ Địa lí gộp thành 1 bảng) và GDCD 9. */
+/* Bảng xếp hạng: Tiếng Anh 9, Địa lí 9 (mọi chế độ Địa lí gộp thành 1 bảng), GDCD 9, Tin học 9 và Công nghệ 9. */
 export const LEADERBOARD_SUBJECTS_META = {
   english:      { label: "Tiếng Anh 9", icon: "🇬🇧", allAtOnce: true  },
   diali:        { label: "Địa lí 9",    icon: "🌍", allAtOnce: false },
   diali_choice: { label: "Địa lí 9",    icon: "🌍", allAtOnce: false },
   diali_manual: { label: "Địa lí 9",    icon: "🌍", allAtOnce: false },
   diali_memory: { label: "Địa lí 9",    icon: "🌍", allAtOnce: false },
-  gdcd:         { label: "GDCD 9",      icon: "⚖️", allAtOnce: false }
+  gdcd:         { label: "GDCD 9",      icon: "⚖️", allAtOnce: false },
+  tinhoc:       { label: "Tin học 9",   icon: "💻", allAtOnce: false },
+  congnghe:     { label: "Công nghệ 9", icon: "⚙️", allAtOnce: false }
 };
 
 /* ══════════════════════════════════════════════════════════════════════
