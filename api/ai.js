@@ -1,5 +1,6 @@
 /* POST /api/ai (token) {contents} → {reply}. Key Gemini do admin lưu ở secrets/geminiKey (chỉ máy chủ đọc được). */
 import { handler, httpErr, authenticate, val, dayVN, keyOf } from "./_lib.js";
+import { pushTo } from "./_push.js";
 import { ADMIN_LIST } from "../js/config.js";
 
 const MODEL = "gemini-3.5-flash-lite", DAY_CAP = 100;   // chặn gọi thẳng API để xài chùa
@@ -16,12 +17,13 @@ async function loadKeys(db) {
   return out;
 }
 /* báo vào hòm thư admin, chỉ 1 lần cho tới khi key chạy lại hoặc được thay */
-async function tellAdmins(db, k, status) {
+async function tellAdmins(req, db, k, status) {
   const why = status === 429 ? "hết lượt (429)" : "bị Google từ chối (" + status + ")";
   for (const a of ADMIN_LIST) {
     const u = keyOf(a.user);
     if (!(await val(db, "profiles/" + u + "/avatar"))) continue;
     await db.ref("profiles/" + u + "/mail").push({ title: "⚠️ API key số " + k.n + " đang lỗi", body: "Key số " + k.n + " (••••" + String(k.key).slice(-4) + ") " + why + ". Masta đã thử chuyển sang key khác. Vào Admin → Cài đặt để kiểm tra.", at: Date.now(), read: false });
+    await pushTo(req, db, u, { title: "⚠️ API key số " + k.n + " đang lỗi", body: "Vào Admin → Cài đặt để kiểm tra.", url: "/?mail=1", tag: "aikey-" + k.n });
   }
 }
 
@@ -65,7 +67,7 @@ export default handler(async (req, body, db) => {
     if (r.status >= 500) continue;   // lỗi phía Google
     console.error("[ai] key", k.id, r.status, msg);
     await db.ref("secrets/aiKeyStatus/" + k.id).set({ status: r.status, at: Date.now() });
-    if (!bad[k.id]) await tellAdmins(db, k, r.status);
+    if (!bad[k.id]) await tellAdmins(req, db, k, r.status);
   }
   if (!j) throw httpErr(last === 429 ? 429 : 502, last === 429 ? "Nhiều bạn đang hỏi quá, đợi một phút rồi thử lại nhé." : "Masta đang lỗi (" + last + "). Bạn báo admin kiểm tra API key nhé.");
   const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];

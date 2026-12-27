@@ -68,12 +68,26 @@ export async function authenticate(req, db) {
   return { key: p.k, username: acc.username, name: acc.name || acc.username, isAdmin: false };
 }
 
+/* ─── chống spam API: mỗi IP tối đa 600 yêu cầu/phút và body ≤ 200.000 ký tự. Đếm theo từng instance.
+   Đây KHÔNG thay cho chống DDoS (phần đó do tường lửa Vercel lo). Mức cao để cả lớp dùng chung 1 mạng không bị chặn. ─── */
+const RATE_MAX = 600, RATE_WINDOW = 60000, BODY_MAX = 200000, hits = new Map();
+export function rateLimited(ip, now = Date.now()) {
+  if (hits.size > 5000) for (const [k, v] of hits) if (now - v.at >= RATE_WINDOW) hits.delete(k);
+  if (hits.size > 20000) hits.clear();                          // không để bộ nhớ phình vô hạn
+  let r = hits.get(ip);
+  if (!r || now - r.at >= RATE_WINDOW) hits.set(ip, r = { n: 0, at: now });
+  return ++r.n > RATE_MAX;
+}
+
 /* ─── gói request/response ─── */
 export function handler(fn) {
   return async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     try {
       if (req.method !== "POST") throw httpErr(405, "Chỉ nhận POST.");
+      const ip = String(req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "?";
+      if (rateLimited(ip)) { res.setHeader("Retry-After", "60"); throw httpErr(429, "Bạn thao tác quá nhanh. Hãy thử lại sau 1 phút."); }
+      if ((typeof req.body === "string" ? req.body : JSON.stringify(req.body || {})).length > BODY_MAX) throw httpErr(413, "Dữ liệu gửi lên quá lớn.");
       const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
       const out = await fn(req, body, await getDb());
       res.status(200).json(out || {});
