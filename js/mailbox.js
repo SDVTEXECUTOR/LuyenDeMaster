@@ -13,7 +13,13 @@ function setDot(n) {
 
 export async function refreshMail(username) {
   const list = await getMail(username);
-  setDot(list.filter((x) => !x.read).length);
+  let pending = 0;
+  try {
+    const { api } = await import("/js/api.js");
+    const r = await api("account", { action: "pw_inbox" });
+    if (r.req && r.req.status === "pending") pending = 1;
+  } catch (e) {}
+  setDot(list.filter((x) => !x.read).length + pending);
   return list;
 }
 
@@ -70,6 +76,16 @@ function ago(at) {
   if (s < 7 * 86400) return Math.floor(s / 86400) + " ngày trước";
   return new Date(t).toLocaleDateString("vi-VN");
 }
+/* thư xác nhận đổi mật khẩu: dựng từ dữ liệu máy chủ, không lấy từ profiles/ (ai cũng ghi được vào đó) */
+function requestMail(req) {
+  const head = "Thiết bị: " + req.name + "\nLúc: " + new Date(req.at).toLocaleString("vi-VN") + "\n\n";
+  const text = {
+    pending: ["🔐 Cho phép đổi mật khẩu?", "Bạn có đồng ý cho thiết bị này đổi mật khẩu tài khoản không?\n\nNếu không phải bạn, hãy bấm Từ chối rồi báo admin, vì người gửi yêu cầu đang biết mật khẩu của bạn."],
+    approved: ["✅ Đã đồng ý đổi mật khẩu", "Quay lại màn hình đổi mật khẩu để đặt mật khẩu mới."],
+    denied: ["✋ Đã từ chối đổi mật khẩu", "Nếu yêu cầu này không phải của bạn, hãy báo admin ngay."]
+  }[req.status];
+  return { title: text[0], body: head + text[1], at: req.at, read: true, req };
+}
 function popup(id, cls, label, html) {
   const el = document.createElement("div");
   el.id = id; el.className = "mbx-mask " + cls;
@@ -78,14 +94,15 @@ function popup(id, cls, label, html) {
   return el;
 }
 
-export async function openMail(username) {
+export async function openMail(username, opts = {}) {
   if (!$("mbxCss")) { const st = document.createElement("style"); st.id = "mbxCss"; st.textContent = CSS; document.head.appendChild(st); }
   if ($("mailBox")) $("mailBox").close();
 
   const box = popup("mailBox", "", "Hòm thư",
     '<div class="mbx-head"><div class="mbx-row"><h3>📬 Hòm thư</h3><button type="button" class="mbx-x" aria-label="Đóng">✕</button></div>'
     + '<div class="mbx-tabs"><button type="button" class="mbx-tab on" data-f="all">Tất cả</button><button type="button" class="mbx-tab" data-f="new">Chưa đọc</button>'
-    + '<button type="button" class="mbx-all">Đọc tất cả</button></div></div>'
+    + '<button type="button" class="mbx-all">Đọc tất cả</button></div>'
+    + '<button type="button" class="mbx-tab mbx-push" hidden style="margin-top:10px">🔔 Bật thông báo trên máy này</button></div>'
     + '<div class="mbx-list"><div class="mbx-empty">Đang tải…</div></div>');
   let mails = [], filter = "all", reader = null;
   const listEl = box.querySelector(".mbx-list");
@@ -124,29 +141,46 @@ export async function openMail(username) {
       '<div class="mbx-hero"><button type="button" class="mbx-x" aria-label="Đóng">✕</button><div class="mbx-big">' + esc(t.icon) + '</div><h3>' + esc(t.text) + '</h3>'
       + '<small>' + esc(m.at ? new Date(m.at).toLocaleString("vi-VN") : "") + '</small></div>'
       + '<div class="mbx-body">' + esc(m.body) + '</div>'
-      + '<div class="mbx-foot">' + (m.code ? '<button type="button" class="mbx-btn alt" data-copy>📋 Sao chép mã</button>' : "") + '<button type="button" class="mbx-btn" data-ok>Đã hiểu</button></div>');
+      + '<div class="mbx-foot">' + (m.req && m.req.status === "pending"
+        ? '<button type="button" class="mbx-btn alt" data-answer="0">✋ Từ chối</button><button type="button" class="mbx-btn" data-answer="1">✅ Đồng ý</button>'
+        : '<button type="button" class="mbx-btn" data-ok>Đã hiểu</button>') + '</div>');
     reader = { el, from: k };
     el.onclick = (e) => { if (e.target === el) closeReader(); };
     el.querySelector(".mbx-x").onclick = closeReader;
-    el.querySelector("[data-ok]").onclick = closeReader;
-    const cp = el.querySelector("[data-copy]");
-    if (cp) cp.onclick = () => navigator.clipboard.writeText(String(m.code)).then(() => { cp.textContent = "✅ Đã chép"; }, () => { cp.textContent = "Hãy chép tay mã ở tiêu đề"; });
-    el.querySelector("[data-ok]").focus();
+    const ok = el.querySelector("[data-ok]");
+    if (ok) { ok.onclick = closeReader; ok.focus(); }
+    el.querySelectorAll("[data-answer]").forEach((btn) => btn.onclick = async () => {
+      const approve = btn.dataset.answer === "1";
+      el.querySelectorAll("[data-answer]").forEach((x) => { x.disabled = true; });
+      const { api } = await import("/js/api.js");
+      const r = await api("account", { action: "pw_answer", id: m.req.id, approve });
+      if (!r.ok) { el.querySelector(".mbx-body").textContent = r.err; return; }
+      Object.assign(m, requestMail({ ...m.req, status: r.status }));
+      setDot(unread());
+      render(); closeReader();
+      if (opts.onAnswer) opts.onAnswer(r.status, box);
+    });
     markRead([m]);
   }
   listEl.onclick = (e) => { const b = e.target.closest("[data-k]"); if (b) openOne(+b.dataset.k); };
-  box.querySelectorAll(".mbx-tab").forEach((tab) => tab.onclick = () => {
+  box.querySelectorAll(".mbx-tab[data-f]").forEach((tab) => tab.onclick = () => {
     filter = tab.dataset.f;
-    box.querySelectorAll(".mbx-tab").forEach((x) => x.classList.toggle("on", x === tab));
+    box.querySelectorAll(".mbx-tab[data-f]").forEach((x) => x.classList.toggle("on", x === tab));
     render();
   });
   box.querySelector(".mbx-all").onclick = () => markRead(mails);
+  import("/js/push.js").then((p) => {
+    const b = box.querySelector(".mbx-push");
+    b.hidden = !p.canAskPush();
+    b.onclick = async () => { b.textContent = (await p.enablePush()) ? "✅ Đã bật thông báo" : "Chưa bật được. Hãy kiểm tra quyền thông báo."; };
+  }).catch(() => {});
 
   const list = await refreshMail(username);
   if (!box.isConnected) return;
   const { api } = await import("/js/api.js");
   const c = await api("account", { action: "pw_inbox" });
   if (!box.isConnected) return;
-  mails = c.code ? [{ title: "🔑 Mã xác thực đổi mật khẩu: " + c.code, body: "Hiệu lực 10 phút. Không đưa mã này cho ai.", at: c.at, read: true, code: c.code }, ...list] : list;
+  mails = c.req ? [requestMail(c.req), ...list] : list;
   render();
+  if (c.req && c.req.status === "pending") openOne(0);
 }

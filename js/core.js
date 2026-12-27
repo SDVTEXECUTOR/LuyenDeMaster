@@ -76,6 +76,8 @@ export function loadSession() {
 
 export function clearSession() {
   _session = null;
+  /* đăng xuất → máy này không nhận thông báo của tài khoản cũ nữa */
+  try { navigator.serviceWorker.getRegistration().then(r => r && r.pushManager.getSubscription()).then(s => s && s.unsubscribe()).catch(() => {}); } catch (e) {}
   [SESSION_KEY, SESSION_KEY_KHTN].forEach(k => {
     try { localStorage.removeItem(k); } catch (e) {}
   });
@@ -824,7 +826,8 @@ export async function sendMail(username, title, body) {
   if (!db || !username) return false;
   try {
     const base = `profiles/${keyOf(username)}/mail`;
-    await push(ref(db, base), { title, body, at: Date.now(), read: false });
+    const sent = await push(ref(db, base), { title, body, at: Date.now(), read: false });
+    import("/js/api.js").then(a => a.hasToken() && a.api("push", { action: "mail", id: sent.key })).catch(() => {});   // 🔔 báo về máy
     const old = (await getMail(username)).slice(MAIL_MAX);
     await Promise.all(old.map((m) => set(ref(db, `${base}/${m.id}`), null)));
     return true;

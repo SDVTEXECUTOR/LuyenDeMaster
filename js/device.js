@@ -3,12 +3,12 @@ import { api, hasToken } from "/js/api.js";
 import { SESSION_KEY, SESSION_KEY_KHTN } from "/js/config.js";
 import { loadSession } from "/js/core.js";
 
-function deviceId() {
+export function deviceId() {
   let id = localStorage.getItem("ldm_device");
   if (!id) { id = crypto.randomUUID(); localStorage.setItem("ldm_device", id); }
   return id;
 }
-function deviceName() {
+export function deviceName() {
   const u = navigator.userAgent;
   const os = /iPhone|iPad/.test(u) ? "iPhone/iPad" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "Khác";
   const br = /Edg\//.test(u) ? "Edge" : /Chrome|CriOS/.test(u) ? "Chrome" : /Firefox/.test(u) ? "Firefox" : /Safari/.test(u) ? "Safari" : "Trình duyệt";
