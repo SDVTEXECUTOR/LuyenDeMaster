@@ -5,6 +5,7 @@ import { initTerms } from "/js/admin/terms.js";
 import { initAiReports } from "/js/admin/aireports.js";
 import { initSettings } from "/js/admin/settings.js";
 import { api } from "/js/api.js";
+import { NEWS_DEST, newsHtml, newsToken } from "/js/news-links.js";
 
 function showFatalError(msg) {
   try {
@@ -247,7 +248,7 @@ async function loadAnnouncements() {
           <div style="flex:1;min-width:0">
             <h4>${esc(n.title || '')}</h4>
             <div class="news-meta">👤 ${esc(n.author || 'Admin')} · 🕐 ${fmtDate(n.createdAt)}</div>
-            <div class="news-body">${esc(n.content || '')}</div>
+            <div class="news-body">${newsHtml(n.content || '')}</div>
           </div>
           <button class="sm danger" onclick="window.__deleteAnn('${esc(n.id)}')">🗑️</button>
         </div>
@@ -281,6 +282,7 @@ $("btnCreateAnn").onclick = async () => {
     const id = await safeCreateAnnouncement(title, content, currentAdmin?.name || "Admin");
     ovOff();
     if (!id) { showToast("Không thể đăng.", true); return; }
+    api("push", { action: "news", id });   // 🔔 báo tới máy mọi người
     $("annTitle").value = "";
     $("annContent").value = "";
     showToast("✅ Đã đăng!");
@@ -1229,3 +1231,15 @@ document.addEventListener("keydown", (e) => {
     showFatalError(e.message || 'Lỗi khởi tạo admin panel');
   }
 })();
+
+/* nút chèn vào thông báo: bấm để thêm vào đúng chỗ con trỏ */
+for (const [key, [icon, name]] of Object.entries(NEWS_DEST)) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "sm"; b.textContent = "+ " + icon + " " + name;
+  b.onclick = () => {
+    const t = $("annContent");
+    t.setRangeText(newsToken(key), t.selectionStart, t.selectionEnd, "end");
+    t.focus();
+  };
+  $("annButtons").appendChild(b);
+}
