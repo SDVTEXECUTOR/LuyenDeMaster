@@ -379,7 +379,9 @@ display: grid; place-items: center; text-align: center; padding: 24px;
 .stats { gap: 16px; }
 .stats div span { font-size: 1.2rem; }
 .lbrow { grid-template-columns: 36px minmax(0, 1fr) auto; }
-.lbrow .dur { display: none; }
+.lbrow .rk,.lbrow .who2{grid-row:1/span 2}
+.lbrow .pts{grid-column:3;grid-row:1;align-self:end}
+.lbrow .dur{display:flex;grid-column:3;grid-row:2;justify-content:flex-end;align-self:start;white-space:nowrap}
 }
 .song-item {
 display: flex; align-items: center; gap: 12px; padding: 10px 12px;
@@ -834,7 +836,7 @@ window.__showFatalError(msg);
 <span id="currentSongLabel" class="mut" style="font-weight: 500; font-size: 0.9rem;">🎵 Đang phát: <b>Ngẫu nhiên</b></span>
 <button class="g sm" id="btnChangeMusic" style="padding: 6px 12px; font-size: 0.8rem;">Thay đổi</button>
 </div>
-<button type="button" class="g sm" id="btnLinkMusic" style="margin:0 0 12px 32px">🔗 Nghe nhạc từ link bất kì</button>
+<button type="button" class="g sm" id="btnLinkMusic" style="margin:0 0 12px 32px">🔗 Nghe nhạc từ link YouTube / TikTok</button>
 <div style="background:var(--bads); color:var(--bad); padding:10px 14px; border-radius:8px; font-size:0.85rem; font-weight:600; margin-top:12px; border-left:3px solid var(--bad);">
  <b>Lưu ý:</b> Chỉ những ai bật <b>CẢ 2</b> tùy chọn xáo trộn mới được tính vào thứ hạng Top 1, 2, 3 trên Bảng Xếp Hạng!
 </div>
@@ -875,8 +877,8 @@ window.__showFatalError(msg);
 <div class="card link" data-subj="congnghe" style="text-align:center;margin:0">
 <div style="font-size:2.5rem;margin-bottom:8px">⚙️</div>
 <h2>Công nghệ 9</h2>
-<div class="mut" style="margin:8px 0 16px">Ôn tập Cuối kì I · 29 câu trắc nghiệm</div>
-<button class="p" style="width:100%" id="startCongnghe">Làm bài</button>
+<div class="mut" style="margin:8px 0 16px">Sắp có đề mới</div>
+<button class="g" style="width:100%" id="startCongnghe" disabled>🚧 Coming soon</button>
 </div>
 <div class="card link" id="cardMath" data-subj="toan" style="text-align:center;margin:0">
 <div style="font-size:2.5rem;margin-bottom:8px">📐</div>
@@ -1107,5 +1109,6 @@ Vui lòng nhập <b>mã đăng ký</b> do quản trị viên cấp để tiếp 
 <script type="module" src="/js/app/boot.js"></script>
 <script type="module" src="/js/linkmusic.js"></script>
 <script src="/js/lukari.js" defer></script>
+<script type="module" src="/js/push.js"></script>
 </body>
 </html>

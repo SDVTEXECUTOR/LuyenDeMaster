@@ -523,15 +523,17 @@ body.fire-theme .fire-fx-layer { display: block; }
     <h2 style="margin-bottom: 16px;">🔑 Đổi mật khẩu</h2>
     <label class="mut" style="font-size: 0.85rem; font-weight: 600; display:block; margin-bottom: 8px;">Mật khẩu hiện tại</label>
     <input type="password" id="oldPassword" placeholder="Nhập mật khẩu hiện tại" autocomplete="current-password">
-    <label class="mut" style="font-size: 0.85rem; font-weight: 600; display:block; margin-bottom: 8px;">Mật khẩu mới</label>
-    <input type="password" id="newPassword" placeholder="Tối thiểu 4 ký tự" autocomplete="new-password">
-    <label class="mut" style="font-size: 0.85rem; font-weight: 600; display:block; margin-bottom: 8px;">Xác nhận mật khẩu mới</label>
-    <input type="password" id="confirmPassword" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password">
-    <div style="display:flex;gap:8px;margin-bottom:8px"><input type="text" id="pwCode" inputmode="numeric" maxlength="6" placeholder="Mã xác thực" autocomplete="one-time-code" style="margin:0"><button type="button" class="g" id="pwSend" style="width:auto;white-space:nowrap">Gửi mã</button></div>
+    <div id="pwStep2" class="hide">
+      <label class="mut" style="font-size: 0.85rem; font-weight: 600; display:block; margin-bottom: 8px;">Mật khẩu mới</label>
+      <input type="password" id="newPassword" placeholder="Tối thiểu 4 ký tự" autocomplete="new-password">
+      <label class="mut" style="font-size: 0.85rem; font-weight: 600; display:block; margin-bottom: 8px;">Xác nhận mật khẩu mới</label>
+      <input type="password" id="confirmPassword" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password">
+    </div>
+    <button type="button" class="g hide" id="pwOpenMail" style="width:100%;margin-bottom:8px">📬 Mở hòm thư để xác nhận</button>
     <div id="passwordErr" style="color: var(--bad); font-size: 0.85rem; min-height: 1.3em; margin-bottom: 8px; font-weight: 600;"></div>
     <div class="row">
       <button class="g" id="cancelPassword">Hủy</button>
-      <button id="savePassword" style="background: var(--ok);">Lưu thay đổi</button>
+      <button id="savePassword" style="background: var(--ok);">Gửi yêu cầu</button>
     </div>
   </div>
 </div>
@@ -1431,52 +1433,87 @@ if ($("btnShare")) $("btnShare").onclick = async () => {
   }
 };
 
+/* Đổi mật khẩu 2 bước: nhập mật khẩu cũ → bấm Đồng ý trong hòm thư → đặt mật khẩu mới (không còn mã). */
+let pwFlow = null, pwTimer = null;      // pwFlow = {ticket, approved}
+function pwReset() {
+  clearInterval(pwTimer); pwFlow = null;
+  ["oldPassword", "newPassword", "confirmPassword"].forEach((id) => { $(id).value = ""; });
+  $("oldPassword").disabled = false;
+  $("passwordErr").textContent = "";
+  $("pwStep2").classList.add("hide");
+  $("pwOpenMail").classList.add("hide");
+  $("savePassword").disabled = false;
+  $("savePassword").textContent = "Gửi yêu cầu";
+}
+function pwStatus(status, box) {
+  if (!pwFlow || pwFlow.approved || status === "pending") return;
+  clearInterval(pwTimer);
+  if (box && box.close) box.close();
+  const open = document.getElementById("mailBox"); if (open) open.close();
+  if (status !== "approved") {
+    pwReset();
+    $("passwordErr").textContent = status === "denied" ? "Yêu cầu đã bị từ chối." : "Yêu cầu đã hết hạn, hãy gửi lại.";
+    return;
+  }
+  pwFlow.approved = true;
+  $("pwStep2").classList.remove("hide");
+  $("pwOpenMail").classList.add("hide");
+  $("passwordErr").textContent = "";
+  $("savePassword").disabled = false;
+  $("savePassword").textContent = "Lưu mật khẩu mới";
+  $("newPassword").focus();
+  showToast("✅ Đã xác nhận, hãy đặt mật khẩu mới");
+}
+async function pwOpenMail() {
+  const { openMail } = await import("/js/mailbox.js");
+  openMail(session.username, { onAnswer: pwStatus });
+}
+
 if ($("btnChangePassword")) $("btnChangePassword").onclick = () => {
   if (!canEdit) return;
-  $("oldPassword").value = "";
-  $("newPassword").value = "";
-  $("confirmPassword").value = "";
-  $("passwordErr").textContent = "";
+  pwReset();
   $("passwordMask").classList.add("on");
 };
-$("cancelPassword").onclick = () => $("passwordMask").classList.remove("on");
-
-$("pwSend").onclick = async () => {
-  const { api } = await import("/js/api.js");
-  const r = await api("account", { action: "pw_code" });
-  $("passwordErr").textContent = r.ok ? "Đã gửi. Mở 📬 Hòm thư ở trang chủ (tab khác) để xem mã." : r.err;
-};
+$("cancelPassword").onclick = () => { pwReset(); $("passwordMask").classList.remove("on"); };
+$("pwOpenMail").onclick = pwOpenMail;
 
 $("savePassword").onclick = async () => {
   if (!canEdit) return;
-  const oldPass = $("oldPassword").value;
-  const newPass = $("newPassword").value;
-  const confirmPass = $("confirmPassword").value;
+  if (isAdmin) { $("passwordErr").textContent = "Tài khoản admin không đổi mật khẩu ở đây được."; return; }
+  const { api } = await import("/js/api.js");
+  const { deviceId, deviceName } = await import("/js/device.js");
   $("passwordErr").textContent = "";
 
-  if (!oldPass || !newPass || !confirmPass) { $("passwordErr").textContent = "Vui lòng nhập đầy đủ!"; return; }
-  if (newPass.length < 4) { $("passwordErr").textContent = "Mật khẩu mới phải có ít nhất 4 ký tự!"; return; }
-  if (newPass !== confirmPass) { $("passwordErr").textContent = "Mật khẩu xác nhận không khớp!"; return; }
-  if (oldPass === newPass) { $("passwordErr").textContent = "Mật khẩu mới phải khác mật khẩu cũ!"; return; }
-
-  if (isAdmin) { $("passwordErr").textContent = "Tài khoản admin không đổi mật khẩu ở đây được."; return; }
-
-  $("savePassword").disabled = true;
-  $("savePassword").textContent = "Đang kiểm tra...";
-  try {
-    const { api } = await import("/js/api.js");
-    const r = await api("account", { action: "pw_change", old: oldPass, next: newPass, code: $("pwCode").value });
-    if (!r.ok) { $("passwordErr").textContent = r.err; return; }
-    session.token = r.token; saveSession(session);
-    showToast("✅ Đã đổi mật khẩu thành công!");
-    $("passwordMask").classList.remove("on");
-  } catch (e) {
-    console.error("[profile] savePassword:", e);
-    $("passwordErr").textContent = "Lỗi: " + (e.message || e);
-  } finally {
-    $("savePassword").disabled = false;
-    $("savePassword").textContent = "Lưu thay đổi";
+  if (!pwFlow) {
+    const oldPass = $("oldPassword").value;
+    if (!oldPass) { $("passwordErr").textContent = "Hãy nhập mật khẩu hiện tại."; return; }
+    $("savePassword").disabled = true;
+    const r = await api("account", { action: "pw_request", old: oldPass, name: deviceName() });
+    if (!r.ok) { $("savePassword").disabled = false; $("passwordErr").textContent = r.err; return; }
+    pwFlow = { ticket: r.ticket, approved: false };
+    $("oldPassword").disabled = true;
+    $("savePassword").textContent = "Đang chờ xác nhận…";
+    $("pwOpenMail").classList.remove("hide");
+    /* cũng theo dõi trường hợp bấm Đồng ý trên máy khác */
+    pwTimer = setInterval(async () => {
+      const s = await api("account", { action: "pw_status", ticket: pwFlow && pwFlow.ticket });
+      if (s.ok) pwStatus(s.status);
+    }, 3000);
+    pwOpenMail();
+    return;
   }
+
+  const newPass = $("newPassword").value;
+  if (newPass.length < 4) { $("passwordErr").textContent = "Mật khẩu mới phải có ít nhất 4 ký tự!"; return; }
+  if (newPass !== $("confirmPassword").value) { $("passwordErr").textContent = "Mật khẩu xác nhận không khớp!"; return; }
+  $("savePassword").disabled = true;
+  const r = await api("account", { action: "pw_change", ticket: pwFlow.ticket, next: newPass, device: deviceId() });
+  $("savePassword").disabled = false;
+  if (!r.ok) { $("passwordErr").textContent = r.err; return; }
+  session.token = r.token; saveSession(session);
+  pwReset();
+  $("passwordMask").classList.remove("on");
+  showToast("✅ Đã đổi mật khẩu thành công!");
 };
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -1757,5 +1794,6 @@ document.addEventListener("keydown", (e) => {
    ══════════════════════════════════════════════════════════════════════ */
 loadData();
 </script>
+<script type="module" src="/js/push.js"></script>
 </body>
 </html>

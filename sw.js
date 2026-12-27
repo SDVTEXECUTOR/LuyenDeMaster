@@ -2,7 +2,7 @@
    - Chỉ xử lý request cùng domain, method GET. Firebase / CDN đi thẳng mạng.
    - Network-first: luôn lấy bản mới nhất khi có mạng, mất mạng mới dùng bản đã lưu.
    - Không lưu /adminpanel. */
-const VER = "ldm-pwa-v3";
+const VER = "ldm-pwa-v4";
 const SHELL = ["/download", "/icons/icon-192.png", "/icons/icon-512.png", "/manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
@@ -30,5 +30,31 @@ self.addEventListener("fetch", (e) => {
       }
       return new Response("", { status: 504 });
     }
+  })());
+});
+
+/* 🔔 thông báo đẩy */
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data.json(); } catch (err) {}
+  e.waitUntil((async () => {
+    const url = new URL(d.url || "/", location.origin);
+    const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    /* đang mở đúng cuộc trò chuyện đó thì không báo nữa */
+    if (url.pathname.startsWith("/messenger/") && wins.some((w) => w.focused && new URL(w.url).pathname === url.pathname)) return;
+    await self.registration.showNotification(d.title || "Luyện Đề Master", {
+      body: d.body || "", icon: "/icons/icon-192.png", badge: "/icons/favicon-48.png",
+      tag: d.tag, renotify: !!d.tag, data: { url: url.href }
+    });
+  })());
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "/";
+  e.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const same = wins.find((w) => w.url === url);
+    if (same) return same.focus();
+    return self.clients.openWindow(url);
   })());
 });
