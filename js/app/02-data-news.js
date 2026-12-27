@@ -153,6 +153,7 @@ async function loadNews() {
       <a class="summon-btn" href="/summonuclchap1">✦ Summon UCI-01</a>
     </div>`;
   try {
+    const { newsHtml } = await import("/js/news-links.js");
     const items = await safeGetAnnouncements();
     if (!items.length) {
       el.innerHTML = summonCard + '<div class="mut" style="padding:30px;text-align:center">Chưa có thông báo nào.</div>';
@@ -165,7 +166,7 @@ async function loadNews() {
         <div class="news-item ${isNew ? 'unread' : ''}">
           <h3>${esc(n.title)} ${isNew ? '<span class="news-badge-dot">MỚI</span>' : ''}</h3>
           <div class="news-meta">👤 ${esc(n.author || 'Admin')} · 🕐 ${fmtNewsDate(n.createdAt)}</div>
-          <div class="news-content">${esc(n.content || '')}</div>
+          <div class="news-content">${newsHtml(n.content || '')}</div>
         </div>`;
     }).join("");
 
@@ -224,6 +225,7 @@ function openNewsModal() {
   loadNews();
 }
 
+window.__openNews = openNewsModal;
 if ($("btnNews")) $("btnNews").onclick = openNewsModal;
 if ($("newsClose")) $("newsClose").onclick = () => $("newsMask").classList.remove("on");
 if ($("newsMask")) $("newsMask").onclick = e => { if (e.target === $("newsMask")) $("newsMask").classList.remove("on"); };

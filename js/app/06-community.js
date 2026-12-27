@@ -167,7 +167,7 @@ function draw() {
 const qi = order[cur], q = Q[qi], multi = q[2].length > 1;
 let h = "";
 const headerNext = $("headerNext");
-if ((currentSubject === 'gdcd' || currentSubject === 'tinhoc' || currentSubject === 'congnghe') && cur < Q.length - 1) {
+if ((currentSubject === 'gdcd' || currentSubject === 'tinhoc') && cur < Q.length - 1) {
 headerNext.style.display = "block";
 headerNext.onclick = () => { cur++; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 } else {

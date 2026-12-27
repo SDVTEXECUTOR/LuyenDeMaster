@@ -50,9 +50,11 @@ const _goMap = {
   practice: () => switchTab("practice"), leaderboard: () => switchTab("leaderboard"),
   community: () => switchTab("community"), gameplay: () => switchTab("gameplay"), dev: () => switchTab("dev"),
   noel: () => goFeature("gameplay", "/noel"), rich: () => goFeature("rich", "/richorpool"), shop: () => goFeature("shop", "/shop"), download: () => goFeature("download", "/download"), codes: () => goFeature("codes", "/codes"), messenger: () => goFeature("messenger", "/messenger"), invite: () => goFeature("invite", "/invites"),
-  profile: () => { location.href = "/profile"; }, news: () => { const n = $("btnNews"); if (n) n.click(); },
-  admin: () => { if (isAdminSession()) switchTab("admin"); }, logout: () => $("logout").click()
+  profile: () => { location.href = "/profile"; }, news: () => openNewsModal(),
+  admin: () => { if (isAdminSession()) switchTab("admin"); }, logout: () => $("logout").onclick()
 };
+/* gọi thẳng (không .click()) vì anticheat chặn mọi cú bấm do code tạo ra */
+window.__go = (k) => { const f = _goMap[k]; if (f) { f(); window.scrollTo(0, 0); } };
 document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => {
   if (b.dataset.go === "profile") { location.assign("/profile"); return; }   // chuyển trang ngay, không chờ đóng menu
   closeDrawer(); const f = _goMap[b.dataset.go]; if (f) f(); window.scrollTo(0, 0);
@@ -131,8 +133,7 @@ const filters = [
 { id: "english", label: "🇬🇧 Tiếng Anh 9" },
 { id: "diali", label: "🌍 Địa lí 9" },
 { id: "gdcd", label: "⚖️ GDCD 9" },
-{ id: "tinhoc", label: "💻 Tin học 9" },
-{ id: "congnghe", label: "⚙️ Công nghệ 9" }
+{ id: "tinhoc", label: "💻 Tin học 9" }
 ];
 const isEn = (x) => x === "english" || String(x).startsWith("english_");
 if (String(initial).startsWith("diali")) initial = "diali";
@@ -187,8 +188,8 @@ toDelete.push(ch.key);
 return;
 }
 const _sj = String(v.subject || "");
-const _isDiali = _sj.startsWith("diali"), _isEn = _sj.startsWith("english_"), _isGdcd = _sj === "gdcd", _isTin = _sj === "tinhoc", _isCn = _sj === "congnghe";
-if (!_isDiali && !_isEn && !_isGdcd && !_isTin && !_isCn) return; /* bảng Tiếng Anh + Địa lí + GDCD + Tin học + Công nghệ */
+const _isDiali = _sj.startsWith("diali"), _isEn = _sj.startsWith("english_"), _isGdcd = _sj === "gdcd", _isTin = _sj === "tinhoc";
+if (!_isDiali && !_isEn && !_isGdcd && !_isTin) return; /* bảng Tiếng Anh + Địa lí + GDCD + Tin học */
 if (filter === "diali") { if (!_isDiali) return; }
 else if (filter !== "all" && _sj !== filter) return;
 const key = (_isDiali ? "diali" : _sj) + "|" + String(v.username || v.name || "").toLowerCase();
@@ -211,7 +212,7 @@ const rawName = v.name || v.username || "?";
 const isBanned = PROFANITY_ON && checkProfanity(rawName);
 const displayName = isBanned ? "🚫 Vi phạm" : esc(rawName);
 const isShuf = v.isShuffled === true && !isBanned;
-const medal = isShuf ? (i === 0 ? "🥇" : i === 1 ? "" : i === 2 ? "" : (i + 1)) : (i + 1);
+const medal = isShuf ? (i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : (i + 1)) : (i + 1);
 const clsTop = isShuf && i < 3 ? " top" + (i + 1) : "";
 const _ex = examBySubject(v.subject);
 const subj = _ex ? { icon: "🇬🇧", label: "Tiếng Anh · " + _ex.id } : LEADERBOARD_SUBJECTS_META[v.subject];
