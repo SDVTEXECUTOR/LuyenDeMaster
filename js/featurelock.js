@@ -21,7 +21,7 @@ export const SUBJECTS = [
   { key: "tinhoc",   label: "Tin học 9",         icon: "💻", def: "open", content: true },
   { key: "gdcd",     label: "GDCD 9",            icon: "⚖️", def: "open", content: true },
   { key: "diali",    label: "Địa lí 9",          icon: "🌍", def: "open", content: true },
-  { key: "congnghe", label: "Công nghệ 9",       icon: "⚙️", def: "soon", content: false }
+  { key: "congnghe", label: "Công nghệ 9",       icon: "⚙️", def: "open", content: true }
 ];
 export const FEATURES = [
   { key: "leaderboard", label: "Bảng xếp hạng",  icon: "🏆" },

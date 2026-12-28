@@ -130,7 +130,8 @@ export const LEADERBOARD_SUBJECTS_META = {
   diali_manual: { label: "Địa lí 9",    icon: "🌍", allAtOnce: false },
   diali_memory: { label: "Địa lí 9",    icon: "🌍", allAtOnce: false },
   gdcd:         { label: "GDCD 9",      icon: "⚖️", allAtOnce: false },
-  tinhoc:       { label: "Tin học 9",   icon: "💻", allAtOnce: false }
+  tinhoc:       { label: "Tin học 9",   icon: "💻", allAtOnce: false },
+  congnghe:     { label: "Công nghệ 9", icon: "⚙️", allAtOnce: false }
 };
 
 /* ══════════════════════════════════════════════════════════════════════
