@@ -143,7 +143,6 @@ matchSel = null;
 cur = 0;
 t0 = Date.now();
 autoSubmitTriggered = false;
-trianAutoTriggered = false;
 let modeLabel = "";
 if (currentMode === 'manual') modeLabel = " (Ghi)";
 else if (currentMode === 'memory') modeLabel = " (Ghi nhớ)";

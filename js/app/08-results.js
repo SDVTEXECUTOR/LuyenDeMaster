@@ -164,18 +164,6 @@ finalSubject = currentExam.subject;
 }
 wirePills("lbPillsResult", "lbResult", finalSubject);
 saveAndRefresh({ subject: finalSubject, username: session.username, name: session.name, cls: session.cls, score: sc, correct: full, total: Q.length, duration: ms, isShuffled });
-
-if (sc < TRIAN_LOW_SCORE_THRESHOLD && !isAdminSession() && !trianAutoTriggered) {
-  trianAutoTriggered = true;
-  setTimeout(() => {
-    if ($("result").classList.contains("hide")) return;
-    if (!$("shake-overlay").classList.contains("hide")) return;
-    if (document.getElementById("topFx")) return;
-    if (Date.now() - lastTrianOpen < 5000) return;
-    lastTrianOpen = Date.now();
-    openShakeVideo();
-  }, TRIAN_LOW_SCORE_DELAY_MS);
-}
 }
 
 async function saveAndRefresh(res) {

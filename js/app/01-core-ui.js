@@ -85,11 +85,6 @@ function showCollectAnim(amount, reason, balance, extra) {
   });
 }
 
-const TRIAN_VIDEO_SRC = "cutscene/trian.mp4";
-const TRIAN_RED_DURATION_MS = 1400;
-const TRIAN_LOW_SCORE_THRESHOLD = 8;
-const TRIAN_LOW_SCORE_DELAY_MS = 3000;
-
 const ANN_NODE = "config/announcements";
 const NEWS_LAST_SEEN = NEWS_LAST_SEEN_KEY || "qp_news_last_seen";
 
