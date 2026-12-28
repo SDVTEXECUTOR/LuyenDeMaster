@@ -78,7 +78,8 @@ function checkSubjectCs() {
 const SUBJ_OPEN = {
   english: { desc: "Nhiều mã đề · Cuối kì I · Giữa kì II · Cuối kì II", btn: "Chọn mã đề" },
   toan:    { desc: 'Mua một lần, làm bài và xem đề gốc<b id="mathCardPrice" class="hide">75</b>', btn: "📐 Làm bài" },
-  khtn:    { desc: "Đề Khoa học tự nhiên 9", btn: "🧪 Vào làm bài" }
+  khtn:    { desc: "Đề Khoa học tự nhiên 9", btn: "🧪 Vào làm bài" },
+  congnghe: { desc: "Đề cương Cuối kì I · 29 câu trắc nghiệm", btn: "Làm bài" }
 };
 function lockMsgHtml(r, kind) {
   let h = "";

@@ -95,7 +95,7 @@ container.querySelectorAll(".opt").forEach(o => o.classList.remove("sel"));
 el.closest(".opt").classList.add("sel");
 }
 updateNavAndCount();
-checkAutoSubmit();
+checkAutoSubmit(multi ? undefined : flatIdx);
 };
 });
 }
@@ -131,7 +131,7 @@ const save = () => {
 ans[qi] = p.every(x => x > -1) ? p.slice() : [];
 drawMatch(qi);
 updateNavAndCount();
-checkAutoSubmit();
+checkAutoSubmit(ans[qi].length ? qi : undefined);
 };
 const trusted = (e) => {
 if (e.isTrusted) return true;
@@ -205,7 +205,31 @@ $("pb").style.width = (done / Q.length * 100) + "%";
 $("cnt").textContent = "Đã làm " + done + "/" + Q.length + " câu";
 }
 
-function checkAutoSubmit() {
+/* ⚡ AUTO SPEED: chọn xong thì tự sang câu chưa làm, làm đủ thì nộp luôn. Nhớ lựa chọn trên máy này. */
+let speedTimer = null;
+try { $("speedCheck").checked = localStorage.getItem("ldm_speed") === "1"; } catch (e) {}
+$("speedCheck").onchange = () => {
+if ($("speedCheck").checked && !confirm("⚠️ CẢNH BÁO: BẬT AUTO SPEED\n\n• Chọn đáp án xong là tự chuyển câu sau 0,1 giây.\n• Làm đủ câu là NỘP BÀI NGAY, không hỏi lại.\n• Bấm nhầm ở câu cuối sẽ không sửa được.\n\nBạn có chắc muốn bật?")) $("speedCheck").checked = false;
+try { localStorage.setItem("ldm_speed", $("speedCheck").checked ? "1" : "0"); } catch (e) {} };
+
+function speedStep(qi) {
+clearTimeout(speedTimer);
+const run = t0, at = cur;
+speedTimer = setTimeout(() => {
+/* bỏ qua nếu đã thoát / nộp / sang đề khác / tự bấm chuyển câu trong lúc chờ */
+if (t0 !== run || $("quiz").classList.contains("hide") || $("mk").classList.contains("on") || (!allAtOnce && cur !== at)) return;
+if (ans.every(a => a.length > 0)) { autoSubmitTriggered = true; finish(); return; }
+const from = order.indexOf(qi);
+const next = order.map((_, k) => (from + 1 + k) % order.length).find(i => !ans[order[i]].length);
+if (next === undefined) return;
+if (allAtOnce) { const el = $("q-" + order[next]); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }
+else { matchSel = null; cur = next; draw(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+}, 100);
+}
+
+/* pickedQi: chỉ truyền khi vừa chọn xong một câu (không truyền với câu gõ chữ / câu nhiều đáp án) */
+function checkAutoSubmit(pickedQi) {
+if (pickedQi !== undefined && $("speedCheck").checked) { speedStep(pickedQi); return; }
 const done = ans.filter(a => a.length > 0).length;
 if (done === Q.length && !autoSubmitTriggered) {
 autoSubmitTriggered = true;

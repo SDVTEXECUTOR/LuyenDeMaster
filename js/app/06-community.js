@@ -167,7 +167,7 @@ function draw() {
 const qi = order[cur], q = Q[qi], multi = q[2].length > 1;
 let h = "";
 const headerNext = $("headerNext");
-if ((currentSubject === 'gdcd' || currentSubject === 'tinhoc') && cur < Q.length - 1) {
+if ((currentSubject === 'gdcd' || currentSubject === 'tinhoc' || currentSubject === 'congnghe') && cur < Q.length - 1) {
 headerNext.style.display = "block";
 headerNext.onclick = () => { cur++; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 } else {
@@ -248,7 +248,7 @@ const v = +el.dataset.v, a = ans[qi];
 if (multi) { const p = a.indexOf(v); p > -1 ? a.splice(p,1) : a.push(v); }
 else ans[qi] = [v];
 draw();
-checkAutoSubmit();
+checkAutoSubmit(multi ? undefined : qi);
 };
 });
 $("pv").onclick = () => { cur--; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
