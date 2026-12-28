@@ -4,19 +4,21 @@
    friendcode_delete {code}                            xoá mã Xu tình bạn
    terms_publish     {note, lu}                          New Rules: bắt học sinh đồng ý điều khoản lại
    reports_list / report_dismiss {key}                 đoạn chat Masta gửi lên
-   ban {key} · delete_account {key}                    khoá / xoá sạch 1 tài khoản */
+   ban {key} · delete_account {key}                    khoá / xoá sạch 1 tài khoản
+   reset_password    {key, newPassword}                admin đặt lại mật khẩu cho 1 tài khoản (không cần biết mật khẩu cũ) */
 import crypto from "node:crypto";
 import { handler, httpErr, authenticate, val, keyOf } from "./_lib.js";
 import { purgeAccount } from "./_purge.js";
 import { ADMIN_LIST } from "../js/config.js";
 
+const sha256 = (s) => crypto.createHash("sha256").update(String(s), "utf8").digest("hex");
 const codeKey = (c) => String(c || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30);
 
-/* khoá người dùng hợp lệ và không phải admin */
-function target(raw) {
+/* khoá người dùng hợp lệ; mặc định không đụng được tài khoản admin (allowAdmin: chỉ dùng cho Plus) */
+function target(raw, allowAdmin) {
   const key = String(raw || "");
   if (!key || key.length > 120 || /[.#$\[\]\/]/.test(key)) throw httpErr(400, "Thiếu người dùng.");
-  if (ADMIN_LIST.some((a) => key === keyOf(a.user) || key === keyOf(a.profile.username))) throw httpErr(403, "Không thể xử lý tài khoản admin.");
+  if (!allowAdmin && ADMIN_LIST.some((a) => key === keyOf(a.user) || key === keyOf(a.profile.username))) throw httpErr(403, "Không thể xử lý tài khoản admin.");
   return key;
 }
 
@@ -75,14 +77,14 @@ export default handler(async (req, body, db) => {
       return {};
     }
     case "plus_approve": {
-      const key = target(body.key), req = await val(db, "plusReqs/" + key);
+      const key = target(body.key, true), req = await val(db, "plusReqs/" + key);
       if (!req) throw httpErr(404, "Không còn yêu cầu này.");
       await db.ref("config/plus/" + key).set({ at: Date.now(), code: req.code });
       await db.ref("plusReqs/" + key).remove();
       return {};
     }
-    case "plus_reject": await db.ref("plusReqs/" + target(body.key)).remove(); return {};
-    case "plus_revoke": await db.ref("config/plus/" + target(body.key)).remove(); return {};
+    case "plus_reject": await db.ref("plusReqs/" + target(body.key, true)).remove(); return {};
+    case "plus_revoke": await db.ref("config/plus/" + target(body.key, true)).remove(); return {};
     case "aikey_status": {
       const all = (await val(db, "secrets/geminiKeys")) || {}, bad = (await val(db, "secrets/aiKeyStatus")) || {};
       const old = await val(db, "secrets/geminiKey"); if (!Object.keys(all).length && old) all.k1 = old;
@@ -118,6 +120,14 @@ export default handler(async (req, body, db) => {
       if (!key || key.length > 120 || /[.#$\[\]\/]/.test(key)) throw httpErr(400, "Thiếu người dùng.");
       await db.ref("aiReports/" + key).remove(); await db.ref("aiInbox/" + key).remove();
       return {};
+    }
+    case "reset_password": {
+      const key = target(body.key), acc = await val(db, "accounts/" + key);
+      if (!acc) throw httpErr(404, "Không tìm thấy tài khoản.");
+      const pw = String(body.newPassword || "");
+      if (pw.length < 6 || pw.length > 200) throw httpErr(400, "Mật khẩu cần từ 6 ký tự.");
+      await db.ref("accounts/" + key + "/passHash").set(sha256(pw));
+      return { username: acc.username };
     }
     case "ban": {
       const key = target(body.key), acc = await val(db, "accounts/" + key);
