@@ -1,6 +1,7 @@
 /* js/linkmusic.js — 🔗 Nghe nhạc từ link YouTube / TikTok bằng TRÌNH PHÁT NHÚNG CHÍNH THỨC.
    Không tải/tách âm thanh, không chặn quảng cáo (trái điều khoản của YouTube/TikTok).
-   Trình phát phải hiện trên màn hình (YouTube yêu cầu tối thiểu 200×200).
+   Nút "Ẩn" đưa trình phát ra ngoài màn hình, chỉ còn nút 🎶 kéo được (lưu ý: YouTube yêu cầu trình phát hiển thị ≥ 200×200).
+   Bài đang phát tự lặp lại; ⏮ ⏭ để đổi bài.
    Danh sách link lưu trên máy này (localStorage). Link rút gọn TikTok được giải qua /api/resolve. */
 import { api } from "/js/api.js";
 
@@ -56,6 +57,59 @@ function loadYtApi() {
   return ytApi;
 }
 
+/* 🔊 bật tiếng + phát tiếp */
+function wake() {
+  if (yt && yt.playVideo) { if (yt.unMute) yt.unMute(); yt.playVideo(); }
+  ttSend("unMute"); ttSend("play");
+}
+
+/* 🎶 nút nhỏ khi ẩn: kéo đi đâu cũng được, chạm để hiện lại */
+const POS = "ldm_linkmusic_pos";
+let bubble = null;
+function place(x, y) {
+  const max = (v, size) => Math.max(4, Math.min(v, size - 52));
+  bubble.style.left = max(x, window.innerWidth) + "px";
+  bubble.style.top = max(y, window.innerHeight) + "px";
+}
+function hideBox() {
+  if (!bubble) makeBubble();
+  box.classList.add("lm-hide");
+  bubble.style.display = "block";
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(POS)); } catch (e) {}
+  place(p ? p.x : window.innerWidth - 60, p ? p.y : window.innerHeight - 140);
+}
+function showBox() {
+  box.classList.remove("lm-hide");
+  if (bubble) bubble.style.display = "none";
+}
+function makeBubble() {
+  bubble = document.createElement("button");
+  bubble.type = "button"; bubble.id = "lmBubble"; bubble.textContent = "🎶";
+  bubble.setAttribute("aria-label", "Hiện trình phát nhạc");
+  let start = null, moved = false;
+  bubble.addEventListener("pointerdown", (e) => {
+    start = { x: e.clientX, y: e.clientY, left: bubble.offsetLeft, top: bubble.offsetTop };
+    moved = false;
+    bubble.setPointerCapture(e.pointerId);
+  });
+  bubble.addEventListener("pointermove", (e) => {
+    if (!start) return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+    if (moved) place(start.left + dx, start.top + dy);
+  });
+  const end = () => {
+    if (start && moved) { try { localStorage.setItem(POS, JSON.stringify({ x: bubble.offsetLeft, y: bubble.offsetTop })); } catch (e) {} }
+    start = null;
+  };
+  bubble.addEventListener("pointerup", end);
+  bubble.addEventListener("pointercancel", end);
+  bubble.onclick = () => { if (moved) { moved = false; return; } showBox(); wake(); };
+  window.addEventListener("resize", () => { if (bubble.style.display !== "none") place(bubble.offsetLeft, bubble.offsetTop); });
+  document.body.appendChild(bubble);
+}
+
 function clearPlayer() {
   seq++;
   if (yt) { try { yt.destroy(); } catch (e) {} yt = null; }
@@ -93,14 +147,16 @@ async function play(i) {
   const opts = {
     width: "100%", height: "200", playerVars: vars,
     events: {
-      onReady: (e) => { if (my === seq) e.target.playVideo(); },
+      onReady: (e) => { if (my === seq) { e.target.unMute(); e.target.playVideo(); } },
       onStateChange: (e) => {
         if (my !== seq) return;
         const d = e.target.getVideoData ? e.target.getVideoData() : null;
         if (d && d.title && !it.list && it.title !== d.title) { it.title = d.title; save(); render(); }
         if (e.data !== 0) return;
         const l = it.list && e.target.getPlaylist ? e.target.getPlaylist() : null;
-        if (!l || e.target.getPlaylistIndex() >= l.length - 1) play(cur + 1);
+        /* 🔁 video lẻ: phát lại; danh sách phát: hết bài cuối thì quay về bài đầu */
+        if (!l) { e.target.seekTo(0); e.target.playVideo(); }
+        else if (e.target.getPlaylistIndex() >= l.length - 1) e.target.playVideoAt(0);
       },
       onError: () => { if (my === seq) say("Video này không cho phát trên web khác (hoặc đã bị xoá). Thử link khác."); }
     }
@@ -109,7 +165,7 @@ async function play(i) {
   yt = new window.YT.Player(holder, opts);
 }
 
-function ttSend(type) { if (tt) tt.contentWindow.postMessage({ "x-tiktok-player": true, type }, "https://www.tiktok.com"); }
+function ttSend(type, value) { if (tt) tt.contentWindow.postMessage({ "x-tiktok-player": true, type, value }, "https://www.tiktok.com"); }
 function pause() { if (yt && yt.pauseVideo) yt.pauseVideo(); ttSend("pause"); }
 
 window.addEventListener("message", (e) => {
@@ -117,7 +173,7 @@ window.addEventListener("message", (e) => {
   const d = e.data;
   if (!d || !d["x-tiktok-player"]) return;
   if (d.type === "onPlayerReady") { ttSend("unMute"); ttSend("play"); }
-  if (d.type === "onStateChange" && d.value === 0) play(cur + 1);
+  if (d.type === "onStateChange" && d.value === 0) { ttSend("seekTo", 0); ttSend("play"); }   /* 🔁 lặp lại */
 });
 
 async function add() {
@@ -166,13 +222,15 @@ function build() {
     "#lmHead{display:flex;gap:6px;align-items:center}#lmHead b{flex:1}#lmRow{display:flex;gap:6px;margin:8px 0}#lmRow input{flex:1;min-width:0;margin:0;padding:8px;border-radius:8px;border:1px solid rgba(148,163,184,.5);background:transparent;color:inherit;font:inherit;font-size:16px}" +
     "#lmStage{display:none;margin-top:8px;border-radius:10px;overflow:hidden;background:#000}#lmStage iframe{display:block}#lmMsg{font-size:.8rem;color:#d97706}" +
     "#lmList{list-style:none;margin:0;padding:0;max-height:130px;overflow:auto}#lmList li{display:flex;gap:6px;margin-top:6px}#lmBox .lm-song{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lmBox .lm-song.on{border-color:#2563eb;font-weight:700}" +
-    "#lmBox.mini #lmRow,#lmBox.mini #lmList{display:none}";
+    "#lmBox.mini #lmRow,#lmBox.mini #lmList{display:none}" +
+    "#lmBox.lm-hide{left:-9999px}" +
+    "#lmBubble{display:none;position:fixed;z-index:2000;width:48px;height:48px;margin:0;padding:0;border-radius:50%;border:1px solid rgba(148,163,184,.5);background:var(--bg,#fff);box-shadow:0 6px 18px rgba(2,6,23,.3);font-size:1.4rem;cursor:grab;touch-action:none;user-select:none}";
   document.head.appendChild(css);
   box = document.createElement("div");
   box.id = "lmBox";
   box.innerHTML =
     '<div id="lmHead"><b>🔗 Nhạc từ link</b><button type="button" id="lmPrev" aria-label="Bài trước">⏮</button><button type="button" id="lmNext" aria-label="Bài sau">⏭</button>' +
-    '<button type="button" id="lmMove" aria-label="Đổi vị trí">⇅</button><button type="button" id="lmMini" aria-label="Thu gọn">–</button><button type="button" id="lmClose" aria-label="Tắt">✕</button></div>' +
+    '<button type="button" id="lmMove" aria-label="Đổi vị trí">⇅</button><button type="button" id="lmMini" aria-label="Thu gọn">–</button><button type="button" id="lmHide">Ẩn</button><button type="button" id="lmClose" aria-label="Tắt">✕</button></div>' +
     '<div id="lmRow"><input id="lmInput" type="url" placeholder="Dán link YouTube / TikTok" autocomplete="off"><button type="button" id="lmAdd">Phát</button></div>' +
     '<div id="lmMsg" role="status"></div><div id="lmStage"></div><ul id="lmList"></ul>';
   document.body.appendChild(box);
@@ -182,11 +240,12 @@ function build() {
   $("lmNext").onclick = () => play(cur + 1);
   $("lmMove").onclick = () => box.classList.toggle("top");
   $("lmMini").onclick = () => box.classList.toggle("mini");
+  $("lmHide").onclick = hideBox;
   $("lmClose").onclick = () => { clearPlayer(); cur = -1; box.style.display = "none"; };
   render();
 }
 
-function open() { if (!box) build(); box.style.display = ""; box.classList.remove("mini"); }
+function open() { if (!box) build(); box.style.display = ""; box.classList.remove("mini"); showBox(); }
 
 if (typeof document !== "undefined") {
   const btn = $("btnLinkMusic");
@@ -194,5 +253,5 @@ if (typeof document !== "undefined") {
   const c = $("musicCheck");
   if (c) c.addEventListener("change", () => { if (c.checked) pause(); });
   /* video khác của web mở lên thì tạm dừng */
-  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#btnShake,.play-video")) pause(); }, true);
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".play-video")) pause(); }, true);
 }
