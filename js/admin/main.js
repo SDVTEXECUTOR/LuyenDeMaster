@@ -520,6 +520,9 @@ function renderAccounts() {
     const deleteBtn = a.isAdmin
       ? `<button class="sm" style="background:var(--ln);color:var(--mut);cursor:not-allowed" disabled title="Không thể xoá admin">🔒</button>`
       : `<button class="sm danger" onclick="window.__adminDeleteAccount('${esc(a.key)}','${esc(a.username)}','${esc(a.name)}')">🗑️</button>`;
+    const resetBtn = a.isAdmin
+      ? ``
+      : `<button class="sm" style="background:#7c3aed;color:#fff" onclick="window.__adminResetPassword('${esc(a.key)}','${esc(a.username)}','${esc(a.name)}')">🔑</button>`;
 
     return `
       <tr class="${a.isBanned ? 'banned' : ''} ${a.isAdmin ? 'is-admin-row' : ''}">
@@ -537,6 +540,7 @@ function renderAccounts() {
           </button>
           <button class="sm" style="background:var(--ac)"
                   onclick="window.__adminViewResults('${esc(a.username)}','${esc(a.name)}')">📊</button>
+          ${resetBtn}
           ${deleteBtn}
         </td>
       </tr>
@@ -598,6 +602,30 @@ async function deleteAccount(key, username, name) {
         await loadData();
       } catch (e) { ovOff(); showToast("Lỗi: " + e.message, true); }
     }, true);
+}
+
+function resetPassword(key, username, name) {
+  $("rpCancel").onclick = () => $("rpMask").classList.remove("on");
+  $("rpTitle").innerHTML = `🔑 Đặt lại mật khẩu: <b>${esc(name)}</b> <span class="mut">@${esc(username)}</span>`;
+  $("rpPass").value = "";
+  $("rpErr").textContent = "";
+  $("rpMask").classList.add("on");
+  setTimeout(() => $("rpPass").focus(), 50);
+  $("rpSave").onclick = async () => {
+    const pw = $("rpPass").value;
+    if (pw.length < 6) { $("rpErr").textContent = "Mật khẩu cần từ 6 ký tự."; return; }
+    confirmBox("🔑 Đặt lại mật khẩu?",
+      `Đặt mật khẩu mới cho <b>"${esc(name)}"</b> (@${esc(username)})?<br><span class="mut">Học sinh sẽ bị đăng xuất khỏi các thiết bị đang dùng mật khẩu cũ.</span>`,
+      async () => {
+        ovOn("Đang đặt lại…");
+        try {
+          const r = await api("admin", { action: "reset_password", key, newPassword: pw });
+          if (!r.ok) throw new Error(r.err);
+          ovOff(); $("rpMask").classList.remove("on");
+          showToast(`✅ Đã đặt lại mật khẩu cho ${name}`);
+        } catch (e) { ovOff(); showToast("Lỗi: " + e.message, true); }
+      }, false);
+  };
 }
 
 async function viewResults(username, name) {
@@ -685,6 +713,7 @@ async function unbanAll() {
 window.__adminToggleBan = toggleBan;
 window.__adminDeleteAccount = deleteAccount;
 window.__adminViewResults = viewResults;
+window.__adminResetPassword = resetPassword;
 
 /* ═══ GIFT CODES ═══ */
 async function loadGiftCodes() {
