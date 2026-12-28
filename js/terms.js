@@ -4,28 +4,28 @@
    - Đã đồng ý: lưu ở trình duyệt theo tài khoản (đổi máy sẽ được hỏi lại). */
 import { FIREBASE_CONFIG, SESSION_KEY, SESSION_KEY_KHTN } from "/js/config.js";
 
-export const UPDATED = "22/12/2026";
+export const UPDATED = "28/12/2026";
+export const LU_TITLE = "ĐIỀU KHOẢN NGƯỜI DÙNG LU_X01";   /* nội dung do admin nhập: config/terms.lu */
 export const SECTIONS = [
   ["Chấp nhận điều khoản", ["Khi tạo tài khoản hoặc sử dụng Luyện Đề Master, bạn đồng ý với các điều khoản dưới đây.", "Nếu bạn chưa đủ 18 tuổi, hãy cùng cha mẹ hoặc người giám hộ đọc và được đồng ý trước khi dùng."]],
   ["Tài khoản", ["Giữ kín mật khẩu và không dùng tài khoản của người khác.", "Không dùng mật khẩu trùng với email, ngân hàng hay mạng xã hội.", "Tên hiển thị, ảnh đại diện và giới thiệu phải phù hợp với học sinh."]],
   ["Hành vi không được phép", ["Gian lận khi làm bài hoặc can thiệp vào điểm, LDM, xu, lượt chat, bảng xếp hạng.", "Xúc phạm, bắt nạt, quấy rối hoặc đăng nội dung không phù hợp.", "Phá hoại web, dò lỗi để trục lợi hoặc truy cập dữ liệu của người khác."]],
   ["Đề thi và nội dung trên web", ["Đề, đáp án và lời giải trên web dùng để tự học.", "Không sao chép hàng loạt, đăng lại hoặc bán nội dung của web khi chưa được admin cho phép.", "Đáp án có thể còn sai sót. Nếu thấy sai, hãy báo admin."]],
-  ["Messenger và bạn bè", ["Chỉ kết bạn, nhắn tin lịch sự; không gửi quảng cáo hay tin rác.", "Không hẹn gặp hoặc đưa thông tin riêng cho người lạ. Thấy ai làm bạn khó chịu, hãy chặn, báo cáo và nói với người lớn.", "Tin nhắn không được bảo đảm riêng tư; admin có thể xem khi xử lý báo cáo."]],
   ["LDM, xu và lượt chat", ["Đây là điểm thưởng trong web, không phải tiền và không đổi được thành tiền.", "Mỗi tin nhắn AI tốn 10 LDM hoặc 1 lượt chat. Nếu Masta không trả lời được, web sẽ hoàn lại."]],
   ["Sự kiện và mã quà tặng", ["Sự kiện, phần thưởng và mã quà có thời hạn hoặc số lượt, có thể thay đổi.", "Phần thưởng nhận do lỗi hoặc gian lận có thể bị thu hồi."]],
-  ["Trợ lý Masta AI", ["Masta dùng Gemini API của Google. Nội dung bạn nhắn, kèm câu hỏi bạn nhờ giải thích, được gửi đến Google để tạo câu trả lời.", "Masta có thể trả lời sai. Hãy đối chiếu với sách giáo khoa hoặc hỏi thầy cô.", "Đừng gửi mật khẩu, số điện thoại, địa chỉ hay thông tin riêng tư cho Masta.", "Masta được quyền từ chối nội dung 18+, cá cược, lừa đảo hoặc nội dung nguy hại.", "Nếu bạn liên tục yêu cầu các nội dung đó (3 lần trong 24 giờ), Masta ngừng trả lời và gửi đoạn chat bị cảnh báo cho admin. Admin có quyền xem và xử lý tài khoản, gồm khoá hoặc xoá.", "Web lưu tối đa 5 cuộc trò chuyện gần nhất trên trình duyệt đang dùng; cuộc cũ nhất tự xoá. Máy dùng chung thì nên xoá khi dùng xong."]],
-  ["Giờ học và nghỉ ngơi", ["Web có thể nhắc nghỉ hoặc tạm khoá khi bạn dùng quá lâu.", "Đừng dùng web trong giờ học hoặc giờ kiểm tra nếu chưa được thầy cô cho phép."]],
-  ["Dữ liệu của bạn", ["Web lưu trên Firebase những thông tin cần để hoạt động, như tên, lớp, tên đăng nhập, mật khẩu đã mã hoá, hồ sơ, kết quả làm bài, tin nhắn và thời gian sử dụng.", "Tên, lớp, điểm và thứ hạng có thể hiển thị cho người khác.", "Muốn sửa hoặc xoá dữ liệu, hãy liên hệ Support account PhamGiaBao-admin.", "Khi tài khoản bị xoá, dữ liệu liên quan trên máy chủ của web cũng bị xoá và không khôi phục được."]],
-  ["Bảo trì và gián đoạn", ["Web có thể tạm đóng để bảo trì hoặc sửa lỗi; một số tính năng có thể thay đổi hoặc ngừng."]],
-  ["Xử lý vi phạm và thay đổi", ["Admin có thể cảnh báo, đóng băng xu, khoá hoặc xoá tài khoản vi phạm. Nếu cho rằng bị xử lý nhầm, hãy liên hệ admin.", "Khi điều khoản đổi, web sẽ hiện bảng mới để bạn đọc và đồng ý."]],
-  ["Bên B – Nhà phát triển web", ["Bên B là LuyenDeMaster Group, phát triển và vận hành kỹ thuật của web. Bên A là người dùng. Liên hệ: Support account PhamGiaBao-admin.", "Bên B duy trì web, sửa lỗi trong khả năng, chỉ dùng dữ liệu của Bên A để vận hành, hỗ trợ và bảo vệ web, và không bán dữ liệu.", "Bên B cố gắng bảo vệ tài khoản, dữ liệu và thông báo cho người bị ảnh hưởng khi phát hiện lộ dữ liệu.", "Bên B tiếp nhận báo lỗi, khiếu nại, yêu cầu sửa hoặc xoá dữ liệu và phản hồi trong thời gian sớm nhất.", "Bên B được cập nhật, tạm ngừng tính năng, khoá web để bảo trì, xử lý tài khoản vi phạm và giữ quyền với mã nguồn, giao diện, nội dung do mình tạo ra.", "Bên B không bảo đảm web không bao giờ lỗi hoặc mọi đề, đáp án, câu trả lời của Masta đều đúng. Điều này không loại bỏ trách nhiệm mà pháp luật buộc Bên B phải chịu."]]
+  ["Trợ lý Masta AI", ["Masta dùng Gemini API của Google. Nội dung bạn nhắn, kèm câu hỏi bạn nhờ giải thích, được gửi đến Google để tạo câu trả lời.", "Masta có thể trả lời sai. Hãy đối chiếu với sách giáo khoa hoặc hỏi thầy cô.", "Đừng gửi mật khẩu, số điện thoại, địa chỉ hay thông tin riêng tư cho Masta.", "Masta được quyền từ chối nội dung 18+, cá cược, lừa đảo hoặc nội dung nguy hại.", "Nếu bạn liên tục yêu cầu các nội dung đó (3 lần trong 24 giờ), Masta ngừng trả lời và gửi đoạn chat bị cảnh báo cho admin. Admin có quyền xem và xử lý tài khoản, gồm khoá hoặc xoá.", "Web lưu tối đa 5 cuộc trò chuyện gần nhất trên trình duyệt đang dùng; cuộc cũ nhất tự xoá. Máy dùng chung thì nên xoá khi dùng xong."]]
 ];
 
 const session = () => {
   try { return JSON.parse(localStorage.getItem(SESSION_KEY_KHTN) || localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { return null; }
 };
 const seenKey = (user) => "ldm_terms_" + String(user).trim().toLowerCase();
-let current = null;                                  /* {v, at, note} mới nhất từ Firebase */
+let current = null;                                  /* {v, at, note, lu} mới nhất từ Firebase */
+/* mỗi dòng admin nhập = một ý */
+function fillLu(ul, text) {
+  const rows = String(text || "").split("\n").map((t) => t.trim()).filter(Boolean);
+  ul.replaceChildren(...(rows.length ? rows : ["Chưa có nội dung."]).map((t) => el("li", { textContent: t })));
+}
 export function markAccepted(user, v) {
   try { localStorage.setItem(seenKey(user), String(v == null ? (current && current.v) || 0 : v)); } catch (e) {}
 }
@@ -54,7 +54,7 @@ const CSS = `
 .tm-foot .tm-out{background:none;color:#75767b;font-weight:600;font-size:.85rem;padding:6px}`;
 
 /* Vẽ toàn văn điều khoản vào root */
-export function renderTerms(root, note) {
+export function renderTerms(root, note, lu) {
   root.append(el("h1", { textContent: "Điều luật LDM" }), el("div", { className: "tm-date", textContent: "Luyện Đề Master · Cập nhật lần cuối: " + UPDATED }));
   if (note) root.append(el("div", { className: "tm-note", textContent: "📌 Có gì mới:\n" + note }));
   const toc = el("div", { className: "tm-toc" }), heads = [];
@@ -65,6 +65,11 @@ export function renderTerms(root, note) {
     toc.append(el("button", { type: "button", textContent: name, onclick: () => h.scrollIntoView({ behavior: "smooth" }) }));
     root.append(h, el("ul", null, ...items.map((t) => el("li", { textContent: t }))));
   });
+  const luName = (SECTIONS.length + 1) + ". " + LU_TITLE, luHead = el("h2", { textContent: luName }), luList = el("ul");
+  toc.append(el("button", { type: "button", textContent: luName, onclick: () => luHead.scrollIntoView({ behavior: "smooth" }) }));
+  if (lu === undefined) luList.dataset.lu = "live";   /* tự cập nhật khi Firebase trả về */
+  fillLu(luList, lu === undefined ? current && current.lu : lu);
+  root.append(luHead, luList);
 }
 function style() {
   if (!document.getElementById("tmCss")) document.head.append(el("style", { id: "tmCss", textContent: CSS }));
@@ -80,7 +85,7 @@ export function openTerms(opts = {}) {
   const close = () => { wrap.remove(); document.documentElement.style.overflow = ""; };
   const bar = el("div", { className: "tm-bar" }, el("span", { textContent: opts.accept ? "Điều luật LDM mới" : "Điều luật LDM" }));
   if (!opts.accept) bar.append(el("button", { type: "button", textContent: "✕", ariaLabel: "Đóng", onclick: close }));
-  renderTerms(body, opts.note);
+  renderTerms(body, opts.note, opts.lu);
   box.append(bar, body);
   if (opts.accept) {
     wrap.dataset.must = "1";
@@ -121,6 +126,7 @@ function check() {
     D.onValue(D.ref(D.getDatabase(app), "config/terms"), (snap) => {
       const d = snap.val();
       current = d && d.v ? d : null;
+      document.querySelectorAll('ul[data-lu="live"]').forEach((ul) => fillLu(ul, current && current.lu));
       if (current) check();
     }, () => {});
   } catch (e) { /* lỗi mạng: không chặn người dùng */ }
