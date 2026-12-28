@@ -395,102 +395,6 @@ width: 18px; height: 18px; accent-color: var(--ac); cursor: pointer; flex: none;
 }
 .song-item span { font-weight: 500; font-size: 0.95rem; }
 
-#shake-overlay {
-  position: fixed; inset: 0; z-index: 1100;
-  background: radial-gradient(circle at center, #ff2222 0%, #7f1d1d 100%);
-  display: flex; align-items: center; justify-content: center;
-  overflow: hidden;
-  animation: trianRedIntro 1.4s ease;
-}
-#shake-overlay.red-pulse {
-  animation: trianRedPulse 1.4s ease;
-}
-@keyframes trianRedIntro {
-  0%   { background: radial-gradient(circle at center, #ff0000 0%, #450a0a 100%); }
-  40%  { background: radial-gradient(circle at center, #ff4444 0%, #7f1d1d 100%); }
-  100% { background: radial-gradient(circle at center, #dc2626 0%, #991b1b 100%); }
-}
-@keyframes trianRedPulse {
-  0%   { background: radial-gradient(circle at center, #ff0000 0%, #450a0a 100%); }
-  25%  { background: radial-gradient(circle at center, #ff6666 0%, #7f1d1d 100%); }
-  50%  { background: radial-gradient(circle at center, #ef4444 0%, #991b1b 100%); }
-  75%  { background: radial-gradient(circle at center, #dc2626 0%, #7f1d1d 100%); }
-  100% { background: radial-gradient(circle at center, #b91c1c 0%, #450a0a 100%); }
-}
-
-.trian-hearts {
-  position: absolute; inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 2;
-}
-.trian-hearts span {
-  position: absolute;
-  bottom: -80px;
-  will-change: transform, opacity;
-  animation: trianFloatUp linear forwards;
-  filter: drop-shadow(0 0 12px rgba(255,255,255,0.7));
-}
-@keyframes trianFloatUp {
-  0%   { transform: translateY(0) scale(0.4) rotate(0deg);      opacity: 0; }
-  10%  { opacity: 1; }
-  50%  { transform: translateY(-55vh) scale(1.1) rotate(15deg); opacity: 1; }
-  90%  { opacity: 0.9; }
-  100% { transform: translateY(-115vh) scale(1.3) rotate(-15deg); opacity: 0; }
-}
-
-#shake-overlay video {
-  width: 100%; height: 100%; object-fit: contain;
-  opacity: 0; transition: opacity 0.6s ease;
-  background: transparent;
-  position: relative; z-index: 3;
-}
-#shake-overlay video.loaded {
-  opacity: 1; background: #000;
-}
-#shake-overlay .btn-back-float { z-index: 12; }
-
-.trian-skip-btn {
-  position: absolute;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 13;
-  background: rgba(15, 23, 42, 0.75);
-  color: #fff;
-  border: 1.5px solid rgba(255, 255, 255, 0.4);
-  padding: 10px 24px;
-  border-radius: 99px;
-  font-weight: 700;
-  font-size: 0.9rem;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
-  cursor: pointer;
-  display: none;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  transition: all 0.2s;
-}
-#shake-overlay.video-playing .trian-skip-btn {
-  display: inline-flex;
-  animation: skipPopIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.trian-skip-btn:hover {
-  background: rgba(220, 38, 38, 0.9);
-  border-color: #fff;
-  transform: translateX(-50%) translateY(-2px);
-  box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5);
-}
-.trian-skip-btn:active {
-  transform: translateX(-50%) translateY(1px);
-}
-@keyframes skipPopIn {
-  from { opacity: 0; transform: translateX(-50%) translateY(20px) scale(0.8); }
-  to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
-}
-
 .card.link{cursor:pointer;transition:transform .2s,box-shadow .2s}
 .card.link:hover{transform:translateY(-4px)}
 .card.link:focus-visible{outline:none;box-shadow:0 0 0 3px var(--acs)}
@@ -706,13 +610,6 @@ window.__showFatalError(msg);
 <iframe id="video-frame" src="" allow="autoplay"></iframe>
 </div>
 
-<div id="shake-overlay" class="hide">
-  <div class="trian-hearts" id="trianHearts"></div>
-  <button class="btn-back-float" id="btnShakeClose" type="button">✕ Đóng</button>
-  <video id="shakeVideo" playsinline controls></video>
-  <button class="trian-skip-btn" id="btnShakeSkip" type="button">⏭ Bỏ qua</button>
-</div>
-
 <div class="toast" id="toast"></div>
 
 <main>
@@ -802,7 +699,6 @@ window.__showFatalError(msg);
 <button class="sm g" id="btnDaily" type="button" style="border-color:var(--ac);color:var(--ac); padding:4px 10px">📅 Điểm danh</button>
 <button class="sm g" id="btnInvite" type="button" style="border-color:var(--ac);color:var(--ac); padding:4px 10px">🎁 Mời bạn</button>
 <button class="sm g" id="btnNews" type="button" style="border-color:var(--ac);color:var(--ac); padding:4px 10px">📢 News <span id="newsBadge" class="news-badge-dot hide">!</span></button>
-<button class="sm" id="btnShake" type="button" style="padding:4px 12px; background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff; box-shadow:0 4px 12px rgba(220,38,38,0.35); border:0;">❤️ Tri ân</button>
 </div>
 <div class="mut" id="hiSub" style="font-size:0.85rem"></div>
 <div class="mut" id="liveClock" style="font-size:0.8rem; margin-top:2px; font-weight:600; color: var(--mut);"></div>
