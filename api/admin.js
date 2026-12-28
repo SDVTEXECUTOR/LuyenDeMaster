@@ -2,7 +2,7 @@
    freeze            {key, xu, reward}                 đóng băng / gỡ đóng băng tài khoản
    friendcode_create {code, coins, maxUses}            tạo mã Xu tình bạn
    friendcode_delete {code}                            xoá mã Xu tình bạn
-   terms_publish     {note}                            New Rules: bắt học sinh đồng ý điều khoản lại
+   terms_publish     {note, lu}                          New Rules: bắt học sinh đồng ý điều khoản lại
    reports_list / report_dismiss {key}                 đoạn chat Masta gửi lên
    ban {key} · delete_account {key}                    khoá / xoá sạch 1 tài khoản */
 import crypto from "node:crypto";
@@ -46,7 +46,8 @@ export default handler(async (req, body, db) => {
     }
     case "terms_publish": {
       const note = String(body.note || "").trim().slice(0, 600);
-      const tr = await db.ref("config/terms").transaction((c) => ({ v: (Number(c && c.v) || 0) + 1, at: Date.now(), note }));
+      const lu = typeof body.lu === "string" ? body.lu.trim().slice(0, 5000) : null;   /* không gửi = giữ nội dung cũ */
+      const tr = await db.ref("config/terms").transaction((c) => ({ v: (Number(c && c.v) || 0) + 1, at: Date.now(), note, lu: lu === null ? String((c && c.lu) || "") : lu }));
       return { v: tr.snapshot.val().v };
     }
     case "settings_set": {
