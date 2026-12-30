@@ -172,7 +172,7 @@ function switchTab(name) {
 if (_tabInit && name === curTab && name !== "english" && !$("app").classList.contains("hide")) return;
 _tabInit = true;
 curTab = name;
-$("tabBtnPractice").classList.toggle("active", name === "practice" || name === "english");
+$("tabBtnPractice").classList.toggle("active", name === "practice" || name === "english" || name === "huongdi");
 $("tabBtnLeaderboard").classList.toggle("active", name === "leaderboard");
 $("tabBtnCommunity").classList.toggle("active", name === "community");
 $("tabBtnGameplay").classList.toggle("active", name === "gameplay");
@@ -184,6 +184,7 @@ $("tab-community").classList.toggle("hide", name !== "community");
 $("tab-gameplay").classList.toggle("hide", name !== "gameplay");
 $("tab-dev").classList.toggle("hide", name !== "dev");
 $("tab-english").classList.toggle("hide", name !== "english");
+$("tab-huongdi").classList.toggle("hide", name !== "huongdi");
 if (name === "english") requestAnimationFrame(renderEnglishMenu);
 if (name !== "english" && location.pathname === "/english") history.replaceState(null, "", "/");
 $("tab-admin").classList.toggle("hide", name !== "admin");
@@ -191,6 +192,7 @@ if (name === "leaderboard") requestAnimationFrame(() => wirePills("lbPillsMain",
 if (name === "community") requestAnimationFrame(() => loadCommunity());
 syncNav(name);
 applyTabLock(name);
+if ((name === "practice" || name === "english") && typeof refreshCounts === "function") refreshCounts();
 }
 $("tabBtnPractice").onclick = () => switchTab("practice");
 $("tabBtnLeaderboard").onclick = () => switchTab("leaderboard");

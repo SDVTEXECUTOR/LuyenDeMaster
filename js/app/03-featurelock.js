@@ -130,7 +130,7 @@ function tickCountdowns() {
 }
 setInterval(tickCountdowns, 1000);
 
-const TAB_FEATURE = { leaderboard: "leaderboard", community: "community", gameplay: "gameplay" };
+const TAB_FEATURE = { leaderboard: "leaderboard", community: "community", gameplay: "gameplay", huongdi: "huongdi" };
 const FEATURE_NAME = Object.fromEntries(flMod.FEATURES.map(f => [f.key, f]));
 function applyTabLock(name) {
   const f = TAB_FEATURE[name]; if (!f) return;

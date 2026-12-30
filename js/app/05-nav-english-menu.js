@@ -39,7 +39,7 @@ async function refreshNoelNav() {
   const a = $("drNoel"), b = $("bbNoel"); if (a) a.hidden = !show; if (b) b.hidden = !show;
 }
 function syncNav(name) {
-  const navName = name === "english" ? "practice" : name;
+  const navName = name === "english" || name === "huongdi" ? "practice" : name;
   document.querySelectorAll("#drawer .dr-item[data-go], #bottomBar .bb-item[data-go]").forEach(b => b.classList.toggle("active", b.dataset.go === navName));
   const bbMore = $("bbMore"); if (bbMore) bbMore.classList.toggle("active", ["dev","admin"].includes(name));
   const el = $("tab-" + name);
@@ -100,6 +100,7 @@ h += '<div class="card link" style="text-align:center;margin:0">'
 + '<h2 style="margin:0">' + esc(e.id) + '</h2>'
 + '<div style="font-weight:700;margin-top:2px">' + esc(e.title) + '</div>'
 + '<div class="mut" style="margin:8px 0 14px;font-size:0.85rem">' + esc(e.desc) + '</div>'
++ (_subCounts ? '<div style="font-size:.85rem;margin-bottom:10px;color:var(--ac)">' + countTag(_subCounts[e.subject]) + '</div>' : '')
 + examBtnHtml(e)
 + '<button class="g sm" style="width:100%;margin-top:8px" data-lb="' + esc(e.subject) + '">🏆 Xếp hạng</button></div>';
 });
@@ -121,10 +122,52 @@ if (location.pathname !== "/english") history.pushState(null, "", "/english");
 }
 $("startEnglish").onclick = openEnglishTab;
 $("enBack").onclick = () => { switchTab("practice"); };
+$("startHuongDi").onclick = () => { switchTab("huongdi"); window.scrollTo(0, 0); };
+$("hdBack").onclick = () => { switchTab("practice"); };
 window.addEventListener("popstate", () => {
 if ($("app").classList.contains("hide")) return;
 switchTab(location.pathname === "/english" ? "english" : "practice");
 });
+
+/* ===== 📝 SỐ LƯỢT ĐÃ NỘP của từng môn / mã đề (tính tất cả mọi người) ===== */
+let _subCounts = null, _subCountsAt = 0;
+const countTag = (n) => '📝 Đã nộp: <b>' + Number(n || 0).toLocaleString("vi-VN") + '</b> lượt';
+function paintCounts() {
+if (!_subCounts) return;
+document.querySelectorAll("[data-subj]").forEach(card => {
+let el = card.querySelector(".subj-count");
+if (!el) { el = document.createElement("div"); el.className = "subj-count"; el.style.cssText = "font-size:.85rem;margin:-6px 0 12px;color:var(--ac)"; card.querySelector("button").before(el); }
+el.innerHTML = countTag(_subCounts[card.dataset.subj]);
+});
+}
+async function refreshCounts(force) {
+if (!db) return;
+if (!force && Date.now() - _subCountsAt < 60000) return paintCounts();
+_subCountsAt = Date.now();
+try {
+let c = (await get(ref(db, "submitCounts"))).val() || {};
+if (!c._init) c = await initCounts(c);
+_subCounts = c;
+paintCounts();
+if (!$("tab-english").classList.contains("hide")) renderEnglishMenu();
+} catch (e) { _subCountsAt = 0; console.warn("[counts]", e); }
+}
+/* Chạy đúng 1 lần sau khi cập nhật: đếm các bài đã nộp từ trước để bộ đếm không bắt đầu từ 0 */
+async function initCounts(have) {
+const { countKeys } = await import("/js/subcount.js");
+const c = {};
+flMod.SUBJECTS.forEach(m => { c[m.key] = 0; });
+EN_EXAMS.forEach(e => { c[e.subject] = 0; });
+const add = (s) => countKeys(s).forEach(k => { c[k] = (c[k] || 0) + 1; });
+const snaps = await Promise.all(["results", "results_khtn", "results_math"].map(p => get(ref(db, p))));
+snaps.forEach((snap, i) => snap.forEach(ch => {
+const v = ch.val();
+if (v && v.type === "quiz_result") add(i === 1 ? "khtn" : i === 2 ? "toan" : String(v.subject || ""));
+}));
+await Promise.all(Object.keys(c).filter(k => have[k] === undefined).map(k => set(ref(db, "submitCounts/" + k), c[k]).catch(() => {})));
+await set(ref(db, "submitCounts/_init"), 1).catch(() => {});
+return Object.assign(c, have);
+}
 
 function wirePills(pillsId, listId, initial) {
 const el = $(pillsId);
@@ -133,6 +176,7 @@ const filters = [
 { id: "english", label: "🇬🇧 Tiếng Anh 9" },
 { id: "diali", label: "🌍 Địa lí 9" },
 { id: "gdcd", label: "⚖️ GDCD 9" },
+{ id: "gddp", label: "🏡 Giáo dục địa phương 9" },
 { id: "tinhoc", label: "💻 Tin học 9" },
 { id: "congnghe", label: "⚙️ Công nghệ 9" }
 ];
@@ -189,8 +233,8 @@ toDelete.push(ch.key);
 return;
 }
 const _sj = String(v.subject || "");
-const _isDiali = _sj.startsWith("diali"), _isEn = _sj.startsWith("english_"), _isGdcd = _sj === "gdcd", _isTin = _sj === "tinhoc", _isCn = _sj === "congnghe";
-if (!_isDiali && !_isEn && !_isGdcd && !_isTin && !_isCn) return; /* bảng Tiếng Anh + Địa lí + GDCD + Tin học */
+const _isDiali = _sj.startsWith("diali"), _isEn = _sj.startsWith("english_"), _isGdcd = _sj === "gdcd", _isTin = _sj === "tinhoc", _isCn = _sj === "congnghe", _isGddp = _sj === "gddp";
+if (!_isDiali && !_isEn && !_isGdcd && !_isTin && !_isCn && !_isGddp) return; /* bảng Tiếng Anh + Địa lí + GDCD + Tin học */
 if (filter === "diali") { if (!_isDiali) return; }
 else if (filter !== "all" && _sj !== filter) return;
 const key = (_isDiali ? "diali" : _sj) + "|" + String(v.username || v.name || "").toLowerCase();
