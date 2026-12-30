@@ -4,14 +4,12 @@
    friendcode_delete {code}                            xoá mã Xu tình bạn
    terms_publish     {note, lu}                          New Rules: bắt học sinh đồng ý điều khoản lại
    reports_list / report_dismiss {key}                 đoạn chat Masta gửi lên
-   ban {key} · delete_account {key}                    khoá / xoá sạch 1 tài khoản
-   reset_password    {key, newPassword}                admin đặt lại mật khẩu cho 1 tài khoản (không cần biết mật khẩu cũ) */
+   ban {key} · delete_account {key}                    khoá / xoá sạch 1 tài khoản */
 import crypto from "node:crypto";
 import { handler, httpErr, authenticate, val, keyOf } from "./_lib.js";
 import { purgeAccount } from "./_purge.js";
 import { ADMIN_LIST } from "../js/config.js";
 
-const sha256 = (s) => crypto.createHash("sha256").update(String(s), "utf8").digest("hex");
 const codeKey = (c) => String(c || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30);
 
 /* khoá người dùng hợp lệ; mặc định không đụng được tài khoản admin (allowAdmin: chỉ dùng cho Plus) */
@@ -120,14 +118,6 @@ export default handler(async (req, body, db) => {
       if (!key || key.length > 120 || /[.#$\[\]\/]/.test(key)) throw httpErr(400, "Thiếu người dùng.");
       await db.ref("aiReports/" + key).remove(); await db.ref("aiInbox/" + key).remove();
       return {};
-    }
-    case "reset_password": {
-      const key = target(body.key), acc = await val(db, "accounts/" + key);
-      if (!acc) throw httpErr(404, "Không tìm thấy tài khoản.");
-      const pw = String(body.newPassword || "");
-      if (pw.length < 6 || pw.length > 200) throw httpErr(400, "Mật khẩu cần từ 6 ký tự.");
-      await db.ref("accounts/" + key + "/passHash").set(sha256(pw));
-      return { username: acc.username };
     }
     case "ban": {
       const key = target(body.key), acc = await val(db, "accounts/" + key);
