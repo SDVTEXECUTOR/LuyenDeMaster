@@ -258,7 +258,7 @@
     ["nhap (ma|code)|codes?", "/codes", "Nhập mã quà tặng"], ["huong dan|tro giup", "/help_list", "Hướng dẫn"],
     ["noel", "/noel", "Sự kiện Noel"], ["tai (app|ung dung)|download", "/download", "Tải ứng dụng"],
     ["moi ban( be)?", "/invite", "Mời bạn bè"], ["dai gia", "/richorpool", "Đại Gia"],
-    ["trang chu|tieng anh|dia li|gdcd|luyen de", "/", "Trang chủ"]
+    ["trang chu|tieng anh|dia li|gdcd|giao duc dia phuong|luyen de", "/", "Trang chủ"]
   ];
   var plain = function (t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/\s+/g, " ").trim(); };
   function pageFor(msg) {
