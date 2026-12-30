@@ -3,7 +3,8 @@
 <head>
 <script src="/js/guard.js"></script>
 <script type="module" src="/js/sitelock.js"></script>
-<script type="module">import {guardFeature} from "/js/featurelock.js"; guardFeature("subject","khtn","Khoa học tự nhiên 9");</script>
+<script type="module">
+import {guardFeature} from "/js/featurelock.js"; guardFeature("subject","khtn","Khoa học tự nhiên 9");</script>
 <meta charset="utf-8">
 <script>
 (function(){
@@ -245,6 +246,7 @@ var s=document.getElementById("__dl"); if(s&&s.parentNode)s.parentNode.removeChi
 <div id="ov" class="hide"><div class="lbox"><div class="spinner"></div><div id="ovtxt" style="font-weight:600">Đang xử lý…</div></div></div>
 
 <script type="module">
+import { bump } from "/js/subcount.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, push, set, get, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { awardQuizCoins } from '/js/core.js';
@@ -478,6 +480,7 @@ type: "quiz_result", subject: SUBJECT, username: session.username, name: session
 score: r.score, correct: r.correct, total: r.total, duration: S.dur, isShuffled: S.shuffled === true, createdAt: serverTimestamp()
 });
 S.pushed = true; saveState(); ovOff();
+bump("khtn");
 } catch (e) {
 ovOff();
 $("lbResult").innerHTML = '<div class="mut">Không lưu được kết quả: '+esc(e.message)+'</div>';
@@ -567,7 +570,7 @@ fetch(firebaseConfig.databaseURL + "/results_khtn.json", {
 method: "POST", keepalive: true, headers: {"Content-Type": "application/json"},
 body: JSON.stringify({ type: "quiz_result", subject: SUBJECT, username: session.username, name: session.name, cls: session.cls || "",
 score: r.score, correct: r.correct, total: r.total, duration: S.dur, isShuffled: S.shuffled === true, createdAt: {".sv": "timestamp"} })
-}).catch(() => {});
+}).then((res) => { if (res.ok) bump("khtn"); }).catch(() => {});
 } catch (e) {}
 }
 window.addEventListener("pagehide", leaveSubmit);

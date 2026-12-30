@@ -752,6 +752,12 @@ window.__showFatalError(msg);
 <div class="mut" style="margin:8px 0 16px">Đề cương Cuối kì I · 20 câu trắc nghiệm</div>
 <button class="p" style="width:100%" id="startGdcd">Làm bài</button>
 </div>
+<div class="card link" data-subj="gddp" style="text-align:center;margin:0">
+<div style="font-size:2.5rem;margin-bottom:8px">🏡</div>
+<h2>Giáo dục địa phương 9</h2>
+<div class="mut" style="margin:8px 0 16px">Đề cương ôn tập · Tây Ninh · 25 câu trắc nghiệm</div>
+<button class="p" style="width:100%" id="startGddp">Làm bài</button>
+</div>
 <div class="card link" data-subj="english" style="text-align:center;margin:0">
 <div style="font-size:2.5rem;margin-bottom:8px">🇬🇧</div>
 <h2>Tiếng Anh 9</h2>
@@ -784,7 +790,22 @@ window.__showFatalError(msg);
 <button class="g" style="width:100%" id="startMathMaster" type="button" disabled>🚧 Coming soon</button>
 <button class="hide" id="viewMathPaper" type="button" disabled></button>
 </div>
+<div class="card link" style="text-align:center;margin:0">
+<div style="font-size:2.5rem;margin-bottom:8px">🧭</div>
+<h2>Chọn - Hướng đi</h2>
+<div class="mut" style="margin:8px 0 16px">AI hỏi và ra bài nhỏ để gợi ý hướng đi, nghề nghiệp</div>
+<button class="p" style="width:100%" id="startHuongDi" type="button">Bắt đầu</button>
 </div>
+</div>
+</div>
+<div id="tab-huongdi" class="hide">
+<div class="card">
+<div class="top">
+<strong>🧭 Chọn - Hướng đi</strong>
+<button class="g sm" id="hdBack" type="button">← Quay lại</button>
+</div>
+</div>
+<div id="hdBody"></div>
 </div>
 <div id="tab-english" class="hide">
 <div class="card">
@@ -1005,6 +1026,7 @@ Vui lòng nhập <b>mã đăng ký</b> do quản trị viên cấp để tiếp 
 
 <script type="module" src="/js/app/boot.js"></script>
 <script type="module" src="/js/linkmusic.js"></script>
+<script type="module" src="/js/huongdi.js"></script>
 <script src="/js/lukari.js" defer></script>
 <script type="module" src="/js/push.js"></script>
 </body>

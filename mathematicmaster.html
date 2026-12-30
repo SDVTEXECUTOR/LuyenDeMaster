@@ -3,7 +3,8 @@
 <head>
 <script src="/js/guard.js"></script>
 <script type="module" src="/js/sitelock.js"></script>
-<script type="module">import {guardFeature} from "/js/featurelock.js"; guardFeature("subject","toan","Toán 9");</script>
+<script type="module">
+import {guardFeature} from "/js/featurelock.js"; guardFeature("subject","toan","Toán 9");</script>
 <meta charset="utf-8">
 <script>
 (function(){
@@ -604,6 +605,7 @@ input[type=text].wrong { border-color: var(--bad); background: var(--bads); }
 </div>
 
 <script type="module">
+import { bump } from "/js/subcount.js";
 /* ══════════════════════════════════════════════════════════════════════
    IMPORTS
    ══════════════════════════════════════════════════════════════════════ */
@@ -1137,6 +1139,7 @@ async function doSubmit() {
         isShuffled: false,
         createdAt: serverTimestamp()
       });
+      bump("toan");
     } catch(e) { console.warn("[save result]", e); }
   }
 
