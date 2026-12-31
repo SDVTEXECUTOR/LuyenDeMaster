@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chúc mừng năm mới 2027</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#05030f;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ui{position:fixed;left:0;right:0;text-align:center;color:#fff;pointer-events:none;padding:0 16px}
+#top{top:calc(7vh + env(safe-area-inset-top,0px))}
+#hello{font-size:clamp(22px,6.4vw,54px);font-weight:900;letter-spacing:.04em;background:linear-gradient(90deg,#fff3b0,#ffb347,#ff5e7e,#c77dff,#fff3b0);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(255,170,80,.55));animation:shine 4s linear infinite}
+#sub{margin-top:8px;font-size:clamp(13px,3.6vw,20px);opacity:.85;letter-spacing:.3em;text-transform:uppercase}
+#bottom{bottom:calc(14vh + env(safe-area-inset-bottom,0px))}
+#wish{font-size:clamp(14px,4vw,22px);font-weight:600;text-shadow:0 0 12px #000;transition:opacity .5s;min-height:1.5em}
+#bar{width:min(320px,70vw);height:6px;margin:14px auto 0;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}
+#bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#ff5e7e,#ffb347,#fff3b0);box-shadow:0 0 14px #ffb347}
+#cd{margin-top:10px;font-size:clamp(12px,3.4vw,17px);font-variant-numeric:tabular-nums;opacity:.9}
+#tap{margin-top:6px;font-size:12px;opacity:.6}
+@keyframes shine{to{background-position:250% 0}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="ui" id="top"><div id="hello">CHÚC MỪNG NĂM MỚI</div><div id="sub">Luyện Đề Master</div></div>
+<div class="ui" id="bottom"><div id="wish"></div><div id="bar"><i></i></div><div id="cd"></div><div id="tap">👆 Chạm màn hình để bắn pháo hoa</div></div>
+<script>
+/* 🎆 NĂM MỚI 2027 — cảnh 3D thật bằng WebGL (không cần thư viện ngoài). Mọi thứ là điểm sáng / đường / mảng trong không gian 3D. */
+(function () {
+  "use strict";
+  var cv = document.getElementById("c");
+  var gl = cv.getContext("webgl", { antialias: true, alpha: false, powerPreference: "high-performance" });
+  var bar = document.querySelector("#bar i"), wishEl = document.getElementById("wish"), cd = document.getElementById("cd"), hello = document.getElementById("hello");
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var MIDNIGHT = new Date(2027, 0, 1).getTime();
+  var WISHES = ["Chúc bạn học giỏi, thi đâu đỗ đó 🎯", "Năm mới nhiều điểm 10 rực rỡ ✨", "Sức khoẻ dồi dào, gia đình hạnh phúc 🧧", "Tự tin chọn đúng hướng đi của mình 🧭"];
+  var rnd = function (a, b) { return a + Math.random() * (b - a); };
+  var cdText = "", wishNo = -1;
+  function ui(e, progress) {
+    bar.style.width = progress * 100 + "%";
+    var w = Math.floor(e / 3200) % WISHES.length;
+    if (w !== wishNo) { wishNo = w; wishEl.style.opacity = 0; setTimeout(function () { wishEl.textContent = WISHES[wishNo]; wishEl.style.opacity = 1; }, 350); }
+    var left = MIDNIGHT - Date.now(), text;
+    if (left > 0) {
+      var s = Math.ceil(left / 1000), pad = function (n) { return (n < 10 ? "0" : "") + n; };
+      text = "⏳ Còn " + (s >= 86400 ? Math.floor(s / 86400) + " ngày " : "") + pad(Math.floor(s / 3600) % 24) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60) + " đến năm 2027";
+    } else text = "🎆 Xin chào 2027! 🎆";
+    if (text !== cdText) { cdText = text; cd.textContent = text; hello.textContent = left > 0 ? "SẮP SANG NĂM MỚI" : "CHÚC MỪNG NĂM MỚI"; }
+  }
+  if (!gl) {   /* máy không có WebGL: nền đêm + lời chúc + đếm ngược */
+    cv.style.background = "radial-gradient(circle at 50% 40%,#4a1d6e,#05030f 70%)";
+    var t0 = Date.now(); setInterval(function () { ui(Date.now() - t0, 1); }, 500); return;
+  }
+
+  /* ─── shader ─── */
+  function shader(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+  var prog = gl.createProgram();
+  gl.attachShader(prog, shader(gl.VERTEX_SHADER,
+    "attribute vec3 p;attribute vec4 c;attribute vec2 s;uniform mat4 m;uniform float px,shift,mirror,fade;varying vec4 vc;varying float kind;" +
+    "void main(){vec3 q=vec3(p.x,p.y*mirror,p.z);gl_Position=m*vec4(q,1.);gl_Position.y+=shift*gl_Position.w;gl_PointSize=min(s.x*px/max(gl_Position.w,1.),96.);vc=vec4(c.rgb,c.a*fade);kind=s.y;}"));
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER,
+    "precision mediump float;varying vec4 vc;varying float kind;void main(){if(kind>1.5){gl_FragColor=vc;return;}vec2 d=gl_PointCoord-.5;float r=length(d)*2.;" +
+    "if(kind>.5){float a=atan(d.y,d.x);float e=.62+.36*abs(cos(a*2.5));if(r>e)discard;gl_FragColor=vec4(mix(vec3(1.,.93,.6),vc.rgb,smoothstep(.16,.34,r)),vc.a);return;}" +
+    "if(r>1.)discard;if(kind<0.){gl_FragColor=vec4(mix(vc.rgb,vec3(1.),(1.-smoothstep(0.,.35,r))*.18),vc.a*(1.-smoothstep(.6,1.,r)));return;}float core=smoothstep(.34,0.,r);float glow=pow(1.-r,2.2);gl_FragColor=vec4(mix(vc.rgb,vec3(1.),core*.85),vc.a*(core+glow*.85));}"));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  var U = {}; ["m", "px", "shift", "mirror", "fade"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+  var A = { p: gl.getAttribLocation(prog, "p"), c: gl.getAttribLocation(prog, "c"), s: gl.getAttribLocation(prog, "s") };
+  var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  [[A.p, 3, 0], [A.c, 4, 12], [A.s, 2, 28]].forEach(function (a) { gl.enableVertexAttribArray(a[0]); gl.vertexAttribPointer(a[0], a[1], gl.FLOAT, false, 36, a[2]); });
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+
+  function Batch(max) { this.a = new Float32Array(max * 9); this.n = 0; this.max = max; }
+  Batch.prototype.v = function (x, y, z, c, a, size, kind) {
+    if (this.n >= this.max) return;
+    var d = this.a, i = this.n++ * 9;
+    d[i] = x; d[i + 1] = y; d[i + 2] = z; d[i + 3] = c[0]; d[i + 4] = c[1]; d[i + 5] = c[2]; d[i + 6] = a; d[i + 7] = size; d[i + 8] = kind;
+  };
+  var P = new Batch(26000), L = new Batch(30000), T = new Batch(1500), F = new Batch(1200);
+  function hsl(h, l) {
+    h = ((h % 360) + 360) % 360 / 60; var c = 1 - Math.abs(2 * l - 1), x = c * (1 - Math.abs(h % 2 - 1)), m = l - c / 2;
+    var r = h < 1 ? [c, x, 0] : h < 2 ? [x, c, 0] : h < 3 ? [0, c, x] : h < 4 ? [0, x, c] : h < 5 ? [x, 0, c] : [c, 0, x];
+    return [r[0] + m, r[1] + m, r[2] + m];
+  }
+  function line(a, b, c, al) { L.v(a[0], a[1], a[2], c, al, 1, 2); L.v(b[0], b[1], b[2], c, al, 1, 2); }
+
+  /* ─── máy quay ─── */
+  var W, H, dpr, DIST, FOV = 55 * Math.PI / 180, TARGET = [0, 13, 0], SHIFT = .08, mat = new Float32Array(16), eye = [0, 5, 35], basis;
+  function sub3(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function norm(a) { var l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  var sway = 1;
+  function camera(t) {
+    var flat = !/^(globe|heart|cap|galaxy)$/.test(shape);
+    sway += ((flat ? .4 : 1) - sway) * .03;
+    var yaw = calm ? 0 : Math.sin(t / 5200) * .42 * sway, d = DIST * (1 + (calm ? 0 : .09 * Math.sin(t / 7100)));
+    eye = [Math.sin(yaw) * d, 4.6 + (calm ? 0 : Math.sin(t / 6100) * 1.6), Math.cos(yaw) * d];
+    var f = norm(sub3(TARGET, eye)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f);
+    basis = { f: f, r: r, u: u };
+    var fy = 1 / Math.tan(FOV / 2), fx = fy * H / W, n = 1, far = 400, A1 = (far + n) / (n - far), B = 2 * far * n / (n - far);
+    var tx = -dot(r, eye), ty = -dot(u, eye), tz = dot(f, eye);
+    mat.set([fx * r[0], fy * u[0], -A1 * f[0], f[0], fx * r[1], fy * u[1], -A1 * f[1], f[1], fx * r[2], fy * u[2], -A1 * f[2], f[2], fx * tx, fy * ty, A1 * tz + B, -tz]);
+  }
+
+  /* ─── cảnh tĩnh: sao, trăng, thành phố 3D, sàn neon ─── */
+  var stars = [], city = [], petals = [];
+  function buildWorld() {
+    stars = []; for (var i = 0; i < 700; i++) { var a = rnd(0, 6.283), y = rnd(.04, 1), r = Math.sqrt(1 - y * y * .8); stars.push([Math.cos(a) * r * 160, y * 130, Math.sin(a) * r * 160, rnd(.5, 1.5), rnd(0, 6)]); }
+    city = [];
+    for (var k = 0; k < 74; k++) {
+      var an = k / 74 * 6.283 + rnd(-.03, .03), rad = rnd(46, 62), w = rnd(1.4, 3), h = rnd(3, 11), cx = Math.cos(an) * rad, cz = Math.sin(an) * rad, win = [];
+      for (var wy = 1; wy < h - .4; wy += .85) for (var wx = -w + .5; wx < w; wx += .9) if (Math.random() < .3) win.push([wx, wy]);
+      city.push({ x: cx, z: cz, w: w, h: h, t: [-Math.sin(an), Math.cos(an)], win: win, hue: rnd(185, 320) });
+    }
+    petals = []; for (var q = 0; q < (calm ? 14 : 48); q++) petals.push({ x: rnd(-22, 22), y: rnd(0, 32), z: rnd(-16, 24), v: rnd(.6, 1.6), p: rnd(0, 6), gold: q % 2 });
+  }
+  var WIN = [1, .8, .45];
+  function drawCity() {
+    city.forEach(function (b) {
+      var c = hsl(b.hue, .6), ax = b.x - b.t[0] * b.w, az = b.z - b.t[1] * b.w, bx = b.x + b.t[0] * b.w, bz = b.z + b.t[1] * b.w;
+      line([ax, 0, az], [ax, b.h, az], c, .5); line([bx, 0, bz], [bx, b.h, bz], c, .5); line([ax, b.h, az], [bx, b.h, bz], c, .85);
+      b.win.forEach(function (w) { P.v(b.x + b.t[0] * w[0], w[1], b.z + b.t[1] * w[0], WIN, .75, .42, 0); });
+    });
+  }
+  function drawFloor(t) {
+    var c = [.25, .55, 1], step = 4, off = (t / 700) % step;
+    for (var x = -48; x <= 48; x += step) { line([x, 0, -48], [x, 0, 0], c, .02); line([x, 0, 0], [x, 0, 48], c, .14); }
+    for (var z = -48 + off; z <= 48; z += step) line([-48, 0, z], [48, 0, z], [.7, .3, 1], .13);
+    for (var i = 1; i <= 3; i++) ring([0, .05, 0], i * 3.1, 0, 0, hsl(190 + i * 30, .6), .75 - i * .14, t / 900 * (i % 2 ? 1 : -1), 40, true);
+  }
+  function ring(o, r, tx, tz, c, al, spin, seg, dashed) {
+    var prev = null;
+    for (var i = 0; i <= seg; i++) {
+      var a = i / seg * 6.283 + spin, x = Math.cos(a) * r, z = Math.sin(a) * r, y1 = -z * Math.sin(tx), z1 = z * Math.cos(tx);
+      var p = [o[0] + x * Math.cos(tz) - y1 * Math.sin(tz), o[1] + x * Math.sin(tz) + y1 * Math.cos(tz), o[2] + z1];
+      if (prev && (!dashed || i % 3)) line(prev, p, c, al);
+      prev = p;
+    }
+  }
+  function beams(t) {   /* đèn pha quét trời + cột chiếu hologram */
+    [[-26, -20], [-10, -34], [12, -34], [27, -18]].forEach(function (b, i) {
+      var sw = Math.sin(t / (1600 + i * 300) + i * 2) * 14, c = hsl(190 + i * 45, .65);
+      T.v(b[0], 0, b[1], c, .16, 1, 2); T.v(b[0] + sw - 2.4, 46, b[1], c, 0, 1, 2); T.v(b[0] + sw + 2.4, 46, b[1], c, 0, 1, 2);
+    });
+    var h = [.25, .85, 1];
+    T.v(0, 0, 0, h, .14, 1, 2); T.v(-9.5, 17, 0, h, 0, 1, 2); T.v(9.5, 17, 0, h, 0, 1, 2);
+  }
+  function hologram(t) {
+    var o = TARGET;
+    ring(o, 10.2, .32, .25, [.55, .7, 1], .4, t / 1500, 72, true);
+    ring(o, 10.2, .32, -.25, [.8, .5, 1], .4, -t / 1800, 72, true);
+    ring(o, 11.4, 0, 0, [.3, 1, 1], .2, t / 2600, 90, true);
+    for (var i = 0; i < 6; i++) {
+      var a = t / 1100 + i * 1.047, x = Math.cos(a) * 11.4, z = Math.sin(a) * 11.4;
+      P.v(x, o[1], z, [.5, 1, 1], .95, 1.3, 0);
+    }
+    var sy = o[1] - 7 + (t / 260) % 14;
+    ring([0, sy, 0], 8.6, 0, 0, [.4, .95, 1], .22, 0, 48, false);
+    var moon = [34, 44, -110]; P.v(moon[0], moon[1], moon[2], [1, .86, .5], .35, 34, 0); P.v(moon[0], moon[1], moon[2], [1, .95, .75], 1, 13, 0);
+  }
+
+  /* ─── 🛸 drone ─── */
+  var N = calm ? 500 : 1100, drones = [], SHAPES = {}, shape = "";
+  var ACTS = ["globe", "2027", "cap", "THI ĐỖ", "galaxy", "heart", "ĐIỂM 10"], PHASE = 3800, FINALE = PHASE * ACTS.length, YEAR = 4200, LOOP = FINALE + YEAR + 8500;   /* kết màn: 2027 rồi tới lá cờ */
+  function textShape(str) {
+    var o = document.createElement("canvas"), x = o.getContext("2d"); o.width = 640; o.height = 220;
+    var size = 180; x.font = "900 " + size + "px system-ui,Arial";
+    var wide = x.measureText(str).width; if (wide > 620) { size *= 620 / wide; x.font = "900 " + size + "px system-ui,Arial"; }
+    x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff"; x.fillText(str, 320, 115);
+    var data = x.getImageData(0, 0, 640, 220).data, pts, step = 4, k = 16.5 / 620;
+    do {
+      pts = []; step += .5;
+      for (var py = 0; py < 220; py += step) for (var px = 0; px < 640; px += step)
+        if (data[((py | 0) * 640 + (px | 0)) * 4 + 3] > 128) pts.push([(px - 320) * k, (115 - py) * k, 0, 36 + px / 640 * 24]);
+    } while (pts.length > N / 3);
+    var all = [];   /* 3 lớp chồng nhau → chữ nổi có bề dày */
+    [.9, 0, -.9].forEach(function (z, i) { pts.forEach(function (p) { all.push([p[0], p[1], z, p[3] - i * 12, [.95, .4, .24][i]]); }); });
+    return all;
+  }
+  function build(name) {
+    var p = [], i, a, u, v;
+    if (name === "globe") for (i = 0; i < N; i++) { var y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y); a = i * 2.39996; p.push([Math.cos(a) * r * 7, y * 7, Math.sin(a) * r * 7, 190 + y * 70]); }
+    else if (name === "heart") for (i = 0; i < N; i++) {
+      a = i * 2.39996; v = Math.sqrt((i + .5) / N) * 3.14159; u = Math.sin(v);
+      p.push([16 * Math.pow(Math.sin(a), 3) * u * .44, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * u * .44, Math.cos(v) * 3.2, 340 + u * 14]);
+    } else if (name === "galaxy") for (i = 0; i < N; i++) {
+      u = Math.sqrt(Math.random()); a = (i % 4) * 1.5708 + u * 5 + rnd(-.22, .22);
+      p.push([Math.cos(a) * u * 9, rnd(-.5, .5) * (1 - u) * 3, Math.sin(a) * u * 9, 42 + u * 260]);
+    } else {
+      var top = Math.floor(N * .6), base = Math.floor(N * .28), side = Math.ceil(Math.sqrt(top));
+      for (i = 0; i < top; i++) p.push([((i % side) / (side - 1) - .5) * 14, 2, (Math.floor(i / side) / (side - 1) - .5) * 14, 205]);
+      for (i = 0; i < base; i++) { a = (i % 56) / 56 * 6.283; p.push([Math.cos(a) * 4.4, 1.6 - Math.floor(i / 56) * .8, Math.sin(a) * 4.4, 265]); }
+      for (i = p.length; i < N; i++) { u = (i - top - base) / (N - top - base); p.push([7 * Math.min(1, u * 2), 2.1 - Math.max(0, u - .5) * 11, 0, 46]); }
+    }
+    return p;
+  }
+  /* 🇻🇳 cờ đỏ sao vàng: rộng bằng 2/3 dài, sao ở chính giữa, tâm sao đến đầu cánh bằng 1/5 chiều dài cờ */
+  var FLAG_L = 17, flagShot = false, shade = [0, 0, 0];
+  function buildFlag() {
+    var R = FLAG_L / 5, V = [], p = [], i, j;
+    for (i = 0; i < 10; i++) { var a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? R * .381966 : R; V.push([Math.cos(a) * r, Math.sin(a) * r]); }
+    function inStar(x, y) { var hit = false; for (var i = 0, j = 9; i < 10; j = i++) if ((V[i][1] > y) !== (V[j][1] > y) && x < (V[j][0] - V[i][0]) * (y - V[i][1]) / (V[j][1] - V[i][1]) + V[i][0]) hit = !hit; return hit; }
+    var cols = Math.round(Math.sqrt(N * 1.2)), rows = Math.round(cols / 1.5);
+    for (j = 0; j < rows; j++) for (i = 0; i < cols; i++) {
+      var x = (i / (cols - 1) - .5) * FLAG_L, y = (j / (rows - 1) - .5) * FLAG_L * 2 / 3;
+      if (!inStar(x / 1.14, y / 1.14)) p.push([x, y, 0, [.93, .06, .07], .6]);
+    }
+    var left = N - p.length, rings = [1, .78, .56, .34, .12];   /* sao: các viền lồng nhau cho cạnh sắc nét */
+    rings.forEach(function (f, k) {
+      var n = k === rings.length - 1 ? N - p.length : Math.round(left * f / 2.8);
+      for (var m = 0; m < n; m++) {
+        var s = m / n * 10, e = Math.floor(s), q = s - e, A = V[e], B = V[(e + 1) % 10];
+        p.push([(A[0] + (B[0] - A[0]) * q) * f, (A[1] + (B[1] - A[1]) * q) * f, 0, [1, .9, .05], .46]);
+      }
+    });
+    return p;
+  }
+  function setShape(name) {
+    if (name === shape) return; shape = name;
+    var flag = name === "vn";
+    var pts = SHAPES[name] || (SHAPES[name] = flag ? buildFlag() : /^(globe|heart|cap|galaxy)$/.test(name) ? build(name) : textShape(name));
+    drones.forEach(function (d, i) { var q = pts[i % pts.length]; d.tx = q[0]; d.ty = q[1]; d.tz = q[2]; d.flag = flag; if (flag) { d.c = q[3]; d.a = 1; d.s = q[4]; return; } var str = /^(globe|heart|cap|galaxy)$/.test(name); d.c = hsl(q[3], str ? .6 : .55); d.a = q[4] || 1; d.s = str ? .62 : .5; });
+  }
+  function stepDrones(t, k, counting) {
+    var yaw = shape === "globe" || shape === "galaxy" || shape === "cap" ? t / 1500 : shape === "heart" ? Math.sin(t / 900) * .8 : counting || shape === "vn" ? 0 : Math.sin(t / 1500) * .2;
+    var tilt = shape === "cap" ? .4 : shape === "galaxy" ? .85 : 0, cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
+    drones.forEach(function (d) {
+      var e = 1 - Math.pow(counting ? .82 : .935, k * d.ease);
+      d.x += (d.tx - d.x) * e; d.y += (d.ty - d.y) * e; d.z += (d.tz - d.z) * e;
+      if (d.flag) {   /* lá cờ bay: sóng mạnh dần về phía đuôi cờ */
+        var w = Math.max(0, Math.min(1, d.x / FLAG_L + .5)), ph = d.x * .55 - t / 260;
+        var fy = TARGET[1] + d.y + Math.sin(ph - .9) * .4 * w, fz = d.z + Math.sin(ph) * 1.3 * w, lum = 1 - .2 * w * (.5 - .5 * Math.cos(ph));
+        shade[0] = d.c[0] * lum; shade[1] = d.c[1] * lum; shade[2] = d.c[2] * lum;
+        P.v(d.x, fy, fz, d.c, .07, d.s * 2.4, 0);
+        F.v(d.x, fy, fz, shade, 1, d.s, -1);
+        return;
+      }
+      var x = d.x * cy - d.z * sy, z = d.x * sy + d.z * cy, y = d.y * ct - z * st; z = d.y * st + z * ct;
+      var tw = .82 + .18 * Math.sin(t / 170 + d.p * 3);
+      P.v(x + Math.sin(t / 600 + d.p) * .05, TARGET[1] + y + Math.cos(t / 700 + d.p) * .05, z, d.c, tw * d.a, d.s, 0);
+    });
+  }
+
+  /* ─── 🎇 pháo hoa 3D ─── */
+  var rockets = [], sparks = [], flash = 0, flashC = [1, .5, .3], quality = 1;
+  function launch(x, y, z) {
+    var top = y == null ? rnd(13, 27) : y, g = 30, v = Math.sqrt(2 * g * top);
+    rockets.push({ x: x == null ? rnd(-20, 20) : x, y: 0, z: z == null ? rnd(-34, -12) : z, v: v, c: hsl(rnd(0, 360), .65) });
+  }
+  function burst(x, y, z, hue) {
+    var type = Math.random(), n = Math.round((calm ? 70 : 230) * quality), c = hsl(hue, .6), c2 = hsl(hue + 150, .65), i, a, s;
+    var ax = rnd(-1, 1), az = rnd(-.6, .6);
+    flash = Math.min(1, flash + .4); flashC = c;
+    for (i = 0; i < n; i++) {
+      var yy = 1 - 2 * (i + .5) / n, r = Math.sqrt(1 - yy * yy), th = i * 2.39996;
+      a = i / n * 6.283;
+      if (type < .18) { s = .5; sparks.push(mk(x, y, z, 16 * Math.pow(Math.sin(a), 3) * s, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * s, rnd(-.5, .5), c, .75)); }
+      else if (type < .36) { s = i % 2 ? 10 : 6; var px = Math.cos(a) * s, pz = Math.sin(a) * s * (i % 2 ? 1 : -1); sparks.push(mk(x, y, z, px, pz * Math.sin(ax) + px * az * .4, pz * Math.cos(ax), i % 2 ? c : c2, .75)); }
+      else if (type < .55) { s = rnd(4, 8); sparks.push(mk(x, y, z, Math.cos(th) * r * s, yy * s + 2, Math.sin(th) * r * s, [1, .76, .3], .34)); }
+      else { s = (type > .8 && i % 3 === 0) ? 6 : 11; sparks.push(mk(x, y, z, Math.cos(th) * r * s, yy * s, Math.sin(th) * r * s, s === 6 ? [1, .95, .8] : c, rnd(.55, .8))); }
+    }
+    if (sparks.length > 5200) sparks.splice(0, sparks.length - 5200);
+  }
+  function mk(x, y, z, vx, vy, vz, c, d) { return { x: x, y: y, z: z, vx: vx, vy: vy, vz: vz, c: c, life: 1, d: d, gold: d < .4 }; }
+  function volley() { var n = calm ? 3 : 8; for (var i = 0; i < n; i++) launch(-19 + 38 * (i + .5) / n, rnd(14, 28), rnd(-30, -10)); }
+  function stepFire(dt) {
+    var i, r, p;
+    for (i = rockets.length - 1; i >= 0; i--) {
+      r = rockets[i]; r.y += r.v * dt; r.v -= 30 * dt;
+      P.v(r.x, r.y, r.z, [1, .95, .8], 1, .8, 0); line([r.x, r.y, r.z], [r.x, r.y - r.v * .09 - .4, r.z], r.c, .7);
+      if (r.v <= 1) { burst(r.x, r.y, r.z, rnd(0, 360)); rockets.splice(i, 1); }
+    }
+    var drag = Math.pow(.2, dt), keep = 0;
+    for (i = 0; i < sparks.length; i++) {
+      p = sparks[i]; p.life -= p.d * dt; if (p.life <= 0) continue;
+      p.vx *= drag; p.vy = p.vy * drag - 3.6 * dt; p.vz *= drag;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+      var al = Math.min(1, p.life * 1.6), tail = p.gold ? .42 : .16;
+      line([p.x, p.y, p.z], [p.x - p.vx * tail, p.y - (p.vy - (p.gold ? 1.5 : 0)) * tail, p.z - p.vz * tail], p.c, al * .75);
+      P.v(p.x, p.y, p.z, p.c, al, p.gold && Math.random() < .08 ? .9 : .34, 0);
+      sparks[keep++] = p;
+    }
+    sparks.length = keep;
+  }
+
+  /* ─── vẽ ─── */
+  function draw(batch, mode, mirror, fade) {
+    if (!batch.n) return;
+    gl.uniform1f(U.mirror, mirror); gl.uniform1f(U.fade, fade);
+    gl.bufferData(gl.ARRAY_BUFFER, batch.a.subarray(0, batch.n * 9), gl.STREAM_DRAW);
+    gl.drawArrays(mode, 0, batch.n);
+  }
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, quality < 1 ? 1.2 : 2);
+    W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; gl.viewport(0, 0, cv.width, cv.height);
+    DIST = Math.max(31, 10.4 / (Math.tan(FOV / 2) * W / H));
+    TARGET[1] = 13; SHIFT = .09;
+  }
+
+  var start = performance.now(), last = start, clock = 0, nextRocket = 0, cycle = -1, finale = false, slow = 0, frames = 0;
+  var celebrated = Date.now() >= MIDNIGHT;
+  function frame(now) {
+    var ms = Math.min(60, now - last), dt = ms / 1000, k = ms / 16.67; last = now; clock += ms;
+    var e = now - start, t = e % LOOP, c = Math.floor(e / LOOP);
+    if (c !== cycle) { cycle = c; finale = false; }
+    var remain = Math.ceil((MIDNIGHT - Date.now()) / 1000), counting = remain > 0 && remain <= 10;
+    if (remain <= 0 && !celebrated) { celebrated = true; start = now - FINALE; t = FINALE; cycle = 0; finale = true; volley(); volley(); }
+    setShape(counting ? String(remain) : t < FINALE ? ACTS[Math.floor(t / PHASE)] : t < FINALE + YEAR ? "2027" : "vn");
+    if (shape !== "vn") flagShot = false; else if (!flagShot) { flagShot = true; volley(); }
+    if (t >= FINALE && !finale) { finale = true; volley(); }
+    if (clock > nextRocket) { launch(); nextRocket = clock + (calm ? 1600 : t > FINALE ? 170 : 620); }
+    /* máy yếu (dưới ~30 hình/giây) → tự giảm độ phân giải và số hạt */
+    if (++frames > 30 && quality === 1) { slow = slow * .95 + (ms > 34 ? .05 : 0); if (slow > .6) { quality = .45; resize(); } }
+
+    camera(clock); P.n = L.n = T.n = F.n = 0;
+    beams(clock); drawCity(); drawFloor(clock); hologram(clock); stepFire(dt); stepDrones(clock, k, counting);
+    stars.forEach(function (s) { P.v(s[0], s[1], s[2], [.8, .85, 1], .35 + .55 * Math.abs(Math.sin(clock / 900 + s[4])), s[3], 0); });
+    petals.forEach(function (p) {
+      p.y -= p.v * dt; if (p.y < 0) p.y = 32;
+      P.v(p.x + Math.sin(clock / 900 + p.p) * 1.2, p.y, p.z, p.gold ? [1, .8, .2] : [1, .45, .65], .75, .42, 1);
+    });
+
+    flash *= Math.pow(.9, k);
+    var f = calm ? 0 : flash * .07;
+    gl.clearColor(.022 + flashC[0] * f, .012 + flashC[1] * f, .06 + flashC[2] * f, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniformMatrix4fv(U.m, false, mat); gl.uniform1f(U.shift, SHIFT); gl.uniform1f(U.px, cv.height / (2 * Math.tan(FOV / 2)));
+    draw(L, gl.LINES, -1, .2); draw(P, gl.POINTS, -1, .17); draw(F, gl.POINTS, -1, .17);   /* phản chiếu dưới sàn */
+    draw(T, gl.TRIANGLES, 1, 1); draw(L, gl.LINES, 1, 1); draw(P, gl.POINTS, 1, 1);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); draw(F, gl.POINTS, 1, 1); gl.blendFunc(gl.SRC_ALPHA, gl.ONE);   /* cờ vẽ đặc để giữ đúng màu đỏ, vàng */
+
+    ui(e, Math.min(1, t / FINALE));
+    requestAnimationFrame(frame);
+  }
+
+  addEventListener("pointerdown", function (ev) {   /* chạm: bắn pháo đúng vị trí ngón tay */
+    var th = Math.tan(FOV / 2), nx = (ev.clientX / W * 2 - 1) * th * W / H, ny = (1 - ev.clientY / H * 2 - SHIFT) * th, f = basis.f, r = basis.r, u = basis.u;
+    var d = DIST * .85;
+    burst(eye[0] + (f[0] + r[0] * nx + u[0] * ny) * d, eye[1] + (f[1] + r[1] * nx + u[1] * ny) * d, eye[2] + (f[2] + r[2] * nx + u[2] * ny) * d, rnd(0, 360));
+  });
+  cv.addEventListener("webglcontextlost", function (ev) { ev.preventDefault(); });
+  cv.addEventListener("webglcontextrestored", function () { location.reload(); });
+  var tm; addEventListener("resize", function () { clearTimeout(tm); tm = setTimeout(resize, 200); });
+  resize(); buildWorld();
+  for (var i = 0; i < N; i++) drones.push({ x: rnd(-18, 18), y: rnd(-13, -10), z: rnd(-10, 10), tx: 0, ty: 0, tz: 0, c: [1, 1, 1], ease: rnd(.55, 1.45), p: rnd(0, 6.28) });
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
