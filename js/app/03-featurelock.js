@@ -169,7 +169,14 @@ function applyAllLocks() {
   if (!$("tab-english").classList.contains("hide")) renderEnglishMenu();
 }
 let _flSub = false;
-function startLocks() { if (_flSub) return; _flSub = true; applyAllLocks(); flMod.subscribe(d => { LOCKS = d || {}; applyAllLocks(); _flLive = true; }); }
+function startExamClose() {
+  import("/js/examclose.js").then(m => m.startExamClose({ onClose() {
+    const q = $("quiz");
+    if (!isAdminSession() && q && !q.classList.contains("hide")) { $("mk").classList.remove("on"); finish(); }   // đang làm dở => tự nộp bài
+    applyAllLocks();
+  } })).catch(e => console.warn("[examclose]", e));
+}
+function startLocks() { if (_flSub) return; _flSub = true; startExamClose(); applyAllLocks(); flMod.subscribe(d => { LOCKS = d || {}; applyAllLocks(); _flLive = true; }); }
 /* Chặn bắt đầu bài nếu môn / mã đề bị khoá. Trả về true nếu bị chặn. */
 function lockedQuizBlock(subjectKey, examId) {
   if (isAdminSession()) return false;
