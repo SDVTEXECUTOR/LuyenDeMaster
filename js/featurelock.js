@@ -13,6 +13,11 @@ export const NODE = "config/featureLocks";
 export const LOG_NODE = "config/featureLockLog";
 const CACHE = "ldm_featurelock_cache";
 
+/* ⏳ GIỜ ĐÓNG TẤT CẢ CÁC MÔN: 13:00 Thứ Bảy 02/01/2027 (giờ VN). Muốn mở lại / dời lịch thì sửa dòng này. */
+export const CLOSE_AT = Date.parse("2027-01-02T13:00:00+07:00");
+let skew = 0;   // lệch giờ máy so với server Firebase, chống chỉnh đồng hồ
+export const serverNow = () => Date.now() + skew;
+
 /* def: trạng thái mặc định khi admin chưa chỉnh. content: môn đã có đề để làm bài. */
 export const SUBJECTS = [
   { key: "english",  label: "Tiếng Anh 9",       icon: "🇬🇧", def: "open", content: true },
@@ -48,7 +53,8 @@ export function defaultState(kind, key) {
 
 /* Trả về { state, reason, until, hasRecord } — state đã tính cả hẹn giờ. */
 export function resolveLock(data, kind, key, now) {
-  now = now || Date.now();
+  now = now || serverNow();
+  if (kind === "subject" && now >= CLOSE_AT) return { state: "locked", reason: "Đã hết đợt ôn thi.", until: 0, from: CLOSE_AT, hasRecord: true };
   const rec = data && data[kind] && data[kind][key];
   if (!rec) return { state: defaultState(kind, key), reason: "", until: 0, hasRecord: false };
   let state = rec.state === "locked" || rec.state === "soon" ? rec.state : "open";
@@ -88,6 +94,7 @@ export function subscribe(cb) {
       const app = A.getApps().length ? A.getApp() : A.initializeApp(FIREBASE_CONFIG);
       const db = D.getDatabase(app);
       if (dead) return;
+      D.onValue(D.ref(db, ".info/serverTimeOffset"), (s) => { skew = Number(s.val()) || 0; });
       off = D.onValue(D.ref(db, NODE), (snap) => {
         const d = snap.val() || {};
         try { localStorage.setItem(CACHE, JSON.stringify(d)); } catch (e) {}
@@ -182,7 +189,11 @@ export function guardFeature(kind, key, name, icon) {
     const show = () => showBlock({ name, icon, state: r.state, reason: r.reason, until: r.until, cs: kind === "subject" });
     if (document.body) show(); else addEventListener("DOMContentLoaded", show);
   };
-  const c = cachedLocks(); if (c) apply(c, false);
+  const c = cachedLocks(); apply(c || {}, false);
+  /* đang mở trang môn đúng lúc tới giờ đóng => chặn ngay */
+  if (kind === "subject") {
+    const t = setInterval(() => { if (serverNow() >= CLOSE_AT) { clearInterval(t); apply(cachedLocks() || {}, false); } }, 1000);
+  }
   let seen = false;
   subscribe((d) => { apply(d, seen); seen = true; });
 }
