@@ -24,6 +24,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem("ldm_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
 <link rel="stylesheet" href="/css/theme.css?v=2">
+<link rel="stylesheet" href="/css/lichsu.css">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#2563eb">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -550,9 +551,9 @@ width: 18px; height: 18px; accent-color: var(--ac); cursor: pointer; flex: none;
 </head>
 <body>
 <script>
-/* 🎆 Hiệu ứng năm mới (NEWCUTSCENE.html): hiện 1 lần mỗi lượt mở web, lặp tới khi bấm "Vào web". Tự tắt hẳn từ 15/02/2027. */
+/* 🎆 Hiệu ứng năm mới (NEWCUTSCENE.html): hiện 1 lần mỗi lượt mở web, lặp tới khi bấm "Vào web". Tự tắt hẳn từ Tết âm 06/02/2027 (nhường cho js/tet.js). */
 (function () {
-  if (Date.now() >= Date.parse("2027-02-15T00:00:00+07:00")) return;
+  if (Date.now() >= Date.parse("2027-02-06T00:00:00+07:00") || /[?&]thutet\b/.test(location.search)) return;
   try { if (sessionStorage.getItem("ldm_ny2027")) return; } catch (e) {}
   var box = document.createElement("div"), f = document.createElement("iframe"), b = document.createElement("button");
   box.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#05030f;transition:opacity .6s";
@@ -725,6 +726,7 @@ window.__showFatalError(msg);
 <button class="g sm" id="logout" style="padding:8px 12px">Đăng xuất</button>
 </div>
 </div>
+<div id="tetBox"></div>
 <div class="tabs">
 <button class="tabbtn active" id="tabBtnPractice" type="button">📚 Luyện Tập</button>
 <button class="tabbtn" id="tabBtnLeaderboard" type="button">🏆 Bảng xếp hạng</button>
@@ -763,6 +765,13 @@ window.__showFatalError(msg);
 <h2>Tin học 9</h2>
 <div class="mut" style="margin:8px 0 16px">Ôn tập Học kì I · 27 câu · Trắc nghiệm + Nối cột</div>
 <button class="p" style="width:100%" id="startTinhoc">Làm bài</button>
+</div>
+<div class="card link ls-card" data-subj="lichsu" style="text-align:center;margin:0">
+<div style="font-size:2.5rem;margin-bottom:8px">📜</div>
+<h2>Lịch sử 9</h2>
+<div class="mut" style="margin:8px 0 12px">Đề cương Cuối kì I · 23 câu trắc nghiệm</div>
+<div class="ls-note">⚠️ <b>Lưu ý:</b> Đáp án trong phần này có thể không đúng. Hãy cân nhắc, đối chiếu với SGK hoặc hỏi thầy cô trước khi học thuộc.</div>
+<button class="p" style="width:100%" id="startLichsu">Làm bài</button>
 </div>
 <div class="card link" data-subj="gdcd" style="text-align:center;margin:0">
 <div style="font-size:2.5rem;margin-bottom:8px">⚖️</div>
@@ -1040,6 +1049,7 @@ Vui lòng nhập <b>mã đăng ký</b> do quản trị viên cấp để tiếp 
 </div>
 </div>
 
+<script src="/js/tet.js" defer></script>
 <script type="module" src="/js/app/00-intro.js"></script>
 
 <script type="module" src="/js/app/boot.js"></script>
