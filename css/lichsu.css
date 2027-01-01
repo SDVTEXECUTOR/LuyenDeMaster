@@ -1,0 +1,34 @@
+/* Lịch sử 9 — giao diện "hồ sơ lưu trữ thời Chiến tranh lạnh" */
+.ls-card{border-top:5px solid #8b2e1f}
+.ls-note{text-align:left;font-size:.82rem;line-height:1.5;padding:9px 12px;margin-bottom:12px;border:1.5px dashed #a8551f;border-radius:6px;background:rgba(201,148,60,.14)}
+
+body.mode-lichsu{
+  --fg:#2b2016; --mut:#6b5940; --card:#f6ecd2; --ln:#b59a6a;
+  --ac:#8b2e1f; --acs:rgba(139,46,31,.11); --glass:none;
+  color:var(--fg);
+  background-color:#d9c397;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' fill='none' stroke='%235c3d1e' stroke-opacity='.16'%3E%3Ccircle cx='210' cy='210' r='150'/%3E%3Ccircle cx='210' cy='210' r='138' stroke-dasharray='2 7'/%3E%3Cellipse cx='210' cy='210' rx='70' ry='150'/%3E%3Cellipse cx='210' cy='210' rx='150' ry='60'/%3E%3Cpath d='M210 20v380M20 210h380M210 60l18 132 132 18-132 18-18 132-18-132-132-18 132-18z'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at center,transparent 45%,rgba(80,45,15,.45)),
+    linear-gradient(90deg,rgba(139,46,31,.16),transparent 35% 65%,rgba(35,60,90,.18));
+  background-attachment:fixed;
+}
+body.mode-lichsu .card{background:var(--card);border:1px solid var(--ln);border-radius:4px;box-shadow:0 0 0 4px var(--card),0 0 0 5px var(--ln),0 12px 26px rgba(60,35,10,.28)}
+body.mode-lichsu #quiz::before,body.mode-lichsu #result::before{
+  content:"📜 Hồ sơ lịch sử · 1945 — 1947 — 1949 — 1991";
+  display:block;text-align:center;font:700 1rem/1.5 "Noto Serif","Times New Roman",serif;
+  color:#f6ecd2;background:#5a2418;border-block:4px double #d6b46a;padding:10px;margin-bottom:16px}
+body.mode-lichsu .q{font-family:"Noto Serif","Times New Roman",serif}
+body.mode-lichsu .opt{border-radius:4px;background:rgba(255,250,235,.6)}
+body.mode-lichsu .opt b{border-radius:50%;font-family:"Noto Serif","Times New Roman",serif}
+body.mode-lichsu .opt.sel{background:var(--acs)}
+body.mode-lichsu .opt.ok{background:var(--oks)}
+body.mode-lichsu .opt.bad{background:var(--bads)}
+
+html[data-theme="dark"] body.mode-lichsu{
+  --fg:#efe2c4; --mut:#bca983; --card:#2a2118; --ln:#6e5a38; --ac:#e0a24c; --acs:rgba(224,162,76,.16);
+  background-color:#17110b}
+html[data-theme="dark"] body.mode-lichsu .opt{background:rgba(255,235,190,.05)}
+html[data-theme="dark"] body.mode-lichsu .opt.sel{background:var(--acs)}
+html[data-theme="dark"] body.mode-lichsu .opt.ok{background:var(--oks)}
+html[data-theme="dark"] body.mode-lichsu .opt.bad{background:var(--bads)}
