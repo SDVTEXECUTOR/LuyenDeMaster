@@ -556,6 +556,7 @@ width: 18px; height: 18px; accent-color: var(--ac); cursor: pointer; flex: none;
   if (Date.now() >= Date.parse("2027-02-06T00:00:00+07:00") || /[?&]thutet\b/.test(location.search)) return;
   try { if (sessionStorage.getItem("ldm_ny2027")) return; } catch (e) {}
   var box = document.createElement("div"), f = document.createElement("iframe"), b = document.createElement("button");
+  box.id = "nyBox";
   box.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#05030f;transition:opacity .6s";
   f.src = "/NEWCUTSCENE.html"; f.title = "Chúc mừng năm mới";
   f.style.cssText = "width:100%;height:100%;border:0;display:block";
@@ -612,17 +613,6 @@ window.__showFatalError(msg);
 </script>
 
 <audio id="bgMusic"></audio>
-
-<div id="cutscene" aria-hidden="true">
-<canvas id="csCanvas"></canvas>
-<div class="cs-au cs-a1"></div><div class="cs-au cs-a2"></div><div class="cs-au cs-a3"></div>
-<div class="cs-vignette"></div>
-<div class="cs-hud" id="csHud" role="status"><div id="csPct">0%</div><div class="cs-bar"><i id="csFill"></i></div><div id="csSt">Đang khởi động…</div></div>
-<div class="cs-tag" id="csTag">🎄 Giáng sinh an lành · Sẵn sàng luyện đề!</div>
-<div class="cs-tip" id="csTip"></div>
-<button class="cs-skip" id="csSkip" type="button">Bỏ qua ›</button>
-<div class="cs-flash"></div>
-</div>
 
 <div id="iframe-overlay" class="hide">
 <button class="btn-back-float" id="btnBack">← Quay lại</button>
