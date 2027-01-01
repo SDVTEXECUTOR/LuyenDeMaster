@@ -100,6 +100,7 @@ let currentMode = 'choice', maskMode = "submit";
 let autoSubmitTriggered = false, allAtOnce = false, isShuffled = false, _loadingQuiz = false;
 
 $("startTinhoc").onclick = () => startQuiz("tinhoc", "choice");
+$("startLichsu").onclick = () => startQuiz("lichsu", "choice");
 $("startGdcd").onclick = () => startQuiz("gdcd", "choice");
 $("startGddp").onclick = () => startQuiz("gddp", "choice");
 $("startDialyKhoanh").onclick = () => startQuiz("diali", "choice");
@@ -167,7 +168,7 @@ function draw() {
 const qi = order[cur], q = Q[qi], multi = q[2].length > 1;
 let h = "";
 const headerNext = $("headerNext");
-if ((currentSubject === 'gdcd' || currentSubject === 'gddp' || currentSubject === 'tinhoc' || currentSubject === 'congnghe') && cur < Q.length - 1) {
+if ((currentSubject === 'lichsu' || currentSubject === 'gdcd' || currentSubject === 'gddp' || currentSubject === 'tinhoc' || currentSubject === 'congnghe') && cur < Q.length - 1) {
 headerNext.style.display = "block";
 headerNext.onclick = () => { cur++; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 } else {

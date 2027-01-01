@@ -144,6 +144,7 @@ const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str))
 return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
 }
 function show(id) {
+document.body.classList.toggle("mode-lichsu", (id === "quiz" || id === "result") && typeof currentSubject !== "undefined" && currentSubject === "lichsu");
 ["auth","app","quiz","result"].forEach(s => $(s).classList.toggle("hide", s !== id));
 window.scrollTo({ top: 0, behavior: 'smooth' });
 }

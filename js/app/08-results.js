@@ -81,7 +81,7 @@ recordViolation(session.name, session.username);
 
 // 🪙 NHẬN LDM TRƯỚC — Mọi người (kể cả admin) đều được nhận
 try {
-  const subjName = currentSubject === "english" ? "Tiếng Anh" : currentSubject === "diali" ? "Địa lí" : currentSubject === "gdcd" ? "GDCD" : currentSubject === "gddp" ? "Giáo dục địa phương" : currentSubject === "tinhoc" ? "Tin học" : currentSubject === "congnghe" ? "Công nghệ" : "trắc nghiệm";
+  const subjName = currentSubject === "english" ? "Tiếng Anh" : currentSubject === "diali" ? "Địa lí" : currentSubject === "lichsu" ? "Lịch sử" : currentSubject === "gdcd" ? "GDCD" : currentSubject === "gddp" ? "Giáo dục địa phương" : currentSubject === "tinhoc" ? "Tin học" : currentSubject === "congnghe" ? "Công nghệ" : "trắc nghiệm";
   await awardQuizCoins(session.username, sc, { name: session.name, subject: subjName });
 } catch(e) { console.warn("[reward]", e); }
 
