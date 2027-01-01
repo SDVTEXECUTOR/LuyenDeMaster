@@ -362,7 +362,7 @@ $("btnResetLeaderboard").onclick = () => {
   const subj = $("resetSubject").value;
   if (!subj) { showToast("Vui lòng chọn bảng!", true); return; }
   const labels = {
-    tinhoc:"💻 Tin học", gdcd:"⚖️ GDCD", gddp:"🏡 GD địa phương", english:"🇬🇧 Tiếng Anh",
+    tinhoc:"💻 Tin học", lichsu:"📜 Lịch sử", gdcd:"⚖️ GDCD", gddp:"🏡 GD địa phương", english:"🇬🇧 Tiếng Anh",
     diali_choice:"🌍 Địa (Khoanh)", diali_manual:"✍️ Địa (Ghi)", diali_memory:"🧠 Địa (Ghi nhớ)",
     khoahoctunhien:"🧪 KHTN", congnghe:"⚙️ Công nghệ", tower:"🏰 Tower"
   };
@@ -624,7 +624,7 @@ async function viewResults(username, name) {
     const math = filterNode(mathSnap).sort((a, b) => ((b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)));
     const tower = filterNode(towerSnap).sort((a, b) => (b.score || 0) - (a.score || 0));
     const subjectLabel = {
-      tinhoc: "💻 Tin học", gdcd: "⚖️ GDCD", gddp: "🏡 GD địa phương", english: "🇬🇧 Anh", english_ss1: "🇬🇧 TA-SS1",
+      tinhoc: "💻 Tin học", lichsu: "📜 Lịch sử", gdcd: "⚖️ GDCD", gddp: "🏡 GD địa phương", english: "🇬🇧 Anh", english_ss1: "🇬🇧 TA-SS1",
       diali_choice: "🌍 Địa (Khoanh)", diali_manual: "✍️ Địa (Ghi)",
       diali_memory: "🧠 Địa (Ghi nhớ)", khoahoctunhien: "🧪 KHTN",
       congnghe: "⚙️ Công nghệ", math: "📐 Toán"
