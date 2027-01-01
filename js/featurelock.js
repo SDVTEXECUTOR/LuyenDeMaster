@@ -19,6 +19,7 @@ export const SUBJECTS = [
   { key: "toan",     label: "Toán 9",            icon: "📐", def: "soon", content: true },
   { key: "khtn",     label: "Khoa học tự nhiên 9", icon: "🧪", def: "soon", content: true },
   { key: "tinhoc",   label: "Tin học 9",         icon: "💻", def: "open", content: true },
+  { key: "lichsu",   label: "Lịch sử 9",         icon: "📜", def: "open", content: true },
   { key: "gdcd",     label: "GDCD 9",            icon: "⚖️", def: "open", content: true },
   { key: "gddp",     label: "Giáo dục địa phương 9", icon: "🏡", def: "open", content: true },
   { key: "diali",    label: "Địa lí 9",          icon: "🌍", def: "open", content: true },

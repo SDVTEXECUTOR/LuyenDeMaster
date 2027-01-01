@@ -116,6 +116,7 @@ export const MIN_REACTION_HOVER  = 250;
    ══════════════════════════════════════════════════════════════════════ */
 export const SUBJECTS_META = {
   tinhoc:   { label: "Tin học 9",   icon: "💻", allAtOnce: false },
+  lichsu:   { label: "Lịch sử 9",   icon: "📜", allAtOnce: false },
   gdcd:     { label: "GDCD 9",      icon: "⚖️", allAtOnce: false },
   gddp:     { label: "Giáo dục địa phương 9", icon: "🏡", allAtOnce: false },
   english:  { label: "Tiếng Anh 9", icon: "🇬🇧", allAtOnce: true  },
@@ -130,6 +131,7 @@ export const LEADERBOARD_SUBJECTS_META = {
   diali_choice: { label: "Địa lí 9",    icon: "🌍", allAtOnce: false },
   diali_manual: { label: "Địa lí 9",    icon: "🌍", allAtOnce: false },
   diali_memory: { label: "Địa lí 9",    icon: "🌍", allAtOnce: false },
+  lichsu:   { label: "Lịch sử 9",   icon: "📜", allAtOnce: false },
   gdcd:         { label: "GDCD 9",      icon: "⚖️", allAtOnce: false },
   gddp:         { label: "Giáo dục địa phương 9", icon: "🏡", allAtOnce: false },
   tinhoc:       { label: "Tin học 9",   icon: "💻", allAtOnce: false },
